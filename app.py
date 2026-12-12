@@ -13,262 +13,273 @@ from cad_visuals import (
 app = Flask(__name__)
 
 # Her komut için kapsamlı, başlangıç seviyesine uygun, sade Türkçe açıklamalar ve AutoLISP karşılıkları.
-COMMANDS = [{'key': 'LINE', 'alias': 'L', 'category': 'Çizim', 'title': 'LINE (L) — Doğru Parçası ve Koordinat Yöntemleri', 'summary': "AutoCAD'de her doğruyu ayrı bir nesne olarak çizer. İster tek bir çizgiyi sonradan tek başına değiştirmek isteyin ister kapalı bir şekil kurun, en temel başlangıç komutudur. Yeni başlayan biri için en önemli fark şudur: LINE ile çizdiğiniz bir dikdörtgen aslında birbirine değen 4 ayrı çizgi parçasıdır; birine tıkladığınızda yalnızca o kenar seçilir.", 'how_it_works': ["Komutu başlatmak için komut satırına L yazıp Enter'a (veya Space tuşuna) basın ya da Çizim (Draw) panelindeki Line simgesine tıklayın.", "İlk noktayı (başlangıç noktası) ekranda tıklayarak seçin veya 0,0 gibi bir koordinat yazıp Enter'a basın.", "İkinci noktayı seçerken serbest tıklayabilir, Orthomode (F8) açıksa fareyi sağa, sola, yukarı veya aşağı tutup doğrudan bir uzunluk (örneğin 100) yazıp Enter'a basabilirsiniz.", 'Mutlak koordinat kullanıyorsanız her noktayı başlangıç noktasına (0,0) göre X,Y biçiminde girersiniz; eklemeli (bağıl) koordinatta ise önceki noktadan gidilecek farkı @X,Y olarak yazarsınız.', 'Açılı bir doğru çizecekseniz @uzunluk<açı yazımını kullanın (örneğin @80<30); açılar varsayılan olarak sağdaki 0 dereceden başlayıp saat ibresinin ters yönünde artar.', 'Dynamic Input (F12) açıksa ölçü ve açı kutuları imlecin yanında görünür; kutular arasında geçiş yapmak için Tab tuşuna basabilirsiniz.', "Çizim sırasında son noktayı geri almak için U, ilk noktayla şekli kapatmak için C yazıp Enter'a basın; komuttan çıkmak için boş Enter'a veya Esc tuşuna basın."], 'lisp_note': 'AutoLISP tarafında (command "_.LINE" p1 p2 "") satırı p1 ve p2 noktaları arasına tek bir doğru çizer; sondaki boş tırnak "" komutu bitirmek için verilen boş Enter karşılığıdır. Birden fazla noktayı zincirleme çizmek istediğinizde veya bir noktadan belirli açı ve mesafedeki hedefi bulmak istediğinizde (polar nokta aci mesafe) fonksiyonu büyük kolaylık sağlar; burada açının radyan cinsinden verildiğini unutmamak gerekir (örneğin (* pi 0.5) 90 dereceye karşılık gelir).'}, {'key': 'CIRCLE', 'alias': 'C', 'category': 'Çizim', 'title': 'CIRCLE (C) — Merkez, Yarıçap, Çap ve Teğet Çember', 'summary': 'Daire çizmek için kullanılır. Teknik çizimde ve AutoLISP kodlarında en sık karıştırılan konu, verilen ölçünün yarıçap (R) mı yoksa çap (Ø) mı olduğudur. Dairenin merkezinden kenarına olan uzaklık yarıçap, bir kenardan merkezden geçip karşı kenara olan tam uzunluk ise çaptır.', 'how_it_works': ["C yazıp Enter'a basın ve çemberin merkez noktasını seçin.", "Varsayılan olarak program sizden yarıçap (Radius) ister; örneğin 25 yazıp Enter'a basarsanız çapı 50 olan bir daire çizilir.", "Elinizdeki ölçü çap (Ø) ise merkez seçildikten sonra D (Diameter) yazıp Enter'a basın, ardından çap değerini girin.", 'Merkez belirlemeden önce 3P (üç noktadan geçen çember), 2P (iki çap uç noktası verilen çember) veya Ttr (iki nesneye teğet ve yarıçapı belli çember) seçeneklerini kullanabilirsiniz.', 'Üç çizgi veya eğriye aynı anda teğet daire çizmek için Draw menüsü/şeridinden Tan, Tan, Tan (TTT) seçeneğini tercih edin.', "Teğet (Ttr / TTT) seçimlerinde imleci dairenin değeceği tahmini bölgeye yakın tıklamak, AutoCAD'in doğru teğet noktasını bulmasını kolaylaştırır."], 'lisp_note': 'AutoLISP\'te (command "_.CIRCLE" merkez yaricap) ifadesi merkez noktası ve yarıçap değeriyle daire çizer. Eğer teknik resimde veya ödevde çap (Ø) değeri verilmişse, kodu yazarken (/ cap 2.0) ile ikiye bölüp yarıçapa çevirmek yanlış boyutta çember çizmenizi önler. Noktaları (list x y 0.0) şeklinde tanımlayıp değişkenlerde saklamak aynı merkeze eşmerkezli halkalar veya eksen çemberleri kurarken süreci çok hızlandırır.'}, {'key': 'ARC', 'alias': 'A', 'category': 'Çizim', 'title': 'ARC (A) — Yay Çizimi ve Kapı Kanadı Açılımı', 'summary': "Kavisli çizgi parçaları çizmek için kullanılır. AutoCAD'de yaylar varsayılan olarak saat ibresinin ters yönünde (CCW) ilerler; bu yüzden başlangıç ve bitiş noktalarının sırası, yayın hangi yönde kıvrılacağını doğrudan belirler.", 'how_it_works': ["A yazıp Enter'a basın veya yay yöntemlerinden (3-Point, Start-Center-End, Start-End-Radius vb.) ihtiyacınıza uygun olanı seçin.", '3 Points yöntemi yay üzerindeki üç noktayı tıklayarak hızlı sonuç verir ve açı yönü karışıklığını azaltır.', 'Start, Center, End yönteminde önce yayın başlangıcını, sonra merkezini, en son bitiş noktasını seçin; başlangıç ile merkez arasındaki mesafe yarıçap sayılır.', 'Start, Center, Angle veya Start, End, Radius seçenekleriyle merkez açısını ya da yarıçap değerini sayısal olarak girebilirsiniz.', 'Continue seçeneği, en son çizdiğiniz doğru veya yayın bitiş noktasından teğet devam eden yeni bir yay başlatır.', 'Mimari planda kapı kanadı açılımı çizerken kapının menteşe/dönüş noktasını merkez gibi düşünün; yay ters yöne açılırsa nokta sırasını değiştirin veya ROTATE ile çevirin.'], 'lisp_note': 'AutoLISP içinde (command "_.ARC" "_C" merkez baslangic bitis) veya "_S" "_C" "_A" gibi seçenek kodlarıyla yaylar parametrik olarak çizilebilir. Kapı açılımı veya dairesel kavis üretirken (polar merkez aci yaricap) fonksiyonu ile başlangıç ve bitiş noktalarını matematiksel olarak hesaplamak, ekranda fareyle nokta aramaktan çok daha tutarlı ve tekrarlanabilir sonuç verir.'}, {'key': 'ELLIPSE', 'alias': 'EL', 'category': 'Çizim', 'title': 'ELLIPSE (EL) — Elips ve Eliptik Yay Çizimi', 'summary': 'Oval formlar, eğik kesitler, kemer profilleri ve perspektif/izometrik benzeri kavisler için kullanılır. Büyük ve küçük eksen ölçülerinin tam eksen mi yoksa yarım eksen mi olduğu mutlaka kontrol edilmelidir.', 'how_it_works': ["EL yazıp Enter'a basın; merkezden başlamak istiyorsanız C (Center) seçeneğini girin.", 'Merkez seçildikten sonra birinci eksenin uç noktasını (veya yarı uzunluğunu) verin, ardından ikinci eksenin yarım uzunluğunu girin; örneğin yatay genişliği 120 olan bir elips için merkezden 60 birim uzaklık girilir.', 'Merkez seçmeden doğrudan eksen uçlarıyla başlanırsa birinci eksen tam boyda, ikinci eksen ise yarım boyda girilir.', 'Eliptik yay çizmek için Arc (A) seçeneğini kullanın; eksen ölçülerinden sonra başlangıç ve bitiş açılarını girin.', 'Açılı eliptik yayda doğrudan açı girmek zor gelirse önce tam bir elips çizip eksen çizgileriyle TRIM komutuyla fazla kısmı budayabilirsiniz.'], 'lisp_note': 'AutoLISP\'te (command "_.ELLIPSE" "_C" merkez eksen_ucu ikinci_yari_eksen) yapısıyla elipsler tek satırda oluşturulabilir. İkinci eksen değerinin elipsin toplam yüksekliği değil, merkezden tepeye olan yarı mesafe olduğunu unutmayın; özellikle mimari kemer veya kesit çizimlerinde değişkenleri yarı/tam eksen mantığına göre adlandırmak karışıklığı önler.'}, {'key': 'RECTANGLE', 'alias': 'REC', 'category': 'Çizim', 'title': 'RECTANGLE (REC) — Dikdörtgen, Pah ve Köşe Yuvarlatma', 'summary': 'Karşılıklı iki köşeden veya doğrudan ölçü girerek tek parça (Polyline) dikdörtgen çizer. LINE ile çizilen dört ayrı çizginin aksine tek bir bütün nesne üretir; ayrıca içinde verdiğiniz pah, yuvarlatma ve kalınlık ayarları sonraki dikdörtgenlerde de kayıtlı kalır.', 'how_it_works': ["REC yazıp Enter'a basın ve ilk köşe noktasını seçin.", 'İkinci köşeyi @genislik,yukseklik şeklinde yazabilir veya D (Dimensions) seçeneğini seçip önce X yönü uzunluğunu, sonra Y yönü genişliğini girip yönü tıklayabilirsiniz.', 'Köşeleri eğik kesmek için C (Chamfer) ile pah mesafelerini, köşeleri yuvarlatmak için F (Fillet) ile yarıçapı ayarlayabilirsiniz.', 'A (Area) ile alan ve bir kenar, R (Rotation) ile eğik dikdörtgen açısı, W (Width) ile çizgi kalınlığı verilebilir.', 'Dikkat: Chamfer veya Fillet işiniz bittiğinde aynı seçeneğe tekrar girip değeri 0 yapın; aksi halde sonraki tüm dikdörtgenler pahlı veya yuvarlatılmış çıkar.'], 'lisp_note': 'AutoLISP\'te (command "_.RECTANG" p1 p2) ile iki köşe noktası arasında dikdörtgen çizilir. Ancak kullanıcı daha önce AutoCAD\'de Fillet veya Chamfer değerini değiştirmişse, komut beklenmedik şekilde köşeleri yuvarlatabilir veya kesebilir. Bu nedenle kod içinde (setvar "FILLETRAD" 0.0) gibi değişkenleri kontrol etmek veya sıfırlamak güvenli bir AutoLISP alışkanlığıdır.'}, {'key': 'POLYGON', 'alias': 'POL', 'category': 'Çizim', 'title': 'POLYGON (POL) — Düzgün Çokgen ve Yıldız Kurulumu', 'summary': '3 ile 1024 kenar arasında, tüm kenarları ve iç açıları eşit, tek parça Polyline yapısında düzgün çokgenler çizer. Eşkenar üçgen, kare, beşgen, sekizgen ve ongen gibi geometrilerin yanı sıra yıldız desenlerinin temel iskeletini kurar.', 'how_it_works': ["POL yazıp Enter'a basın ve kenar sayısını (örneğin 8 veya 10) girin.", 'Merkez seçecekseniz merkez noktasını tıklayın; ardından I (Inscribed in circle — hayali çemberin içinde) veya C (Circumscribed about circle — hayali çemberin dışında) seçip yarıçap girin.', 'Köşeden merkeze ölçü biliniyorsa Inscribed, iki paralel kenar arası (anahtar ağzı) biliniyorsa Circumscribed seçilir; aynı yarıçapta dışa çizilen çokgenin kenarları daha büyük olur.', 'Tek bir kenar uzunluğu biliniyorsa merkez seçmeden önce E (Edge) yazıp kenarın iki ucunu veya uzunluğunu girin.', 'Yıldız çizimlerinde çokgen köşelerini belirli sayıda atlayarak (örneğin 1 veya 2 köşe atlayıp) LINE ile birleştirebilir, taşmaları TRIM veya EXTEND ile temizleyebilirsiniz.'], 'lisp_note': 'AutoLISP\'te (command "_.POLYGON" kenar_sayisi merkez "_I" yaricap) veya "_E" seçeneğiyle çokgenler otomatik çizilir. Yıldız çizimlerinde (polar merkez aci yaricap) ile çokgen köşelerini döngü içinde sırayla bulup (+ i 2) veya (+ i 3) gibi adımlarla birleştirmek, elle köşe sayma hatalarını ortadan kaldırır.'}, {'key': 'PLINE', 'alias': 'PL', 'category': 'Çizim', 'title': 'PLINE (PL) — Tek Parça Birleşik Çizgi ve Kalınlık', 'summary': 'Ardışık doğru ve yay parçalarını tek bir birleşik nesne (Polyline) halinde çizer. Kapalı sınırların alanını ölçmede, OFFSET ile düzgün paralel sınır oluşturmada ve sonraki düzenleme adımlarında büyük kolaylık sağlar.', 'how_it_works': ["PL yazıp Enter'a basın ve ilk noktayı seçin.", "Ardışık noktaları seçerek ilerleyin; son noktayı geri almak için U, ilk noktaya dönüp şekli kapatmak için C yazıp Enter'a basın.", 'Kalınlık vermek için W (Width) seçeneğine girip başlangıç ve bitiş genişliğini girin; farklı değerler ok ucu benzeri daralan/genişleyen çizgi, aynı değer sabit kalınlık üretir.', 'H (Halfwidth) seçeneği kalınlığı merkezin iki yanına yarı yarıya dağıtır; kalın çizgilerin içinin dolu görünmesi FILL sistem değişkenine bağlıdır.', 'Komut içindeyken yay moduna geçmek için A (Arc), tekrar düz çizgiye dönmek için L (Line) yazabilirsiniz.'], 'lisp_note': 'AutoLISP\'te (command "_.PLINE" p1 p2 p3 "_C") veya tekil noktalarla (command "_.PLINE") çağrısı tek parça sınır oluşturur. Kapalı alan veya sınır çizgisi elde etmek, sonrasında (command "_.OFFSET" ...) veya alan sorgulamaları yaparken tek bir nesne referansı üzerinden ilerlemeyi çok daha düzenli hale getirir.'}, {'key': 'JOIN', 'alias': 'J', 'category': 'Düzenleme', 'title': 'JOIN (J) — Doğru ve Yayları Tek Parçada Birleştirme', 'summary': 'Aynı doğrultudaki veya uç uca gelen doğru ve yay parçalarını birleştirerek tek bir nesneye veya Polyline yapısına dönüştürür. Parçalı çizilmiş kenarları tek bütün yapmak için pratiktir.', 'how_it_works': ["J yazıp Enter'a basın ve birleştirmek istediğiniz kaynak nesneyi seçin.", "Ardından eklenecek diğer doğru veya yay parçalarını seçip Enter'a basın.", 'Yayları birleştirirken seçme sırası önemlidir; birleştirme yay yönü mantığıyla çalıştığı için sıra değiştiğinde yay yönü farklı çıkabilir.', 'Uç uca temas eden çizgi ve yaylar birleştiğinde tek bir Polyline oluşur; üzerine tıkladığınızda tamamı birlikte seçilir.'], 'lisp_note': 'AutoLISP\'te (command "_.JOIN" secim_kumesi "") ifadesiyle bir seçim kümesindeki uygun parçalar tek bütün haline getirilebilir. Önce parçalı çizgiler üretip ardından JOIN ile birleştirmek, özellikle ara kesişim veya yardımcı referansların kullanıldığı otomasyonlarda temiz geometri sağlar.'}, {'key': 'PEDIT', 'alias': 'PE', 'category': 'Düzenleme', 'title': 'PEDIT (PE) — Birleşik Çizgi Düzenleme ve Dönüştürme', 'summary': "Polyline nesnelerini düzenlemek veya ayrı doğru/yayları birleştirip Polyline'a çevirmek için kullanılır. Birleşik nesneyi tekrar bağımsız parçalara ayırmak istediğinizde EXPLODE komutu devreye girer.", 'how_it_works': ["PE yazıp Enter'a basın ve düzenlemek istediğiniz çizgi veya Polyline'ı seçin.", "Seçilen nesne Polyline değilse 'Do you want to turn it into one?' sorusu gelir; Enter'a basarak Polyline'a çevirebilirsiniz.", 'J (Join) ile uç uca bağlı diğer nesneleri ekleyin, W (Width) ile tüm parçalara eşit kalınlık verin, Close/Open ile şekli kapatın veya açın.', 'Fit ve Spline köşelere yumuşak eğri uydurur; Decurve eğriyi kaldırıp eski köşeli haline döndürür.'], 'lisp_note': 'AutoLISP\'te (command "_.PEDIT" nesne "_J" secim "" "_X") gibi sıralı seçeneklerle bir nesneyi Polyline\'a çevirip birleştirme veya kalınlık verme işlemleri otomatikleştirilebilir. Komut seçeneklerinin İngilizce/evrensel karşılıklarında alt çizgi ve büyük harf düzenine (_J, _W, _C) dikkat etmek komutun takılmadan çalışmasını sağlar.'}, {'key': 'ARRAYRECT', 'alias': 'AR', 'category': 'Düzenleme', 'title': 'ARRAYRECT — Dikdörtgensel Izgara ile Çoğaltma', 'summary': 'Seçilen nesne veya blokları satır (X ekseni doğrultusu) ve sütun/kolon (Y ekseni doğrultusu) düzeninde düzenli bir ızgara halinde çoğaltır. Tekil düzenleme gerekiyorsa EXPLODE ile dağıtılır.', 'how_it_works': ["ARRAYRECT (veya AR) yazıp çoğaltılacak nesneleri seçin ve Enter'a basın.", 'Dikdörtgensel dizi (Rectangular) seçildiğinde kolon (dikey sıralar) ve sıra (yatay sıralar) sayılarını ve aralarındaki mesafeyi girin.', 'Oluşan dizi tek bir dizi nesnesi olarak durur; içindeki bir elemanı bağımsız değiştirmek isterseniz EXPLODE komutuyla parçalara ayırın.'], 'lisp_note': 'AutoLISP\'te (command "_.ARRAYRECT" secim "" "_C" kolon_sayisi "_R" sira_sayisi aralik) ile aks, pencere veya delik ızgaraları hızla oluşturulabilir. Dizi oluşturduktan sonra tekil nesne üzerinde işlem yapılacaksa EXPLODE adımını kodda açıkça belirtmek gerekir.'}, {'key': 'ARRAYPOLAR', 'alias': 'PO', 'category': 'Düzenleme', 'title': 'ARRAYPOLAR — Merkez Etrafında Dairesel Çoğaltma', 'summary': 'Belirlenen bir merkez noktanın etrafında, verilen adet ve toplam açıya göre nesneleri eşit aralıklarla dairesel olarak çoğaltır. Çark dişleri, radyal akslar ve dairesel tekrarlarda çok pratiktir.', 'how_it_works': ["ARRAYPOLAR yazıp çoğaltılacak nesneyi seçin ve Enter'a basın.", 'Dönüş merkez noktasını seçin; ardından eleman sayısını (Items) ve toplam dolgu açısını (Fill angle, varsayılan 360°) belirleyin.', 'Pozitif açı saat ibresinin ters yönünde, negatif açı ise saat yönünde çoğaltma yapar.'], 'lisp_note': 'AutoLISP\'te (command "_.ARRAYPOLAR" secim "" merkez "_I" adet "_F" aci) ile dairesel tekrarlar oluşturulabilir; alternatif olarak döngü içinde (polar merkez aci yaricap) ile kendi nokta/nesne yerleşiminizi adım adım da üretebilirsiniz.'}, {'key': 'ARRAYPATH', 'alias': 'AP', 'category': 'Düzenleme', 'title': 'ARRAYPATH — Yol Çizgisi Boyunca Çoğaltma', 'summary': 'Seçilen nesneyi düz bir doğru, eğri, yay veya Polyline gibi bir yol çizgisi boyunca sıralı olarak çoğaltır. Eğri duvar/aks boyunca tekrar eden elemanlarda zaman kazandırır.', 'how_it_works': ["ARRAYPATH yazıp çoğaltılacak nesneyi seçin ve Enter'a basın.", 'Yol olarak kullanılacak çizgi veya eğriyi seçin.', 'Aralık (Between) veya adet/bölme seçeneklerini ayarlayın; nesnenin yola göre dönmesini istiyorsanız teğet (Tangent) yönünü kontrol edin.'], 'lisp_note': "AutoLISP'te eğri bir yol boyunca nesne yerleştirmek için ARRAYPATH çağrılabilir veya yol üzerindeki noktalar hesaplanıp her birine INSERT/CIRCLE/LINE komutu uygulanabilir."}, {'key': 'SELECT', 'alias': 'W / C / F / R', 'category': 'Seçim ve Düzen', 'title': 'Seçme Yöntemleri ve APERTURE — Doğru Nesneyi Seçme', 'summary': "Düzenleme komutlarından önce veya komut içindeki 'Select objects' adımında hangi nesnelerin etkileneceğini belirler. Yanlış çizgiyi silmemek veya budamamak için pencere yönünü ve seçim seçeneklerini doğru bilmek gerekir.", 'how_it_works': ['Tek bir nesneye tıklayarak seçebilirsiniz; hiçbir komut aktif değilken tıkladığınızda mavi tutamaçlar (grip) görünür.', 'Soldan sağa sürüklenen Window (W — düz pencere) yalnızca pencerenin TAM içine giren nesneleri seçer.', 'Sağdan sola sürüklenen Crossing (C — kesikli pencere) pencerenin içine giren ve sınırına değen TÜM nesneleri seçer.', 'All (veya Ctrl+A) çizimdeki her şeyi seçer; görünmeyen veya kilitli olmayan dışarıdaki nesneleri de kapsayabileceği için dikkatli kullanın.', 'Remove (R) yanlışlıkla seçtiğiniz nesneyi seçimden çıkarır; Fence (F) çizgi çekerek üzerinden geçtiği nesneleri seçer; SELECTSIMILAR benzer özellikteki nesneleri toplar.', 'İmleç ortasındaki seçme kutusu boyutunu APERTURE komutuyla ayarlayabilirsiniz.'], 'lisp_note': 'AutoLISP\'te (ssget) fonksiyonu kullanıcıdan etkileşimli seçim almak için, (ssget "_X") ise çizimdeki nesneleri otomatik toplamak için kullanılır. Seçim kümesi boş dönerse (nil) sonraki komutların hata vermemesi için seçim kümesinin varlığını kontrol etmek önemlidir.'}, {'key': 'ERASE', 'alias': 'E', 'category': 'Seçim ve Düzen', 'title': 'ERASE (E) — Fazlalık ve Hatalı Nesneleri Silme', 'summary': 'Çizimdeki gereksiz, hatalı veya işi bitmiş yardımcı çizgileri silmek için kullanılır. Seçili nesnelerde klavyedeki Delete tuşu da aynı işlevi görür.', 'how_it_works': ["E yazıp Enter'a basın ve silinecek nesneleri seçin.", "Seçimi tamamlamak için tekrar Enter'a basın; nesneler çizimden kaldırılır.", "Yanlışlıkla bir şey silerseniz hemen U yazıp Enter'a basarak geri alabilirsiniz."], 'lisp_note': 'AutoLISP\'te (command "_.ERASE" nesne_veya_kume "") ile geçici yardımcı çizgiler iş bittikten sonra otomatik temizlenebilir. Bu sayede hem çizim ekranı sade kalır hem de sonradan karışıklık çıkmaz.'}, {'key': 'UNDO', 'alias': 'U', 'category': 'Seçim ve Düzen', 'title': 'UNDO (U) ve REDO — Geri Alma ve İleri Alma', 'summary': 'Yapılan işlemleri sondan başa doğru geri alır; REDO ise geri alınan adımı tekrar ileri getirir. Deneme-yanılma yaparken en güvenli kurtarma adımıdır.', 'how_it_works': ["U yazıp Enter'a bastığınızda en son işlem geri alınır.", 'UNDO komutuna girip adım sayısı veya seçenek belirleyerek birden fazla işlemi de geri alabilirsiniz.', "Fazla geri gittiğinizi fark ederseniz REDO yazıp Enter'a basarak adımları geri getirin."], 'lisp_note': 'AutoLISP\'te uzun bir çizim rutini yazarken (command "_.UNDO" "_Group") ile başlatıp (command "_.UNDO" "_End") ile bitirmek, kullanıcının tek bir U komutuyla tüm kodun ürettiği çizimi topluca geri alabilmesini sağlar.'}, {'key': 'OFFSET', 'alias': 'O', 'category': 'Mimari Düzenleme', 'title': 'OFFSET (O) — Duvar, Aks ve İç/Dış Sınır Öteleme', 'summary': "Seçilen doğru, yay, çember veya Polyline'ın belirli bir mesafede paralel kopyasını oluşturur. Mimari çizimde duvar kalınlığı verme, aks kaydırma ve iç/dış çerçeve oluşturmada temel komuttur.", 'how_it_works': ["O yazıp Enter'a basın ve öteleme mesafesini sayı olarak girip Enter'a basın.", 'Kopyasını almak istediğiniz çizgiyi veya kapalı şekli tıklayın.', 'Oluşacak yeni çizginin hangi tarafta (sağ/sol, iç/dış, yukarı/aşağı) olacağını göstermek için o tarafta bir noktaya tıklayın.'], 'lisp_note': 'AutoLISP\'te (command "_.OFFSET" mesafe nesne yon_noktasi "") ifadesiyle duvar kalınlığı veya şerit genişliği otomatik ötelenebilir. Kapalı bir Polyline ötelenirken yön noktasının içeride mi dışarıda mı seçildiği sonucu doğrudan belirler.'}, {'key': 'TRIM', 'alias': 'TR', 'category': 'Mimari Düzenleme', 'title': 'TRIM (TR) — Kesişen Fazlalık Çizgileri Budama', 'summary': 'Başka çizgilerle kesişen fazla kısımları budayarak temizler. Hilal oluşturmada, yıldız desenlerinde, kapı boşluklarında ve kesişen eksenlerde vazgeçilmezdir.', 'how_it_works': ["TR yazıp Enter'a basın; kesişen çizgiler arasında budamak istediğiniz fazla parçaya tıklayın.", "Sınır belirlemek isterseniz önce sınır çizgilerini seçip Enter'a basın, sonra budanacak parçaları seçin.", 'Bir parça budanmıyorsa çizgilerin gerçekten kesişip kesişmediğini veya kapalı bir sınır oluşturup oluşturmadığını kontrol edin.'], 'lisp_note': 'AutoLISP\'te çizgileri taşkın çizip TRIM ile budamak yerine, mümkün olduğunda (inters p1 p2 p3 p4) fonksiyonu ile kesişim noktasını doğrudan hesaplayıp çizgiyi tam boyunda çizmek çok daha hatasızdır; yine de gerekirse (command "_.TRIM" ...) çağrısı da kullanılabilir.'}, {'key': 'EXTEND', 'alias': 'EX', 'category': 'Mimari Düzenleme', 'title': 'EXTEND (EX) — Çizgiyi Hedef Sınıra Uzatma', 'summary': 'Eksik kalan doğru veya yayları hedef bir çizgiye veya sınıra kadar uzatır. Yıldız çizimlerinde iç yıldız kollarını dış çokgene ulaştırmak için sık kullanılır.', 'how_it_works': ["EX yazıp Enter'a basın ve uzamasını istediğiniz çizgi ucuna tıklayın.", "Hedef sınır seçecekseniz önce sınır nesnesini seçip Enter'a basın, ardından uzayacak çizgi ucunu tıklayın.", 'Çizgi uzamıyorsa doğrultusunun hedef sınıra ulaşıp ulaşmadığını kontrol edin.'], 'lisp_note': "AutoLISP'te hedef doğruya veya kesişime uzanacak bir çizgi üretirken (inters ...) ile kesişim koordinatını bulmak, ara komut sayısını azaltır ve kodun okunurluğunu artırır."}, {'key': 'FILLET', 'alias': 'F', 'category': 'Mimari Düzenleme', 'title': 'FILLET (F) — Köşe Yuvarlatma ve Keskin Köşe Birleştirme', 'summary': 'İki çizginin birleştiği köşeyi belirlenen yarıçapta bir yayla yuvarlatır. Yarıçap 0 yapıldığında ise ayrık duran iki çizgiyi tam köşede kesiştirerek birleştirir.', 'how_it_works': ["F yazıp Enter'a basın; yuvarlatma yarıçapını ayarlamak için R yazıp yarıçap değerini girin.", 'Köşeyi yuvarlatmadan tam birleştirmek istiyorsanız yarıçapı 0 yapın.', 'Birleşecek birinci ve ikinci çizgiyi seçin.'], 'lisp_note': 'AutoLISP\'te (setvar "FILLETRAD" yaricap) ile yarıçap ayarlanıp (command "_.FILLET" c1 c2) çağrılabilir. Köşe birleştirmelerde yarıçap değerinin kod içinde açıkça verilmesi, önceki çizimlerden kalan sürpriz değerleri engeller.'}, {'key': 'CHAMFER', 'alias': 'CHA', 'category': 'Mimari Düzenleme', 'title': 'CHAMFER (CHA) — Eğik Pah Kırma', 'summary': 'İki çizginin köşesine verilen mesafe veya açıya göre eğik pah kırar. Keskin köşe yerine eğimli kesim istenen detaylarda kullanılır.', 'how_it_works': ["CHA yazıp Enter'a basın; mesafe vermek için D yazıp birinci ve ikinci pah mesafelerini girin.", 'Açı ile pah kırmak için A seçeneğini kullanabilirsiniz.', 'Pah kırılacak iki çizgiyi seçin.'], 'lisp_note': 'AutoLISP\'te (setvar "CHAMFERA" d1) ve (setvar "CHAMFERB" d2) ayarlandıktan sonra (command "_.CHAMFER" c1 c2) ile eğik pah kırma işlemi otomatik uygulanabilir.'}, {'key': 'HATCH', 'alias': 'H', 'category': 'Mimari Sunum', 'title': 'HATCH (H) — Kapalı Alan Tarama ve Renklendirme', 'summary': 'Kapalı sınırların içini düz renk (SOLID) veya desen (duvar, beton, zemin, kaplama vb.) ile doldurur. Pafta ve sunumlarda yüzeyleri ayırt etmeyi kolaylaştırır.', 'how_it_works': ["H yazıp Enter'a basın; SOLID veya desen seçip ölçek ve açı ayarlarını yapın.", "Kapalı alanın içine tıklayın veya kapalı sınırı seçip Enter'a basın.", 'Tarama oluşmuyorsa sınırda açık kalan küçük bir boşluk olup olmadığını kontrol edin.'], 'lisp_note': 'AutoLISP\'te (command "_.HATCH" "_P" "SOLID" "" "" sinir "") gibi çağrılarla kapalı sınırlar tarama veya renkle doldurulabilir. Sınırın gerçekten kapalı olması HATCH\'in başarılı çalışması için şarttır.'}, {'key': 'LAYER', 'alias': 'LA', 'category': 'Mimari Düzen', 'title': 'LAYER (LA) — Katman Düzeni ve Kalem Mantığı', 'summary': 'Duvar, aks, kapı, pencere, ölçü ve tarama gibi farklı çizim öğelerini ayrı katmanlarda toplar. Renk, çizgi tipi ve kalınlık yönetimini tek merkezden düzenler.', 'how_it_works': ["LA yazıp Enter'a basın ve Layer Properties Manager penceresini açın.", 'DUVAR, AKS, KAPI, OLCU gibi anlaşılır katman isimleri oluşturup renk ve çizgi tiplerini tanımlayın.', 'Çizime geçmeden önce çalışacağınız katmanı aktif yapın; gerektiğinde katmanları kapatıp açarak ekranı sadeleştirin.'], 'lisp_note': 'AutoLISP\'te (command "_.LAYER" "_M" "DUVAR" "_C" "7" "" "") ile "DUVAR" katmanı oluşturulup aktif hale getirilebilir. Kod başında gerekli katmanları oluşturmak, üretilen çizimin doğrudan doğru katmanda yer almasını sağlar.'}, {'key': 'OSNAP', 'alias': 'OS', 'category': 'Mimari Düzen', 'title': 'OSNAP (OS) — Noktalara Hatasız Kenetlenme', 'summary': 'Uç nokta (Endpoint), orta nokta (Midpoint), kesişim (Intersection), merkez (Center), diklik (Perpendicular) ve teğet (Tangent) noktalarına milimetrik tutunmayı sağlar.', 'how_it_works': ["OS yazıp Enter'a basın ve sık kullanacağınız kenetlenme kutularını işaretleyin.", 'Çizim sırasında imleç yaklaştığında çıkan yeşil/sarı kenetlenme işaretini gördüğünüz anda tıklayın.', 'O an kapalı olan özel bir yakalama gerekirse Shift + sağ tık menüsünden tek seferlik seçebilirsiniz.'], 'lisp_note': 'AutoLISP\'te (setq eski_os (getvar "OSMODE")) ile mevcut kenetlenme ayarını saklamak ve kod sonunda (setvar "OSMODE" eski_os) ile geri yüklemek, kullanıcının çalışma düzenini bozmamak için çok iyi bir pratiktir.'}, {'key': 'BLOCK', 'alias': 'B / I', 'category': 'Mimari Düzen', 'title': 'BLOCK (B) ve INSERT (I) — Tekrarlanan Parçaları Blok Yapma', 'summary': 'Kapı, pencere, mobilya veya standart sembol gibi tekrarlanan nesneleri tek bir blok olarak kaydetmeye (B) ve çizime tekrar tekrar yerleştirmeye (I) yarar.', 'how_it_works': ["B yazıp Enter'a basın; blok adını, taban noktasını (örneğin kapı menteşe köşesi) ve nesneleri seçip blok oluşturun.", 'I yazıp bloğu seçin; yerleştirme noktasını, X/Y ölçeğini ve dönüş açısını girin.'], 'lisp_note': 'AutoLISP\'te (command "_.INSERT" blok_adi nokta olcek_x olcek_y aci) ile tanımlı bloklar istenen koordinat ve açıyla çizime eklenebilir.'}, {'key': 'DIM', 'alias': 'DLI / DAL', 'category': 'Mimari Sunum', 'title': 'DIMLINEAR (DLI) ve DIMALIGNED (DAL) — Ölçülendirme', 'summary': 'Çizimdeki yatay/düşey veya eğik uzunlukları teknik çizim standardına uygun ölçü çizgisi ve yazısıyla gösterir.', 'how_it_works': ["Yatay veya düşey mesafeler için DLI, eğik çizginin kendi doğrultusundaki gerçek boyu için DAL yazıp Enter'a basın.", 'Ölçülecek iki noktayı seçin ve ölçü çizgisinin duracağı yeri tıklayın.'], 'lisp_note': 'AutoLISP\'te (command "_.DIMLINEAR" p1 p2 konum_noktasi) ile iki nokta arasındaki ölçü otomatik eklenebilir.'}]
+COMMANDS = [
+    {
+        "key": "LINE",
+        "alias": "L",
+        "category": "Çizim",
+        "title": "LINE (L) — Doğru Parçası ve Koordinat Yöntemleri",
+        "summary": (
+            "AutoCAD'de her doğruyu ayrı bir nesne olarak çizer. İster tek bir çizgiyi sonradan tek başına "
+            "değiştirmek isteyin ister kapalı bir şekil kurun, en temel başlangıç komutudur. Yeni başlayan biri için "
+            "en önemli fark şudur: LINE ile çizdiğiniz bir dikdörtgen aslında birbirine değen 4 ayrı çizgi "
+            "parçasıdır; birine tıkladığınızda yalnızca o kenar seçilir."
+        ),
+        "how_it_works": [
+            "Komutu başlatmak için komut satırına L yazıp Enter'a (veya Space tuşuna) basın ya da Çizim (Draw) panelindeki Line simgesine tıklayın.",
+            "İlk noktayı (başlangıç noktası) ekranda tıklayarak seçin veya 0,0 gibi bir koordinat yazıp Enter'a basın.",
+            "İkinci noktayı seçerken serbest tıklayabilir, Orthomode (F8) açıksa fareyi sağa, sola, yukarı veya aşağı tutup doğrudan bir uzunluk (örneğin 100) yazıp Enter'a basabilirsiniz.",
+            "Mutlak koordinat kullanıyorsanız her noktayı başlangıç noktasına (0,0) göre X,Y biçiminde girersiniz; eklemeli (bağıl) koordinatta ise önceki noktadan gidilecek farkı @X,Y olarak yazarsınız.",
+            "Açılı bir doğru çizecekseniz @uzunluk<açı yazımını kullanın (örneğin @80<30); açılar varsayılan olarak sağdaki 0 dereceden başlayıp saat ibresinin ters yönünde artar.",
+            "Dynamic Input (F12) açıksa ölçü ve açı kutuları imlecin yanında görünür; kutular arasında geçiş yapmak için Tab tuşuna basabilirsiniz.",
+            "Çizim sırasında son noktayı geri almak için U, ilk noktayla şekli kapatmak için C yazıp Enter'a basın; komuttan çıkmak için boş Enter'a veya Esc tuşuna basın.",
+        ],
+        "lisp_note": (
+            'AutoLISP tarafında (command "_.LINE" p1 p2 "") satırı p1 ve p2 noktaları arasına tek bir doğru çizer; '
+            'sondaki boş tırnak "" komutu bitirmek için verilen boş Enter karşılığıdır. Birden fazla noktayı '
+            "zincirleme çizmek istediğinizde veya bir noktadan belirli açı ve mesafedeki hedefi bulmak istediğinizde "
+            "(polar nokta aci mesafe) fonksiyonu büyük kolaylık sağlar; burada açının radyan cinsinden verildiğini "
+            "unutmamak gerekir (örneğin (* pi 0.5) 90 dereceye karşılık gelir)."
+        ),
+    },
+    {
+        "key": "CIRCLE",
+        "alias": "C",
+        "category": "Çizim",
+        "title": "CIRCLE (C) — Merkez, Yarıçap, Çap ve Teğet Çember",
+        "summary": (
+            "Merkezi ve yarıçapı (veya çapı) belli çemberler çizmek için kullanılır. Teknik çizimde kolon "
+            "aksı, delik merkezi, kavis referansı veya dairesel simetri kurarken sıkça tercih edilir."
+        ),
+        "how_it_works": [
+            "Komut satırına C yazıp Enter'a basın.",
+            "Çemberin merkez noktasını tıklayın ya da koordinat girin.",
+            "Varsayılan olarak yarıçap (Radius) istenir; sayı yazıp Enter'a basın veya çap girmek için D (Diameter) yazıp Enter'a basın.",
+            "İki noktadan (2P), üç noktadan (3P) veya iki çizgiye teğet ve yarıçaplı (TTR) çember kurmak için komut satırındaki seçenekleri kullanabilirsiniz.",
+        ],
+        "lisp_note": (
+            '(command "_.CIRCLE" center radius) satırı verilen merkez ve yarıçap değeriyle doğrudan çember oluşturur. '
+            "AutoLISP'te çemberi sonradan (entmod) veya (entmake) ile veritabanına doğrudan eklemek de mümkündür."
+        ),
+    },
+    {
+        "key": "ARC",
+        "alias": "A",
+        "category": "Çizim",
+        "title": "ARC (A) — Yay Parçası ve Kapı Açılım Kavisleri",
+        "summary": (
+            "Tam bir çember yerine belirli bir açı veya noktalarla tanımlanan yay parçaları çizer. Mimari "
+            "planlarda kapı kanadı açılımı ve kavisli geçişlerde temel araçlardan biridir."
+        ),
+        "how_it_works": [
+            "Komut satırına A yazıp Enter'a basın.",
+            "Varsayılan üç noktalı (3 point) yöntemde başlangıç, yay üzerindeki bir nokta ve bitiş noktasını sırayla seçin.",
+            "Merkez, başlangıç ve bitiş/açı/uzunluk tanımlamak için komut satırındaki alt seçenekleri kullanabilirsiniz.",
+        ],
+        "lisp_note": (
+            '(command "_.ARC" p1 p2 p3) üç nokta üzerinden yay çizer. Kapı açılımı gibi parametrik yaylarda '
+            "başlangıç ve bitiş noktalarını (polar ...) ile hesaplamak çizimi standartlaştırır."
+        ),
+    },
+    {
+        "key": "OFFSET",
+        "alias": "O",
+        "category": "Düzenleme",
+        "title": "OFFSET (O) — Paralel Öteleme, Duvar Kalınlığı ve Eşmerkezli Kopya",
+        "summary": (
+            "Seçilen çizgi, polyline, çember veya yayı belirli bir mesafede paralel/eşmerkezli olarak çoğaltır. "
+            "Mimari rölöve ve planda duvar kalınlığı oluşturmanın en hızlı yollarından biridir."
+        ),
+        "how_it_works": [
+            "Komut satırına O yazıp Enter'a basın.",
+            "Öteleme mesafesini sayısal olarak girin (veya ekranda iki nokta göstererek mesafe belirleyin) ve Enter'a basın.",
+            "Ötelenecek nesneye tıklayın, ardından hangi tarafa kopya oluşacağını göstermek için o tarafa tıklayın.",
+        ],
+        "lisp_note": (
+            '(command "_.OFFSET" dist ent side_pt "") ifadesi seçili nesneyi belirlenen yöne dist kadar öteler. '
+            "Kod içinde (entsel) yerine doğrudan (entlast) ile son çizilen nesneyi ötelemek otomasyonda çok pratiktir."
+        ),
+    },
+    {
+        "key": "TRIM",
+        "alias": "TR",
+        "category": "Düzenleme",
+        "title": "TRIM (TR) — Kesişen Fazlalıkları Budama",
+        "summary": (
+            "Diğer nesnelerle kesişen çizgi, yay veya çoklu çizgi parçalarını sınır noktalarında budar. Duvar "
+            "kesişimleri ve aksların temizlenmesinde vazgeçilmezdir."
+        ),
+        "how_it_works": [
+            "Komut satırına TR yazıp Enter'a basın.",
+            "Güncel AutoCAD sürümlerinde varsayılan Quick modda budamak istediğiniz parçalara doğrudan tıklayabilir veya pencere/çapraz seçim yapabilirsiniz.",
+            "İşiniz bittiğinde Enter veya Esc ile komuttan çıkın.",
+        ],
+        "lisp_note": (
+            '(command "_.TRIM" "" sel_pt "") yaklaşımı modern sürümlerde kesişim noktalarına göre hızlı budama yapar; '
+            "ancak otomasyonda kesişim noktalarını geometrik olarak hesaplayıp doğrudan yeni nesne çizmek daha kararlıdır."
+        ),
+    },
+    {
+        "key": "FILLET",
+        "alias": "F",
+        "category": "Düzenleme",
+        "title": "FILLET (F) — Köşe Yuvarlatma ve 0 Yarıçapla Köşe Birleştirme",
+        "summary": (
+            "İki çizgi veya çoklu çizgi kenarını belirli bir yarıçapta yay ile birleştirir. Yarıçap 0 yapıldığında "
+            "ise ayrı duran iki doğruyu tam köşe noktasında temizce birleştirir."
+        ),
+        "how_it_works": [
+            "Komut satırına F yazıp Enter'a basın.",
+            "Köşe yarıçapını ayarlamak için R yazıp Enter'a basın, yarıçap değerini girin (örneğin 0 veya 15) ve Enter'a basın.",
+            "Birleştirmek istediğiniz ilk ve ikinci çizgiye tıklayın.",
+        ],
+        "lisp_note": (
+            '(setvar "FILLETRAD" rad) ile yarıçap ayarlandıktan sonra (command "_.FILLET" e1 e2) çağrısıyla iki '
+            "kenar birleştirilir. İşlem sonunda eski FILLETRAD değerini geri yüklemek iyi bir pratiktir."
+        ),
+    },
+]
 
-# Uygulamalar (hem Türk Bayrağı hem "uygulamalar" geçen belgelerdeki çizimler)
 PRACTICES = [
     {
-        "key": "turk_bayragi",
-        "title": "Türk Bayrağı Çizimi (2893 Kanun Oranları — G=150, L=225)",
-        "source_doc": "RECTANGLE-polygon UYGULAMALARI_2.pdf & Türk Bayrağı Kanunu (2893)",
+        "key": "FLAG_TR",
+        "title": "Uygulama 1: Türk Bayrağı Geometrik Oranlarla Çizim",
+        "source_doc": "Standart Geometrik Oran Rehberi",
         "beginner_summary": (
-            "Türk Bayrağı çiziminde göz korkutacak hiçbir şey yok: tüm ölçüler Bayrak Genişliği (G) "
-            "sayısına bağlı basit çarpanlardan gelir. Biz G = 150 birim alarak adım adım ilerleyeceğiz. "
-            "İsterseniz önce komutları kendiniz elle girin, isterseniz hazır çizim koduyla saniyeler içinde "
-            "iskeleti kurup son dokunuşları yapın."
+            "G (genişlik) referans alınarak dikdörtgen gövde, ay (dış ve iç çemberler) ve beş köşeli "
+            "yıldızın merkez ve çap oranlarıyla adım adım kurulması."
         ),
         "ratio_table": [
-            ("G (Genişlik)", "1.00 × G", "150"),
-            ("L (Boy)", "1.50 × G", "225"),
-            ("M (Uçkurluk genişliği)", "(1/30) × G", "5"),
-            ("A (Dış ay merkezinin uçkurluktan uzaklığı)", "0.50 × G", "75"),
-            ("B (Ay dış dairesi çapı)", "0.50 × G (R = 0.25 G)", "Ø75 (R = 37.5)"),
-            ("C (Ay iç ve dış merkezleri arası)", "0.0625 × G", "9.375"),
-            ("D (Ay iç dairesi çapı)", "0.40 × G (R = 0.20 G)", "Ø60 (R = 30)"),
-            ("E (Yıldız dairesinin ay iç dairesinden uzaklığı)", "(1/3) × G", "50"),
-            ("F (Yıldız dairesi çapı)", "0.25 × G (R = 0.125 G)", "Ø37.5 (R = 18.75)"),
+            ["Gövde Boyu / Genişliği", "1 : 1.5", "Boy = 1.5 x G"],
+            ["Hilal Dış Çember Çapı", "0.5 x G", "Merkez X = 0.5 x G"],
+            ["Hilal İç Çember Çapı", "0.4 x G", "Merkez X = 0.5625 x G"],
+            ["Yıldız Dış Çember Çapı", "0.25 x G", "Merkez X = G + (1/3) x G"],
         ],
         "manual_steps": [
-            "1. Dış çerçeve ve uçkurluk: REC komutuyla 0,0 noktasından başlayıp @225,150 ölçüsünde bayrak dikdörtgenini çizin. Sol kenardan 5 birim içeride düşey bir çizgiyle uçkurluk payını ayırın.",
-            "2. Orta eksen çizgisi: Bayrağın tam ortasından (Y = 75 hizasında) yatay bir yardımcı çizgi çekin; ay ve yıldız merkezleri bu çizgi üzerinde yer alacak.",
-            "3. Dış ve iç ay çemberleri: Sol kenardan 75 birim sağda (X = 75, Y = 75) çapı 75 (yarıçapı 37.5) olan dış çemberi çizin. Aynı doğrultuda 9.375 birim sağda (X = 84.375, Y = 75) çapı 60 (yarıçapı 30) olan iç çemberi çizin.",
-            "4. Hilal formunu netleştirme: İki çemberin kesişimi hilal sınırını verir; fazla kalan iç/dış yay parçalarını TRIM komutuyla temizleyin.",
-            "5. Yıldız çemberi ve beş köşeli yıldız: İç çemberin en sağ noktasından (X = 114.375) 50 birim sağa giderek yıldız merkezini (X = 164.375, Y = 75) bulun ve çapı 37.5 (yarıçapı 18.75) olan çemberi çizin. Çember üzerindeki beş noktayı birer atlayarak LINE ile birleştirip beş köşeli yıldızı oluşturun ve içindeki fazla çizgileri TRIM ile budayın.",
-            "6. Renklendirme (HATCH): Bayrak zeminini kırmızı SOLID, hilal ve yıldızı beyaz SOLID tarama ile doldurun. (Not: Belgedeki ikinci alıştırma şemasında Ø100, Ø80 ve R15 ölçülü ayrı bir pratik çizim de yer alır; resmi oranlarda 2893 sayılı kanun değerleri esas alınır.)"
+            "0,0 noktasından başlayarak 1.5G x G ölçülerinde dikdörtgen (REC) çizin.",
+            "Hilal merkezlerini belirleyip dış (0.25G yarıçap) ve iç (0.20G yarıçap) çemberleri (C) çizin; iç çemberi hilal ağzını açacak şekilde budayın (TR).",
+            "Yıldız merkezini bulup dış yarıçapı 0.125G olan referans çember üzerinde beş köşeli yıldız noktalarını birleştirin.",
+            "Yardımcı eksen/çember çizgilerini temizleyip katmanları düzenleyin.",
         ],
-        "lisp_code": """;;; Komut: TURKBAYRAGI (G = 150, L = 225)
-(defun c:TURKBAYRAGI ( / g l m a b_r c d_r e f_r p0 p_mid c_dis c_ic c_yld pt_yld i ang1 ang2 p1 p2)
-  (setq g 150.0)
-  (setq l (* 1.5 g))
-  (setq m (/ g 30.0))
-  (setq a (* 0.5 g))
-  (setq b_r (* 0.25 g))
-  (setq c (* 0.0625 g))
-  (setq d_r (* 0.20 g))
-  (setq e (/ g 3.0))
-  (setq f_r (* 0.125 g))
-
-  (setq p0 (list 0.0 0.0 0.0))
-  (setq p_mid (* 0.5 g))
-  (command "_.RECTANG" p0 (list l g 0.0))
-  (command "_.LINE" (list m 0.0 0.0) (list m g 0.0) "")
-  (command "_.LINE" (list 0.0 p_mid 0.0) (list l p_mid 0.0) "")
-
-  (setq c_dis (list a p_mid 0.0))
-  (setq c_ic  (list (+ a c) p_mid 0.0))
-  (command "_.CIRCLE" c_dis b_r)
-  (command "_.CIRCLE" c_ic d_r)
-
-  ;; Ic cemberin en sag noktasi: (+ a c d_r), ardindan E mesafesi, sonra yildiz yaricapi f_r
-  (setq pt_yld (+ a c d_r e f_r))
-  (setq c_yld (list pt_yld p_mid 0.0))
-  (command "_.CIRCLE" c_yld f_r)
-
-  ;; Bes koseli yildiz (180 derece sol/hilal yonunu gosterecek sekilde)
-  (setq i 0)
-  (while (< i 5)
-    (setq ang1 (+ pi (* i (/ (* 2.0 pi) 5.0))))
-    (setq ang2 (+ pi (* (+ i 2) (/ (* 2.0 pi) 5.0))))
-    (setq p1 (polar c_yld ang1 f_r))
-    (setq p2 (polar c_yld ang2 f_r))
-    (command "_.LINE" p1 p2 "")
-    (setq i (1+ i))
-  )
-  (princ "\nTurk Bayragi iskeleti cizildi (G=150, L=225). TRIM ve HATCH ile tamamlayabilirsiniz.")
+        "lisp_code": """(defun c:bayrak (/ g boy m1 m2 my r1 r2 ry)
+  (setq g (getreal "\\nBayrak genisligi (G): "))
+  (if (not g) (setq g 100.0))
+  (setq boy (* 1.5 g))
+  (command "_.RECTANG" (list 0.0 0.0) (list boy g))
+  (setq m1 (list (* 0.5 g) (* 0.5 g))
+        m2 (list (* 0.5625 g) (* 0.5 g))
+        my (list (+ g (/ g 3.0)) (* 0.5 g))
+        r1 (* 0.25 g)
+        r2 (* 0.20 g)
+        ry (* 0.125 g))
+  (command "_.CIRCLE" m1 r1)
+  (command "_.CIRCLE" m2 r2)
+  (command "_.CIRCLE" my ry)
+  (princ "\\nBayrak iskeleti olusturuldu.")
   (princ)
 )""",
         "lisp_explanation": [
-            "(setq g 150.0) ile temel genişliği bir değişkene atıyoruz; kanundaki tüm oranlar bu sayıdan türetiliyor.",
-            "RECTANG ve LINE çağrıları dış çerçeveyi, uçkurluk çizgisini ve yatay merkez eksenini kuruyor.",
-            "CIRCLE satırları dış ay (R=37.5), iç ay (R=30) ve yıldız çemberini (R=18.75) tam koordinatlarına yerleştiriyor.",
-            "while döngüsü ise yıldız çemberi üzerinde ikişer adım atlayarak beş köşeli yıldız kenarlarını otomatik çiziyor; budama ve taramayı isterseniz hemen ardından elle yapabilirsiniz."
+            "(getreal) ile kullanıcıdan G değeri alınır; boş geçilirse varsayılan 100.0 atanır.",
+            "m1, m2 ve my noktaları (list ...) ile oran formüllerinden hesaplanır.",
+            "İskelet çemberler oluştuktan sonra kesişim/budama ve yıldız köşe birleştirme adımları tamamlanır.",
         ],
     },
     {
-        "key": "sekizgen_yildiz",
-        "title": "Sekizgen Yıldız Uygulaması (R35 ve R91, 5 Birim Öteleme)",
-        "source_doc": "RECTANGLE-polygon UYGULAMALARI_2.pdf (Sekizgen Yıldız Çizimi)",
+        "key": "STAR8",
+        "title": "Uygulama 2: Sekizgen Yıldız ve Eksenel Simetri",
+        "source_doc": "Temel Geometri ve AutoLISP Uygulamaları",
         "beginner_summary": (
-            "Merkezi aynı iki daire ve iki düzgün sekizgen kullanarak geometrik bir yıldız deseni "
-            "kuracağız. İç sekizgenin köşelerini birer nokta atlayarak birleştirdiğimizde yıldız "
-            "kolları ortaya çıkar."
+            "Eşmerkezli dış ve iç yarıçap çemberleri üzerinde 45 derecelik adımlarla (toplam 16 köşe) "
+            "kapalı çoklu çizgi oluşturma."
         ),
         "ratio_table": [
-            ("İç referans çember yarıçapı", "R35", "Merkez (0,0)"),
-            ("Dış referans çember yarıçapı", "R91", "Merkez (0,0)"),
-            ("Köşe atlama adımı", "1 köşe atlayarak", "8 kenarlı yıldız formu"),
-            ("İç şerit öteleme ölçüsü", "5 birim içeri", "BOUNDARY + OFFSET"),
+            ["Köşe Sayısı", "8 uçlu (16 nokta)", "Her adımda pi/8 radyan (22.5°)"],
+            ["Dış Köşe Yarıçapı", "R_dis", "Yıldız uç noktaları"],
+            ["İç Çukur Yarıçapı", "R_ic", "İç girinti noktaları (< R_dis)"],
         ],
         "manual_steps": [
-            "1. Merkez daireler: Aynı merkezden (örneğin 0,0) R35 ve R91 yarıçaplı iki çember çizin.",
-            "2. Eşkenar sekizgenler: POLYGON komutuyla 8 kenarlı olarak iç ve dış çemberlerin içine düzgün sekizgenler çizin.",
-            "3. Köşe atlayarak birleştirme: İç sekizgenin köşelerini birer köşe atlayarak LINE ile birleştirip iç yıldız kollarını oluşturun.",
-            "4. Uzatma ve budama: Yıldız kenarlarını EXTEND ile dış sekizgene kadar uzatın, taşan veya gereksiz çizgileri TRIM ile temizleyin.",
-            "5. Sınır ve öteleme: BOUNDARY ile kapalı alan sınırı oluşturun ve OFFSET ile 5 birim içeri öteleyin."
+            "Merkez noktayı belirleyip R_dis ve R_ic yarıçaplı iki yardımcı çember çizin.",
+            "0°, 22.5°, 45°... şeklinde açısal ışınlar veya polar noktalar belirleyin.",
+            "Çift adımlarda dış çemberi, tek adımlarda iç çemberi yakalayarak PLINE (PL) ile kapatın.",
+            "Yardımcı çemberleri silin.",
         ],
-        "lisp_code": """;;; Komut: SEKIZGENYILDIZ (R35 ve R91)
-(defun c:SEKIZGENYILDIZ ( / m r_ic r_dis i p1 p2)
-  (setq m (list 0.0 0.0 0.0))
-  (setq r_ic 35.0)
-  (setq r_dis 91.0)
-  (command "_.CIRCLE" m r_ic)
-  (command "_.CIRCLE" m r_dis)
-  (command "_.POLYGON" 8 m "_I" r_ic)
-  (command "_.POLYGON" 8 m "_I" r_dis)
-
-  (setq i 0)
-  (while (< i 8)
-    (setq p1 (polar m (* i (/ (* 2.0 pi) 8.0)) r_ic))
-    (setq p2 (polar m (* (+ i 2) (/ (* 2.0 pi) 8.0)) r_ic))
-    (command "_.LINE" p1 p2 "")
-    (setq i (1+ i))
+        "lisp_code": """(defun c:yildiz8 (/ c r_out r_in i ang rad pt pts)
+  (setq c (getpoint "\\nMerkez nokta: "))
+  (if (not c) (setq c '(0.0 0.0)))
+  (setq r_out (getreal "\\nDis yaricap: "))
+  (if (not r_out) (setq r_out 60.0))
+  (setq r_in (* 0.45 r_out) i 0 pts '())
+  (repeat 16
+    (setq ang (* i 22.5)
+          rad (* ang (/ pi 180.0))
+          pt  (polar c rad (if (= (rem i 2) 0) r_out r_in))
+          pts (cons pt pts)
+          i   (1+ i))
   )
-  (princ "\nSekizgen yildiz ana iskeleti olusturuldu (R35 / R91).")
+  (command "_.PLINE")
+  (foreach p (reverse pts) (command p))
+  (command "_C")
   (princ)
 )""",
         "lisp_explanation": [
-            "İki merkez çember ve iki sekizgen tek seferde oluşturuluyor.",
-            "Döngüde (+ i 2) ifadesi birer köşe atlayarak yıldız çizgilerini çekiyor; ardından EXTEND, TRIM ve OFFSET ile son halini verebilirsiniz."
+            "(rem i 2) ile indis çiftse dış yarıçap, tekse iç yarıçap seçilir.",
+            "(polar c rad ...) her köşenin koordinatını doğrudan üretir.",
+            "(foreach p (reverse pts) (command p)) ve \"_C\" ile kapalı polyline çizilir.",
         ],
     },
     {
-        "key": "ongen_yildiz",
-        "title": "Ongen Yıldız Uygulaması (R34 ve R89, 2 Köşe Atlayarak)",
-        "source_doc": "RECTANGLE-polygon UYGULAMALARI_2.pdf (Ongen Yıldız Çizimi)",
+        "key": "PANEL_DOOR",
+        "title": "Uygulama 3: Panelli Kapı Kesit/Görünüş İskeleti",
+        "source_doc": "Mimari Detay ve Doğrama Çizim Notları",
         "beginner_summary": (
-            "Sekizgen yıldıza çok benzer mantıkla bu kez R34 ve R89 yarıçaplı çemberler ve 10 kenarlı "
-            "ongenlerle çalışırız. Buradaki kilit nokta köşeleri 2'şer atlayarak birleştirmektir."
+            "Kapı kasası, kanat çerçevesi ve iç panellerin OFFSET ve dikdörtgen mantığıyla kurgulanması."
         ),
         "ratio_table": [
-            ("İç referans çember yarıçapı", "R34", "Merkez (0,0)"),
-            ("Dış referans çember yarıçapı", "R89", "Merkez (0,0)"),
-            ("Köşe atlama adımı", "2 köşe atlayarak", "10 kenarlı yıldız formu"),
-            ("Temizlik komutları", "EXTEND + TRIM", "Fazla çizgilerin budanması"),
+            ["Kapı Genişliği / Yüksekliği", "Örn. 900 x 2100 mm", "Mimari standart ölçekte birim"],
+            ["Kasa / Seren Kalınlığı", "OFFSET mesafesi", "Örn. 45–60 mm"],
+            ["İç Panel Payı", "Kenar boşlukları", "Simetrik iç çerçeve"],
         ],
         "manual_steps": [
-            "1. Merkez çemberler: 0,0 merkezli R34 ve R89 yarıçaplı iki çember çizin.",
-            "2. Eşkenar ongenler: POLYGON komutuyla 10 kenarlı olarak iç ve dış dairelerin içine ongenler çizin.",
-            "3. İkişer köşe atlama: İç ongenin köşelerini 2'şer atlayarak LINE ile birleştirin.",
-            "4. Uzatma ve budama: EXTEND ile dış sınıra uzatın, TRIM ile fazla parçaları temizleyin."
+            "Dış kapı ölçüsünde dikdörtgen (REC) çizin.",
+            "OFFSET (O) komutuyla kasa ve seren kalınlıklarını içe doğru öteleyin.",
+            "İç panel dikdörtgenlerini yerleştirip gereksiz kesişimleri TRIM (TR) ile temizleyin.",
         ],
-        "lisp_code": """;;; Komut: ONGENYILDIZ (R34 ve R89)
-(defun c:ONGENYILDIZ ( / m r_ic r_dis i p1 p2)
-  (setq m (list 0.0 0.0 0.0))
-  (setq r_ic 34.0)
-  (setq r_dis 89.0)
-  (command "_.CIRCLE" m r_ic)
-  (command "_.CIRCLE" m r_dis)
-  (command "_.POLYGON" 10 m "_I" r_ic)
-  (command "_.POLYGON" 10 m "_I" r_dis)
-
-  (setq i 0)
-  (while (< i 10)
-    (setq p1 (polar m (* i (/ (* 2.0 pi) 10.0)) r_ic))
-    (setq p2 (polar m (* (+ i 3) (/ (* 2.0 pi) 10.0)) r_ic))
-    (command "_.LINE" p1 p2 "")
-    (setq i (1+ i))
-  )
-  (princ "\nOngen yildiz iskeleti cizildi (R34 / R89). EXTEND ve TRIM ile temizleyin.")
+        "lisp_code": """(defun c:kapi_panel (/ p0 w h k p1 p2)
+  (setq p0 (getpoint "\\nSol alt kose: "))
+  (if (not p0) (setq p0 '(0.0 0.0)))
+  (setq w 900.0 h 2100.0 k 50.0)
+  (setq p1 (list (+ (car p0) w) (+ (cadr p0) h)))
+  (command "_.RECTANG" p0 p1)
+  (setq p2 (list (+ (car p0) k) (+ (cadr p0) k)))
+  (command "_.RECTANG" p2 (list (- (car p1) k) (- (cadr p1) k)))
+  (princ "\\nKapi dis ve ic cercevesi cizildi.")
   (princ)
 )""",
         "lisp_explanation": [
-            "10 kenarlı çokgen üzerinde (+ i 3) adımı iki köşe atlayarak bağlantıyı kurar.",
-            "İskelet hazırlandıktan sonra EXTEND ve TRIM ile desen netleştirilir."
-        ],
-    },
-    {
-        "key": "mekanik_kapi",
-        "title": "Diğer Uygulamalar: Panelli Kapı (52×110), Pah/Yuvarlatma ve Mekanik Parçalar",
-        "source_doc": "POLYLİNE VE CİRCLE UYGULAMALARI_2.pdf, RECTANGLE-polygon UYGULAMALARI_2.pdf & Seçme İşlemleri",
-        "beginner_summary": (
-            "Belgelerdeki diğer uygulamalarda (52×110 panelli kapılar, Chamfer 5×5 ve Fillet R6/R10 "
-            "dikdörtgenler, Ø10/Ø14/Ø20/Ø30 delikli plakalar, R4 yuvalar, R25/R70 yaylar ve Ø96/Ø42.5/Ø34 "
-            "teğet çember düzenleri) temel mantık aynıdır: önce eksenler, sonra ana sınır, ardından "
-            "delik/yay/elips ve en son budama."
-        ),
-        "ratio_table": [
-            ("Panelli kapı dış ölçüsü", "52 × 110", "Üst ve alt panel + R33/R28 kemer veya R5 kavis"),
-            ("Pahlı dikdörtgen örneği", "Chamfer 5 × 5", "Köşelerde 45° eğimli kesim"),
-            ("Yuvarlatılmış dikdörtgen", "Fillet R6 / R10", "Köşelerde yay geçişi"),
-            ("Teğet çember örneği", "Ttr + Ø8.5 / Ø42.5 / Ø34", "Merkez eksen ve teğet yakalama"),
-        ],
-        "manual_steps": [
-            "1. Eksen ve dış çerçeve: Önce yatay-dikey eksenleri çizin; panelli kapıda 52×110, plakada ise dış kontur ölçüsünü girin.",
-            "2. Köşe pahı ve yuvarlatma: Gerekli köşelerde Fillet veya Chamfer uygulayın; işiniz bitince değeri 0'a çekmeyi unutmayın.",
-            "3. Delik, yuva ve yaylar: Merkez koordinatlarına göre CIRCLE ile delikleri, ARC ile kapı/kemer yaylarını çizin.",
-            "4. Budama ve kontrol: Kesişen fazla çizgileri TRIM ile budayın ve ölçüleri kontrol edin."
-        ],
-        "lisp_code": """;;; Komut: KAPI52X110 (52x110 panelli kapi dis ve ic cerceve iskeleti)
-(defun c:KAPI52X110 ( / p0)
-  (setq p0 (list 0.0 0.0 0.0))
-  (command "_.RECTANG" p0 (list 52.0 110.0 0.0))
-  (command "_.RECTANG" (list 5.0 5.0 0.0) (list 47.0 30.0 0.0))
-  (command "_.RECTANG" (list 5.0 35.0 0.0) (list 47.0 105.0 0.0))
-  (princ "\n52x110 kapi dis ve ana panel cerceveleri olusturuldu.")
-  (princ)
-)""",
-        "lisp_explanation": [
-            "52×110 dış kapı çerçevesi ile alt ve üst panel sınırları tek komutla oluşturulur.",
-            "Kemer yayı (R33/R28) veya R5 panel detayları üzerine eklenip TRIM ile temizlenebilir."
+            "(car p0) ve (cadr p0) ile başlangıç noktasının X ve Y bileşenleri okunur.",
+            "İç çerçeve köşeleri k kalınlığı kadar içeri kaydırılarak oluşturulur.",
         ],
     },
 ]
 
-# Komut satırındaki İngilizce ifadelerin sade Türkçe sözlüğü
-PROMPT_DICTIONARY = [
-    ("Specify first corner point", "İlk köşe noktasını seçin veya koordinat girin."),
-    ("Specify other corner point or [Area/Dimensions/Rotation]", "Diğer köşeyi seçin ya da A (Alan), D (Ölçü) veya R (Döndürme) harfini yazıp Enter'a basın."),
-    ("Enter number of sides", "Çokgenin kaç kenarlı olacağını sayı olarak girin."),
-    ("Enter an option [Inscribed in circle / Circumscribed about circle]", "I (daire içine) veya C (daire dışına) harfini yazıp Enter'a basın."),
-    ("Specify center of polygon or [Edge]", "Çokgen merkezini seçin veya kenar boyundan çizmek için E yazın."),
-    ("Select objects", "İşlem yapılacak nesneleri seçin; seçim bitince Enter'a basın."),
-    ("Select source object or multiple objects to join at once", "Birleştirilecek ilk (kaynak) çizgi veya yayı seçin."),
-    ("Object selected is not a polyline. Do you want to turn it into one?", "Seçilen çizgi birleşik (Polyline) değil; birleşik çizgiye çevirmek için Enter'a basın."),
-    ("Relative to last segment", "Açıyı son çizdiğiniz çizgi doğrusuna göre ölçün."),
-    ("Increment angle", "Açı yakalama adımını (örneğin 15 derece) belirleyin."),
-]
-
-# Farklı yollardan aynı/benzer sonuca ulaşma rehberi
 ALTERNATIVE_PATHS = [
-    (
-        "Ayrık çizgi ve yayları tek parça yapma",
-        "JOIN (J) komutuyla doğrudan birleştirebilir veya PEDIT (PE) > Join seçeneğini kullanabilirsiniz. Uç uca bağlı parçalarda ikisi de tek parça (Polyline) üretir.",
-        "Tek seferlik hızlı birleştirmede JOIN pratiktir; birleştirirken aynı anda kalınlık veya eğri ayarı da yapacaksanız PEDIT kullanışlıdır."
-    ),
-    (
-        "Açılı dikdörtgen çizme",
-        "RECTANG içinde R (Rotation) ile açı vererek çizebilir ya da önce düz dikdörtgen çizip ROTATE komutuyla istediğiniz açıya döndürebilirsiniz.",
-        "Başlangıç noktası belli ve açı nettir ise doğrudan Rotation kullanmak, önce hizalayıp sonra açı vermek istiyorsanız ROTATE daha rahattır."
-    ),
-    (
-        "Nesne silme",
-        "E (ERASE) komutuyla nesneleri seçip Enter'a basabilir veya nesneleri seçtikten sonra klavyedeki Delete tuşuna basabilirsiniz.",
-        "İkisi de aynı sonucu verir; komut satırında filtre/pencere seçenekleri kullanacaksanız E, hızlı seçimlerde Delete pratiktir."
-    ),
-    (
-        "Eliptik yay elde etme",
-        "ELLIPSE > A (Arc) ile başlangıç ve bitiş açısı verebilir ya da önce tam elips çizip eksen çizgileriyle TRIM komutuyla fazla kısmı budayabilirsiniz.",
-        "Açı hesabı karışık geldiğinde tam elips çizip TRIM ile budamak yeni başlayanlar için çok daha anlaşılır bir yoldur."
-    ),
+    "Koordinat girişi yerine F8 (Ortho) açıkken fare yönünü gösterip doğrudan uzunluk yazmak.",
+    "TRIM ve EXTEND komutlarında tek tek sınır seçmek yerine Enter ile tüm nesneleri sınır kabul etmek.",
+    "FILLET yarıçapını 0 yaparak iki ayrı çizgiyi tek hamlede keskin köşede birleştirmek.",
 ]
 
-# Hazır kod içindeki parantez ve temel satır rehberi
 LISP_BASICS = [
-    ("Parantezler ( )", "Hazır çizim kodunda her açılan ( parantezin mutlaka kapanan bir ) parantezi vardır. Parantez sayısı eşit değilse kod çalışmaz."),
-    ("(defun c:KOMUTADI ...)", "AutoCAD komut satırında doğrudan yazıp çalıştırabileceğiniz yeni bir komut adı tanımlar."),
-    ("(setq degisken deger)", "Bir sayı, nokta veya açıyı isimlendirilmiş bir kutuda (değişkende) saklar; örneğin (setq g 150.0)."),
-    ("(polar nokta aci mesafe)", "Başlangıç noktasından belirli bir açı (radyan cinsinden) ve mesafedeki yeni noktayı hesaplar."),
-    ("(command \"_.KOMUT\" ...)", "AutoCAD komutunu sanki siz klavyeden yazıyormuşsunuz gibi sırayla çalıştırır."),
+    ("(defun c:komutadi () ...)", "Komut satırından doğrudan çağrılabilen yeni bir AutoCAD komutu tanımlar."),
+    ("(polar nokta aci mesafe)", "Verilen noktadan radyan cinsinden açı ve mesafedeki yeni noktayı döndürür."),
+    ('(command "_.LINE" p1 p2 "")', "AutoCAD komutunu program içinden çalıştırır; \"\" boş Enter anlamına gelir."),
+    ("(setq degisken deger)", "Değişkene sayı, nokta listesi veya metin atar."),
+]
+
+PROMPT_DICTIONARY = [
+    ("Specify first point:", "İlk başlangıç noktasını tıklayın veya X,Y koordinatı girin."),
+    ("Specify second point or [Undo]:", "İkinci noktayı girin veya son noktayı geri almak için U yazın."),
+    ("Specify offset distance or [Through/Erase/Layer]:", "Öteleme mesafesini girin (örneğin 15 veya 100)."),
+    ("Select object to trim or shift-select to extend:", "Budanacak çizgiye tıklayın; Extend için Shift basılı tutun."),
 ]
 
 HTML_TEMPLATE = """<!DOCTYPE html>
@@ -276,188 +287,60 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Autocad &amp; AutoLISP Practices</title>
+  <title>AutoCAD &amp; AutoLISP Practices</title>
   <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --ink: #0f172a;
-      --muted: #475569;
-      --accent: #1d4ed8;
-      --accent-soft: #eff6ff;
-      --border: #cbd5e1;
-      --font-scale: 1rem;
-    }
+    :root { --font-scale: 1rem; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: Inter, system-ui, -apple-system, Arial, sans-serif;
       font-size: var(--font-scale);
-      line-height: 1.75;
-    }
-    header.top-bar {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 28px 24px;
-      border-bottom: 4px solid var(--accent);
-    }
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
-    header h1 {
-      margin: 0 0 8px 0;
-      font-size: 2rem;
-      letter-spacing: -0.02em;
-    }
-    header p.lead {
-      margin: 0;
-      color: #cbd5e1;
-      max-width: 820px;
-    }
-    nav.sticky-nav {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 0;
-    }
-    .nav-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .nav-links a {
-      text-decoration: none;
-      color: var(--ink);
-      background: var(--surface-alt);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-    .nav-links a:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .font-controls button {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      border-radius: 6px;
-      padding: 5px 10px;
-      cursor: pointer;
-      font-weight: 700;
-    }
-    section.block {
-      margin: 28px 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-    }
-    h2 {
-      margin: 0 0 14px 0;
-      font-size: 1.45rem;
-      color: var(--ink);
-      border-bottom: 2px solid var(--surface-alt);
-      padding-bottom: 8px;
-    }
-    h3 {
-      margin: 18px 0 8px 0;
-      font-size: 1.15rem;
-      color: #1e3a8a;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
-      align-items: start;
-    }
-    .card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    ul, ol {
-      padding-left: 22px;
-      margin: 8px 0 14px 0;
-    }
-    li {
-      margin-bottom: 8px;
-    }
-    pre {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 16px;
-      border-radius: 10px;
-      overflow-x: auto;
-      font-size: 0.9rem;
       line-height: 1.55;
+      color: #0f172a;
+      background: #f1f5f9;
     }
-    .btn {
-      display: inline-block;
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-right: 6px;
-      margin-top: 6px;
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 18px; }
+    .top-bar { background: #0f172a; color: #ffffff; padding: 18px 0; }
+    .top-bar h1 { margin: 0; font-size: 1.5rem; }
+    .sticky-nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(6px);
+      border-bottom: 1px solid #cbd5e1; padding: 10px 0;
     }
-    .btn.secondary {
-      background: #334155;
+    .nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 12px; }
+    .nav-links a { text-decoration: none; color: #1e293b; font-weight: 600; font-size: 0.9rem; }
+    .nav-links a:hover { color: #1d4ed8; }
+    .font-controls button {
+      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+      padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: 600;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 12px 0;
-      font-size: 0.92rem;
-    }
-    th, td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      text-align: left;
-    }
-    th {
-      background: var(--surface-alt);
+    .block { margin: 28px 0; }
+    .card {
+      background: #ffffff; border: 1px solid #cbd5e1;
+      border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
     }
     .badge {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.8rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
+      display: inline-block; background: #dbeafe; color: #1d4ed8;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
     }
-    footer.site-footer {
-      background: #0f172a;
-      color: #e2e8f0;
-      text-align: center;
-      padding: 24px 16px;
-      margin-top: 40px;
-      font-weight: 600;
+    .muted { color: #475569; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+    .btn {
+      border: none; background: #1d4ed8; color: #ffffff;
+      padding: 8px 14px; border-radius: 8px; font-weight: 600;
+      cursor: pointer; margin-right: 6px; margin-bottom: 6px;
     }
-
+    .btn.secondary { background: #e2e8f0; color: #0f172a; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+    th { background: #f8fafc; }
+    pre {
+      background: #0f172a; color: #f8fafc; padding: 14px;
+      border-radius: 10px; overflow-x: auto; font-size: 0.88rem;
+    }
+    .site-footer { text-align: center; padding: 28px 0 40px; color: #475569; font-size: 0.9rem; }
     .acad-grid-2col {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -465,17 +348,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       margin-top: 12px;
     }
     .acad-col-orig, .acad-col-tr {
+      padding: 14px;
       border-radius: 10px;
-      padding: 14px 16px;
-      line-height: 1.65;
-    }
-    .acad-col-orig {
-      background: #f8fafc;
       border: 1px solid #cbd5e1;
+      background: #f8fafc;
     }
     .acad-col-tr {
       background: #eff6ff;
-      border: 1px solid #93c5fd;
+      border-color: #bfdbfe;
     }
     .acad-col-label {
       font-size: 0.78rem;
@@ -578,144 +458,50 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <li><strong>Aks ve referans çizgileri:</strong> Önce duvar merkezlerini veya ana referans eksenlerini oluşturun.</li>
             <li><strong>Duvar kalınlıkları:</strong> OFFSET komutuyla duvar kalınlığı kadar öteleme yapın; köşeleri FILLET (0 yarıçap) veya TRIM ile temizleyin.</li>
             <li><strong>Kapı ve pencere boşlukları:</strong> Boşlukları açın, kapı kanadı için menteşe merkezli açılım yayını (ARC) veya blok çağrısını yerleştirin.</li>
-            <li><strong>Tarama ve ölçülendirme:</strong> Kapalı kesit/yüzeylere HATCH uygulayın, ardından DLI veya DAL ile ölçüleri ekleyin.</li>
+            <li><strong>Tarama ve ölçülendirme:</strong> Kapalı kesit/yüzeylere HATCH uygulayın, ardından ölçü ve kotları ayrı katmana girin.</li>
           </ol>
         </div>
         <div class="card">
-          <span class="badge">Katman, Birim/Ölçek ve Rölöve Üçgenlemesi</span>
-          <p>
-            Çizimde 100 birimin 100 mm mi, 10 cm mi yoksa 1 m mi olduğunu proje başında belirleyin;
-            örneğin mimari planda milimetre çalışıyorsanız 2400 yazdığınızda 2400 mm (240 cm) ilerlersiniz.
-            Rölövede yalnızca kenar ölçüsü yetmez; köşegen (üçgenleme) ölçüleri alarak çapraz mesafeleri
-            çember kesişimleriyle kontrol etmek yamuk açıları önler.
-          </p>
+          <span class="badge">Alternatif Yollar</span>
+          <ul>
+            {% for item in alt_paths %}
+            <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
         </div>
       </div>
-
-      <h3>Hangi Durumda Hangi Komut Seçilir? ve Farklı Yollar</h3>
-      <p>
-        Kapalı sınırda alan hesabı veya düzgün öteleme gerekiyorsa PLINE veya PEDIT ile tek parça
-        çizgi; köşeleri pahlı veya yuvarlatılmış dikdörtgen gerekiyorsa REC içindeki Chamfer/Fillet;
-        merkez etrafında eşit tekrar gerekiyorsa ARRAYPOLAR daha uygundur.
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>İhtiyaç / Durum</th>
-            <th>Farklı Yollar</th>
-            <th>Hangisi Ne Zaman Kolay?</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for durum, yollar, not_metni in alt_paths %}
-          <tr>
-            <td><strong>{{ durum }}</strong></td>
-            <td>{{ yollar }}</td>
-            <td>{{ not_metni }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
     </section>
 
     <section id="hazir-kod" class="block">
-      <h2>Hazır Kod (AutoLISP) ile Küçük Adımdan Çizime</h2>
-      <p>
-        Hazır çizim kodu, AutoCAD'de sık yaptığınız adımları bir isim altında toplayıp tek komutla
-        çalıştırmanızı sağlar. Bilgisayarınızdaki .lsp dosyasını AutoCAD'de APPLOAD komutuyla seçip
-        Load dedikten sonra komut satırına tanımlanan komut adını yazıp Enter'a basmanız yeterlidir.
-        Koddaki bir ölçüyü değiştirdikten sonra dosyayı kaydedip APPLOAD ile yeniden yüklemelisiniz.
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Kod Yapısı</th>
-            <th>Sade Türkçe Açıklaması</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for yapi, aciklama in lisp_basics %}
-          <tr>
-            <td><code>{{ yapi }}</code></td>
-            <td>{{ aciklama }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+      <h2>Hazır Kod (AutoLISP) Temel Yapı Taşları</h2>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>İfade</th><th>Ne İşe Yarar?</th></tr>
+          </thead>
+          <tbody>
+            {% for expr, desc in lisp_basics %}
+            <tr><td><code>{{ expr }}</code></td><td>{{ desc }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section id="sozluk-hata" class="block">
-      <h2>Komut Satırı Sözlüğü ve Hızlı Hata Çözümleri</h2>
-      <p>
-        Köşeli parantez [ ... ] içindeki büyük harfler o seçeneği açan kısayoldur; açısal parantez
-        &lt; ... &gt; içindeki değer ise Enter'a bastığınızda seçilecek varsayılan değerdir.
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Komut Satırında Görünen İfade</th>
-            <th>Ne Anlama Gelir, Ne Yapmalısınız?</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for ing, tr in prompt_dict %}
-          <tr>
-            <td><code>{{ ing }}</code></td>
-            <td>{{ tr }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-
-      <h3>Sık Karşılaşılan Küçük Kazalar ve Hızlı Kurtarma</h3>
-      <ul>
-        <li><strong>Çizim budanmıyor (TRIM):</strong> Kesişmeyen veya sınır oluşturmayan çizgilerde budama çalışmayabilir; çizgilerin birbirini kestiğinden emin olun.</li>
-        <li><strong>Dikdörtgen hep köşesi yuvarlatılmış/pahlı çıkıyor:</strong> REC komutuna girip Fillet veya Chamfer değerini 0 yapın.</li>
-        <li><strong>Kapı yayı ters yönde oluştu:</strong> Merkez noktası ve başlangıç-bitiş sırasını kontrol edin; yay yönü saatin tersine göre işler.</li>
-        <li><strong>Ekranda çizim kayboldu:</strong> Fare tekerleğiyle uzaklaşıp yakınlaşın veya ZOOM komutuyla çizim alanına dönün.</li>
-        <li><strong>Hazır kod çalışmadı:</strong> Parantezlerin eksiksiz kapandığını, dosyanın kaydedildiğini ve APPLOAD ile yüklendiğini kontrol edin.</li>
-      </ul>
-    </section>
-    <section id="tarihce-hazirlik" class="block">
-      <h2>AutoCAD ve AutoLISP'in Kısa Tarihi ile Çizim Hazırlığı</h2>
-      <p>
-        AutoCAD, kişisel bilgisayarlarda teknik çizim yapmayı yaygınlaştıran ilk CAD yazılımlarından
-        biri olarak 1982 yılında ortaya çıktı. İlk yıllarda iki boyutlu çizim ve komut satırı ağırlıklı
-        ilerleyen program, 1986 yılında AutoLISP desteğini ekleyerek kullanıcıların tekrarlayan
-        çizim adımlarını kendi komutlarıyla hızlandırmasını sağladı. Zaman içinde Windows desteği,
-        birleşik çizgi (Polyline) geliştirmeleri, blok ve katman yapılarıyla mimarlık, iç mimarlık,
-        restorasyon ve mühendislik çizimlerinin temel araçlarından biri haline geldi.
-      </p>
-
-      <div class="grid-2">
-        <div class="card">
-          <span class="badge">Çizime Başlamadan Önce Kontrol Listesi</span>
-          <ul>
-            <li><strong>Önceki ayarları kontrol edin:</strong> Dikdörtgen (REC) içinde verdiğiniz pah, köşe yuvarlatma veya kalınlık ayarları sonraki çizimlerde de kalır; istemiyorsanız değeri 0 yapın.</li>
-            <li><strong>Tarama dolgu ayarı (FILL):</strong> Kalın çizgi veya okların içi dolu görünsün istiyorsanız FILL açık (ON), boş çerçeve istiyorsanız kapalı (OFF) olmalıdır.</li>
-            <li><strong>Yatay-dikey ve açı ayarları:</strong> Düz çizimlerde yatay-dikey kilit veya Polar açı adımı (örneğin 15 derece ve son çizgiye göre açı) çizim amacınıza uygun olmalıdır.</li>
-            <li><strong>Kenetlenme (OSNAP):</strong> Uç, orta, kesişim veya merkez noktalarına hatasız tutunmak için ilgili yakalamaları açık tutun.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <span class="badge">Çizim Sonrası Kontrol Listesi</span>
-          <ul>
-            <li><strong>Fazla çizgi ve taşmalar:</strong> Budanması gereken (TRIM) veya uzatılması gereken (EXTEND) çizgilerde eksik/fazla parça kalmadığını kontrol edin.</li>
-            <li><strong>Açık köşeler ve birleşimler:</strong> Kapalı alan veya birleşik çizgi gerektiren yerlerde köşelerin tam birleştiğinden emin olun.</li>
-            <li><strong>Katman ve düzen:</strong> Eksen, duvar, kapı ve ölçü çizgilerinin doğru katmanlarda toplandığını ve yardımcı çizgilerin kalabalık yapmadığını denetleyin.</li>
-            <li><strong>Ölçü kontrolü:</strong> Yarıçap (R) ve çap (Ø) değerlerinin doğru girildiğini doğrulayın.</li>
-          </ul>
-        </div>
+      <h2>Komut Satırı İfadeleri</h2>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Komut Satırı</th><th>Karşılığı</th></tr>
+          </thead>
+          <tbody>
+            {% for en_p, tr_p in prompt_dict %}
+            <tr><td><code>{{ en_p }}</code></td><td>{{ tr_p }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-
-      <h3>Ekran Düzeni, Fare Tuşları ve Komut Kısaltmaları</h3>
-      <p>
-        Fare tekerleğini ileri-geri çevirmek ekrana yakınlaşır veya uzaklaşır; tekerleğe basılı tutarak
-        sürüklemek çizim ekranını kaydırır. Komut satırında bir işlemi onaylamak için Enter veya Space
-        (boşluk) tuşu, aktif komutu iptal etmek için Esc tuşu kullanılır. Uzun komut adları yerine
-        L (LINE), C (CIRCLE), A (ARC), EL (ELLIPSE), REC (RECTANGLE), POL (POLYGON), PL (PLINE),
-        J (JOIN), PE (PEDIT), E (ERASE) ve U (UNDO) gibi kısa harfler yazmak çizimi çok hızlandırır.
-      </p>
     </section>
 
     <section id="akademik-kaynaklar" class="block">
@@ -736,9 +522,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <script>
     const COMMANDS_DATA = {{ commands_json | safe }};
     const PRACTICES_DATA = {{ practices_json | safe }};
+    const ACADEMIC_SOURCES_DATA = {{ academic_sources_json | safe }};
     let activeCmdKey = COMMANDS_DATA[0].key;
     let activePracticeKey = PRACTICES_DATA[0].key;
     let activeStepIndex = 0;
+    let activeAcadTopic = "Tümü";
 
     function setFontSize(scale) {
       document.documentElement.style.setProperty("--font-scale", scale + "rem");
@@ -800,59 +588,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           activeStepIndex = 0;
           renderPracticeButtons();
           renderPracticeDetail();
-
-    const ACADEMIC_SOURCES_DATA = {{ academic_sources_json | safe }};
-    let activeAcadTopic = "Tümü";
-
-    function renderAcademicSources() {
-      const filterBar = document.getElementById("acad-filter-bar");
-      const container = document.getElementById("acad-cards-container");
-      if (!filterBar || !container) return;
-
-      const topics = ["Tümü", ...Array.from(new Set(ACADEMIC_SOURCES_DATA.map(item => item.topic)))];
-      filterBar.innerHTML = topics.map(tp => {
-        const cls = tp === activeAcadTopic ? "acad-filter-btn active" : "acad-filter-btn";
-        return `<button type="button" class="${cls}" data-acad-topic="${encodeURIComponent(tp)}" onclick="selectAcadTopic(decodeURIComponent(this.dataset.acadTopic))">${tp}</button>`;
-      }).join("");
-
-      const items = activeAcadTopic === "Tümü"
-        ? ACADEMIC_SOURCES_DATA
-        : ACADEMIC_SOURCES_DATA.filter(item => item.topic === activeAcadTopic);
-
-      container.innerHTML = items.map(src => `
-        <article class="card" style="margin-bottom:20px;">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
-            <span class="badge">${src.topic}</span>
-            <span class="muted" style="font-size:0.85rem;">${src.lang_label}</span>
-          </div>
-          <h3 style="margin:10px 0 4px;">${src.title}</h3>
-          <p class="muted" style="margin:0 0 6px;font-size:0.9rem;"><strong>Kaynak:</strong> ${src.institution}</p>
-          <p class="muted" style="margin:0 0 10px;font-size:0.85rem;">${src.open_access_note}</p>
-          <div class="acad-grid-2col">
-            <div class="acad-col-orig">
-              <span class="acad-col-label">Orijinal Metin (${src.lang})</span>
-              <p style="margin:0;">${src.original_text}</p>
-            </div>
-            <div class="acad-col-tr">
-              <span class="acad-col-label">Türkçe Çeviri</span>
-              <p style="margin:0;">${src.tr_text}</p>
-            </div>
-          </div>
-          <p class="muted" style="margin:10px 0 0;font-size:0.86rem;"><strong>Terim Notu:</strong> ${src.term_note}</p>
-          <div class="acad-visual-box">
-            <img src="/diagram/academic/${src.id}.svg" alt="${src.title}" style="width:100%;height:auto;display:block;border-radius:10px;" />
-          </div>
-        </article>
-      `).join("");
-    }
-
-    function selectAcadTopic(tp) {
-      activeAcadTopic = tp;
-      renderAcademicSources();
-    }
-
-    renderAcademicSources();
-
         };
         wrap.appendChild(btn);
       });
@@ -916,10 +651,58 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       });
     }
 
+    function renderAcademicSources() {
+      const filterBar = document.getElementById("acad-filter-bar");
+      const container = document.getElementById("acad-cards-container");
+      if (!filterBar || !container) return;
+
+      const topics = ["Tümü", ...Array.from(new Set(ACADEMIC_SOURCES_DATA.map(item => item.topic)))];
+      filterBar.innerHTML = topics.map(tp => {
+        const cls = tp === activeAcadTopic ? "acad-filter-btn active" : "acad-filter-btn";
+        return `<button type="button" class="${cls}" data-acad-topic="${encodeURIComponent(tp)}" onclick="selectAcadTopic(decodeURIComponent(this.dataset.acadTopic))">${tp}</button>`;
+      }).join("");
+
+      const items = activeAcadTopic === "Tümü"
+        ? ACADEMIC_SOURCES_DATA
+        : ACADEMIC_SOURCES_DATA.filter(item => item.topic === activeAcadTopic);
+
+      container.innerHTML = items.map(src => `
+        <article class="card" style="margin-bottom:20px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <span class="badge">${src.topic}</span>
+            <span class="muted" style="font-size:0.85rem;">${src.lang_label}</span>
+          </div>
+          <h3 style="margin:10px 0 4px;">${src.title}</h3>
+          <p class="muted" style="margin:0 0 6px;font-size:0.9rem;"><strong>Kaynak:</strong> ${src.institution}</p>
+          <p class="muted" style="margin:0 0 10px;font-size:0.85rem;">${src.open_access_note}</p>
+          <div class="acad-grid-2col">
+            <div class="acad-col-orig">
+              <span class="acad-col-label">Orijinal Metin (${src.lang})</span>
+              <p style="margin:0;">${src.original_text}</p>
+            </div>
+            <div class="acad-col-tr">
+              <span class="acad-col-label">Türkçe Çeviri</span>
+              <p style="margin:0;">${src.tr_text}</p>
+            </div>
+          </div>
+          <p class="muted" style="margin:10px 0 0;font-size:0.86rem;"><strong>Terim Notu:</strong> ${src.term_note}</p>
+          <div class="acad-visual-box">
+            <img src="/diagram/academic/${src.id}.svg" alt="${src.title}" style="width:100%;height:auto;display:block;border-radius:10px;" />
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function selectAcadTopic(tp) {
+      activeAcadTopic = tp;
+      renderAcademicSources();
+    }
+
     renderCommandButtons();
     renderCommandDetail();
     renderPracticeButtons();
     renderPracticeDetail();
+    renderAcademicSources();
   </script>
 </body>
 </html>
