@@ -8,24 +8,24 @@ app = FastAPI(title="AutoCAD & AutoLISP Rehberi — Sanzo Wada 16 Tema")
 
 WADA_THEMES = [
     # Açık Kağıt & Doğal Tonlar (10 Tema)
-    {"id": "washi_ai", "name": "Washi & Ai (Kâğıt + Çivit)", "mode": "light", "bg": "#f7f4eb", "surface": "#fffdf8", "surface_alt": "#efeae0", "text": "#1b2432", "muted": "#526071", "border": "#d6cfc2", "accent": "#264e70", "accent_soft": "#e3edf5", "badge_text": "#ffffff"},
-    {"id": "matcha_kinari", "name": "Matcha & Kinari (Çay + Ham Ket.)", "mode": "light", "bg": "#f5f6ef", "surface": "#fcfdf9", "surface_alt": "#eaede0", "text": "#1d291f", "muted": "#4f6152", "border": "#cfd8c7", "accent": "#4d7c4a", "accent_soft": "#e5f0e4", "badge_text": "#ffffff"},
-    {"id": "sakura_sumi", "name": "Sakura & Sumi (Kiraz + Mürekkep)", "mode": "light", "bg": "#fbf5f6", "surface": "#fffdfd", "surface_alt": "#f4e6e9", "text": "#231e24", "muted": "#635661", "border": "#e2cfd4", "accent": "#9e3b5a", "accent_soft": "#fae6ec", "badge_text": "#ffffff"},
-    {"id": "kitsune_gofun", "name": "Kitsune & Gofun (Kiremit + Kireç)", "mode": "light", "bg": "#faf5ef", "surface": "#fffdfa", "surface_alt": "#f2e7dc", "text": "#291e16", "muted": "#665242", "border": "#e0cebe", "accent": "#b55628", "accent_soft": "#fbeae1", "badge_text": "#ffffff"},
-    {"id": "asagi_shironeri", "name": "Asagi & Shironeri (Gök + İpek)", "mode": "light", "bg": "#f2f7f9", "surface": "#fcfeff", "surface_alt": "#e3eef2", "text": "#172730", "muted": "#486270", "border": "#c6dae2", "accent": "#2b7a9b", "accent_soft": "#e1f2f8", "badge_text": "#ffffff"},
-    {"id": "yamabuki_kogane", "name": "Yamabuki & Kogane (Altın + Kahve)", "mode": "light", "bg": "#fbf7ec", "surface": "#fffef9", "surface_alt": "#f3ead4", "text": "#292214", "muted": "#66593d", "border": "#dfd2b4", "accent": "#a67617", "accent_soft": "#fbf1d6", "badge_text": "#ffffff"},
-    {"id": "ume_hakuji", "name": "Ume & Hakuji (Erik + Porselen)", "mode": "light", "bg": "#faf4f7", "surface": "#fffcfd", "surface_alt": "#f2e4eb", "text": "#271b22", "muted": "#664e5c", "border": "#e1cbd6", "accent": "#8e3a67", "accent_soft": "#f9e5f0", "badge_text": "#ffffff"},
-    {"id": "wakatake_suna", "name": "Wakatake & Suna (Bambu + Kum)", "mode": "light", "bg": "#f5f7f3", "surface": "#fcfdfb", "surface_alt": "#e8ede3", "text": "#1d271e", "muted": "#506152", "border": "#cdd6c6", "accent": "#4b7b63", "accent_soft": "#e3f0e9", "badge_text": "#ffffff"},
-    {"id": "fuji_ginnezu", "name": "Fuji & Ginnezu (Salkım + Gümüş)", "mode": "light", "bg": "#f5f4f9", "surface": "#fdfcff", "surface_alt": "#eae7f3", "text": "#201e2b", "muted": "#58536e", "border": "#d2cde3", "accent": "#5d4b8c", "accent_soft": "#ece7f8", "badge_text": "#ffffff"},
-    {"id": "benihi_unohana", "name": "Benihi & Unohana (Mercan + Bahar)", "mode": "light", "bg": "#fbf4f2", "surface": "#fffdfb", "surface_alt": "#f4e5e0", "text": "#291c19", "muted": "#694e48", "border": "#e3ccc5", "accent": "#b84336", "accent_soft": "#fce7e4", "badge_text": "#ffffff"},
+    {"id": "washi_ai", "name": "1. Washi & Ai (Kâğıt + Çivit)", "mode": "light", "bg": "#f7f4eb", "surface": "#fffdf8", "surface_alt": "#efeae0", "text": "#1b2432", "muted": "#526071", "border": "#d6cfc2", "accent": "#264e70", "accent_soft": "#e3edf5", "badge_text": "#ffffff"},
+    {"id": "matcha_kinari", "name": "2. Matcha & Kinari (Çay + Keten)", "mode": "light", "bg": "#f5f6ef", "surface": "#fcfdf9", "surface_alt": "#eaede0", "text": "#1d291f", "muted": "#4f6152", "border": "#cfd8c7", "accent": "#4d7c4a", "accent_soft": "#e5f0e4", "badge_text": "#ffffff"},
+    {"id": "sakura_sumi", "name": "3. Sakura & Sumi (Kiraz + Mürekkep)", "mode": "light", "bg": "#fbf5f6", "surface": "#fffdfd", "surface_alt": "#f4e6e9", "text": "#231e24", "muted": "#635661", "border": "#e2cfd4", "accent": "#9e3b5a", "accent_soft": "#fae6ec", "badge_text": "#ffffff"},
+    {"id": "kitsune_gofun", "name": "4. Kitsune & Gofun (Kiremit + Kireç)", "mode": "light", "bg": "#faf5ef", "surface": "#fffdfa", "surface_alt": "#f2e7dc", "text": "#291e16", "muted": "#665242", "border": "#e0cebe", "accent": "#b55628", "accent_soft": "#fbeae1", "badge_text": "#ffffff"},
+    {"id": "asagi_shironeri", "name": "5. Asagi & Shironeri (Gök + İpek)", "mode": "light", "bg": "#f2f7f9", "surface": "#fcfeff", "surface_alt": "#e3eef2", "text": "#172730", "muted": "#486270", "border": "#c6dae2", "accent": "#2b7a9b", "accent_soft": "#e1f2f8", "badge_text": "#ffffff"},
+    {"id": "yamabuki_kogane", "name": "6. Yamabuki & Kogane (Altın + Kahve)", "mode": "light", "bg": "#fbf7ec", "surface": "#fffef9", "surface_alt": "#f3ead4", "text": "#292214", "muted": "#66593d", "border": "#dfd2b4", "accent": "#a67617", "accent_soft": "#fbf1d6", "badge_text": "#ffffff"},
+    {"id": "ume_hakuji", "name": "7. Ume & Hakuji (Erik + Porselen)", "mode": "light", "bg": "#faf4f7", "surface": "#fffcfd", "surface_alt": "#f2e4eb", "text": "#271b22", "muted": "#664e5c", "border": "#e1cbd6", "accent": "#8e3a67", "accent_soft": "#f9e5f0", "badge_text": "#ffffff"},
+    {"id": "wakatake_suna", "name": "8. Wakatake & Suna (Bambu + Kum)", "mode": "light", "bg": "#f5f7f3", "surface": "#fcfdfb", "surface_alt": "#e8ede3", "text": "#1d271e", "muted": "#506152", "border": "#cdd6c6", "accent": "#4b7b63", "accent_soft": "#e3f0e9", "badge_text": "#ffffff"},
+    {"id": "fuji_ginnezu", "name": "9. Fuji & Ginnezu (Salkım + Gümüş)", "mode": "light", "bg": "#f5f4f9", "surface": "#fdfcff", "surface_alt": "#eae7f3", "text": "#201e2b", "muted": "#58536e", "border": "#d2cde3", "accent": "#5d4b8c", "accent_soft": "#ece7f8", "badge_text": "#ffffff"},
+    {"id": "benihi_unohana", "name": "10. Benihi & Unohana (Mercan + Bahar)", "mode": "light", "bg": "#fbf4f2", "surface": "#fffdfb", "surface_alt": "#f4e5e0", "text": "#291c19", "muted": "#694e48", "border": "#e3ccc5", "accent": "#b84336", "accent_soft": "#fce7e4", "badge_text": "#ffffff"},
 
     # Koyu Mürekkep & Gece Tonları (6 Tema)
-    {"id": "kachiiro_kinpaku", "name": "Kachiiro & Kinpaku (Gece Çivit + Altın)", "mode": "dark", "bg": "#111824", "surface": "#182232", "surface_alt": "#202d42", "text": "#f1f4f8", "muted": "#aeb9ca", "border": "#2d3d56", "accent": "#d4a238", "accent_soft": "#2a281d", "badge_text": "#111824"},
-    {"id": "sumie_washi", "name": "Sumi-e & Washi (Mürekkep + Kâğıt)", "mode": "dark", "bg": "#141416", "surface": "#1c1c20", "surface_alt": "#26262c", "text": "#f4f2ed", "muted": "#b5b0a6", "border": "#34343c", "accent": "#e3d9c6", "accent_soft": "#2c2924", "badge_text": "#141416"},
-    {"id": "aomidori_hotaru", "name": "Aomidori & Hotaru (Çam + Ateşböceği)", "mode": "dark", "bg": "#101c18", "surface": "#162620", "surface_alt": "#1e332b", "text": "#edf7f2", "muted": "#a7c2b6", "border": "#294439", "accent": "#76c893", "accent_soft": "#1b3326", "badge_text": "#0f1c16"},
-    {"id": "ebizome_sakura", "name": "Ebizome & Sakura (Mürdüm + Kiraz)", "mode": "dark", "bg": "#1c131a", "surface": "#261a24", "surface_alt": "#332230", "text": "#f9eef4", "muted": "#c9b0c0", "border": "#463042", "accent": "#e58ba7", "accent_soft": "#36202b", "badge_text": "#1c131a"},
-    {"id": "tetsuonando_suna", "name": "Tetsuonando & Suna (Demir + Kum)", "mode": "dark", "bg": "#121a21", "surface": "#19242e", "surface_alt": "#22303d", "text": "#eef4f8", "muted": "#a9bcc9", "border": "#2f4254", "accent": "#6fb1c7", "accent_soft": "#1b2e38", "badge_text": "#10181f"},
-    {"id": "kurotsurubami_moegi", "name": "Kurotsurubami & Moegi (Meşe + Filiz)", "mode": "dark", "bg": "#171512", "surface": "#211e19", "surface_alt": "#2c2822", "text": "#f5f1e8", "muted": "#bfb6a4", "border": "#3d372e", "accent": "#9cb85c", "accent_soft": "#282e1d", "badge_text": "#171512"},
+    {"id": "kachiiro_kinpaku", "name": "11. Kachiiro & Kinpaku (Gece Çivit + Altın)", "mode": "dark", "bg": "#111824", "surface": "#182232", "surface_alt": "#202d42", "text": "#f1f4f8", "muted": "#aeb9ca", "border": "#2d3d56", "accent": "#d4a238", "accent_soft": "#2a281d", "badge_text": "#111824"},
+    {"id": "sumie_washi", "name": "12. Sumi-e & Washi (Mürekkep + Kâğıt)", "mode": "dark", "bg": "#141416", "surface": "#1c1c20", "surface_alt": "#26262c", "text": "#f4f2ed", "muted": "#b5b0a6", "border": "#34343c", "accent": "#e3d9c6", "accent_soft": "#2c2924", "badge_text": "#141416"},
+    {"id": "aomidori_hotaru", "name": "13. Aomidori & Hotaru (Çam + Ateşböceği)", "mode": "dark", "bg": "#101c18", "surface": "#162620", "surface_alt": "#1e332b", "text": "#edf7f2", "muted": "#a7c2b6", "border": "#294439", "accent": "#76c893", "accent_soft": "#1b3326", "badge_text": "#0f1c16"},
+    {"id": "ebizome_sakura", "name": "14. Ebizome & Sakura (Mürdüm + Kiraz)", "mode": "dark", "bg": "#1c131a", "surface": "#261a24", "surface_alt": "#332230", "text": "#f9eef4", "muted": "#c9b0c0", "border": "#463042", "accent": "#e58ba7", "accent_soft": "#36202b", "badge_text": "#1c131a"},
+    {"id": "tetsuonando_suna", "name": "15. Tetsuonando & Suna (Demir + Kum)", "mode": "dark", "bg": "#121a21", "surface": "#19242e", "surface_alt": "#22303d", "text": "#eef4f8", "muted": "#a9bcc9", "border": "#2f4254", "accent": "#6fb1c7", "accent_soft": "#1b2e38", "badge_text": "#10181f"},
+    {"id": "kurotsurubami_moegi", "name": "16. Kurotsurubami & Moegi (Meşe + Filiz)", "mode": "dark", "bg": "#171512", "surface": "#211e19", "surface_alt": "#2c2822", "text": "#f5f1e8", "muted": "#bfb6a4", "border": "#3d372e", "accent": "#9cb85c", "accent_soft": "#282e1d", "badge_text": "#171512"},
 ]
 
 
@@ -74,6 +74,12 @@ def index() -> HTMLResponse:
     default_t = WADA_THEMES[0]
     theme_options = "\n".join(
         f'<option value="{html.escape(t["id"])}">{html.escape(t["name"])}</option>'
+        for t in WADA_THEMES
+    )
+    swatch_buttons = "\n".join(
+        f'<button type="button" class="swatch-btn" data-theme="{html.escape(t["id"])}" '
+        f'title="{html.escape(t["name"])}" '
+        f'style="background: linear-gradient(135deg, {t["bg"]} 50%, {t["accent"]} 50%);"></button>'
         for t in WADA_THEMES
     )
     topics = ["Tümü"] + sorted({s["topic"] for s in ACADEMIC_SOURCES})
@@ -128,13 +134,18 @@ def index() -> HTMLResponse:
       top: 0;
       z-index: 30;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 24px;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+    }}
+    .topbar-row {{
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 24px;
-      background: var(--surface);
-      border-bottom: 1.5px solid var(--border);
     }}
     .brand {{
       font-weight: 700;
@@ -146,6 +157,30 @@ def index() -> HTMLResponse:
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+    }}
+    .swatch-strip {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }}
+    .swatch-btn {{
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }}
+    .swatch-btn:hover {{
+      transform: scale(1.14);
+    }}
+    .swatch-btn.active {{
+      border: 2.5px solid var(--text);
+      transform: scale(1.18);
     }}
     select.theme-select, button.size-btn, button.filter-btn {{
       border: 1.5px solid var(--border);
@@ -287,15 +322,21 @@ def index() -> HTMLResponse:
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Sanzo Wada Paletleri • Rölöve, AutoCAD &amp; AutoLISP</div>
-    <div class="controls">
-      <label for="wadaThemeSelect" style="font-size:0.88em;font-weight:600;color:var(--muted);">Tema (16):</label>
-      <select id="wadaThemeSelect" class="theme-select" aria-label="Sanzo Wada Renk Teması">
-        {theme_options}
-      </select>
-      <button type="button" class="size-btn" onclick="changeScale(-0.08)">A-</button>
-      <button type="button" class="size-btn" onclick="changeScale(0)">A</button>
-      <button type="button" class="size-btn" onclick="changeScale(0.08)">A+</button>
+    <div class="topbar-row">
+      <div class="brand">Sanzo Wada Paletleri • Rölöve, AutoCAD &amp; AutoLISP</div>
+      <div class="controls">
+        <label for="wadaThemeSelect" style="font-size:0.88em;font-weight:600;color:var(--muted);">Tema (16):</label>
+        <select id="wadaThemeSelect" class="theme-select" aria-label="Sanzo Wada Renk Teması">
+          {theme_options}
+        </select>
+        <button type="button" class="size-btn" onclick="changeScale(-0.08)">A-</button>
+        <button type="button" class="size-btn" onclick="changeScale(0)">A</button>
+        <button type="button" class="size-btn" onclick="changeScale(0.08)">A+</button>
+      </div>
+    </div>
+    <div class="swatch-strip" aria-label="Hızlı Tema Kartelası">
+      <span style="font-size:0.82em;font-weight:600;color:var(--muted);margin-right:4px;">Hızlı Seçim:</span>
+      {swatch_buttons}
     </div>
   </header>
 
@@ -329,6 +370,9 @@ def index() -> HTMLResponse:
         document.documentElement.style.setProperty(k, v);
       }}
       themeSelect.value = themeId;
+      document.querySelectorAll(".swatch-btn").forEach((b) => {{
+        b.classList.toggle("active", b.dataset.theme === themeId);
+      }});
       localStorage.setItem("wadaTheme", themeId);
     }}
 
@@ -339,6 +383,9 @@ def index() -> HTMLResponse:
     }}
 
     themeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
+    document.querySelectorAll(".swatch-btn").forEach((btn) => {{
+      btn.addEventListener("click", () => applyTheme(btn.dataset.theme));
+    }});
 
     document.querySelectorAll(".filter-btn").forEach((btn) => {{
       btn.addEventListener("click", () => {{
@@ -357,4 +404,7 @@ def index() -> HTMLResponse:
 </body>
 </html>
 """
-    return HTMLResponse(content=page)
+    return HTMLResponse(
+        content=page,
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"},
+    )
