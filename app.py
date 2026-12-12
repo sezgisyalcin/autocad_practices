@@ -30,7 +30,7 @@ COMMANDS = [
             "Komut içindeyken son adımı geri almak için U, ilk noktayla kapatmak için C yazıp Enter'a basabilir, komuttan çıkmak için boş Enter'a basabilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.LINE" p1 p2 "") ifadesi iki nokta arasına tek bir doğru çizer; "
+            "Hazır çizim kodunda (command \"_.LINE\" p1 p2 \"\") ifadesi iki nokta arasına tek bir doğru çizer; "
             "(polar p1 aci mesafe) fonksiyonu ise verilen açı ve mesafeye göre yeni noktayı otomatik hesaplar."
         ),
     },
@@ -50,7 +50,7 @@ COMMANDS = [
             "Teğet seçeneklerinde imleci teğetin oluşacağı tahmini bölgeye yakın tıklamak programın doğru noktayı bulmasını kolaylaştırır."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.CIRCLE" merkez yaricap) satırı verilen merkez ve yarıçapla çember üretir; "
+            "Hazır çizim kodunda (command \"_.CIRCLE\" merkez yaricap) satırı verilen merkez ve yarıçapla çember üretir; "
             "çap verildiyse değeri ikiye bölerek yaricap değişkenine aktarmak en güvenli yoldur."
         ),
     },
@@ -71,7 +71,7 @@ COMMANDS = [
             "Kapı kanadı çiziminde menteşenin bulunduğu dönüş noktası merkez gibi düşünülür; yay ters yönde çıkarsa nokta sırası değiştirilir veya Rotate ile döndürülür."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.ARC" "_C" merkez baslangic bitis) veya "_S" "_C" "_A" sıralamasıyla "
+            "Hazır çizim kodunda (command \"_.ARC\" \"_C\" merkez baslangic bitis) veya \"_S\" \"_C\" \"_A\" sıralamasıyla "
             "kapı açılım yayları istenen açı ve doğrultuda hatasız çizilebilir."
         ),
     },
@@ -91,7 +91,7 @@ COMMANDS = [
             "Eliptik yay doğrudan istenen açıda zorlanırsa önce tam elips çizip eksen doğrularıyla TRIM komutuyla budamak çok pratiktir."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.ELLIPSE" "_C" merkez ucnokta1 yarimeksen2) yapısıyla merkezden "
+            "Hazır çizim kodunda (command \"_.ELLIPSE\" \"_C\" merkez ucnokta1 yarimeksen2) yapısıyla merkezden "
             "doğrudan elips oluşturabilirsiniz."
         ),
     },
@@ -111,7 +111,7 @@ COMMANDS = [
             "Önemli kural: Pah veya yuvarlatma işiniz bittiğinde aynı seçeneğe girip değeri 0 yapın; aksi halde sonraki dikdörtgenler de pahlı veya yuvarlatılmış çıkar."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.RECTANG" p1 p2) ile köşe koordinatlarından dikdörtgen çizilebilir; "
+            "Hazır çizim kodunda (command \"_.RECTANG\" p1 p2) ile köşe koordinatlarından dikdörtgen çizilebilir; "
             "öncesinde Fillet veya Chamfer ayarının sıfır olduğundan emin olunmalıdır."
         ),
     },
@@ -131,7 +131,7 @@ COMMANDS = [
             "Yıldız desenlerinde iç çokgenin köşeleri belirli sayıda atlanarak birleştirilir, uzatma ve budama ile yıldız formu netleştirilir."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.POLYGON" kenarsayisi merkez "_I" yaricap) veya "_E" seçeneğiyle "
+            "Hazır çizim kodunda (command \"_.POLYGON\" kenarsayisi merkez \"_I\" yaricap) veya \"_E\" seçeneğiyle "
             "çokgen iskeletleri tek adımda üretilebilir."
         ),
     },
@@ -170,7 +170,7 @@ COMMANDS = [
             "Uç uca duran doğru ve yaylar birleştirildiğinde tek bir Polyline oluşur ve üzerine tıklandığında tamamı seçilir."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda ayrı üretilmiş kenar veya yay parçalarını (command "_.JOIN" secim_kumesi "") "
+            "Hazır çizim kodunda ayrı üretilmiş kenar veya yay parçalarını (command \"_.JOIN\" secim_kumesi \"\") "
             "ile tek bütüne toplamak sonraki öteleme işlemlerini kolaylaştırır."
         ),
     },
@@ -207,7 +207,7 @@ COMMANDS = [
             "Çoğaltılan elemanlar varsayılan olarak dizi grubu halinde durur; tek tek düzenlemek isterseniz EXPLODE ile dağıtabilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.ARRAYRECT" secim "" "_C" kolon_sayisi "_R" sira_sayisi mesafe) "
+            "Hazır çizim kodunda (command \"_.ARRAYRECT\" secim \"\" \"_C\" kolon_sayisi \"_R\" sira_sayisi mesafe) "
             "ile aks veya pencere/delik ızgaraları hızla oluşturulabilir."
         ),
     },
@@ -225,7 +225,7 @@ COMMANDS = [
             "Artı (+) açı saat ibresinin ters yönünde, eksi (-) açı saat yönünde çoğaltma yapar."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.ARRAYPOLAR" secim "" merkez "_I" adet "_F" aci) ile "
+            "Hazır çizim kodunda (command \"_.ARRAYPOLAR\" secim \"\" merkez \"_I\" adet \"_F\" aci) ile "
             "dairesel delik, kanat veya yıldız tekrarları kolayca kurulabilir."
         ),
     },
@@ -263,7 +263,7 @@ COMMANDS = [
             "İmleç ortasındaki seçme kutusu APERTURE komutuyla veya Options > Drafting > Aperture Size üzerinden ayarlanır."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (ssget "_X") veya (ssget) fonksiyonlarıyla belirli katman veya nesne türlerindeki "
+            "Hazır çizim kodunda (ssget \"_X\") veya (ssget) fonksiyonlarıyla belirli katman veya nesne türlerindeki "
             "elemanlar otomatik seçilip işlenebilir."
         ),
     },
@@ -281,7 +281,7 @@ COMMANDS = [
             "Yanlışlıkla bir şey silinirse U (Undo) ile hemen geri alabilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda geçici yardımcı çizgileri iş bittikten sonra (command "_.ERASE" yardimci_kume "") "
+            "Hazır çizim kodunda geçici yardımcı çizgileri iş bittikten sonra (command \"_.ERASE\" yardimci_kume \"\") "
             "ile temizleyerek çizimi tertemiz bırakabilirsiniz."
         ),
     },
@@ -298,8 +298,8 @@ COMMANDS = [
             "UNDO bazı ayar değişikliklerini de geri alabildiği için dikkatli kullanılmalı; fazla geri gidildiyse REDO ile ileri alınmalıdır."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda bir komutu tek seferde geri alınabilir tutmak için (command "_.UNDO" "_Group") ve "
-            ""_End" bloklaması kullanmak büyük kolaylık sağlar."
+            "Hazır çizim kodunda bir komutu tek seferde geri alınabilir tutmak için (command \"_.UNDO\" \"_Group\") ve "
+            "\"_End\" bloklaması kullanmak büyük kolaylık sağlar."
         ),
     },
     {
@@ -316,7 +316,7 @@ COMMANDS = [
             "Kapalı bir şekil veya yıldız sınırında içeri veya dışarı eşit kalınlıkta şerit oluşturmak için çok etkilidir."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.OFFSET" mesafe nesne nokta "") ile duvar kalınlığı veya "
+            "Hazır çizim kodunda (command \"_.OFFSET\" mesafe nesne nokta \"\") ile duvar kalınlığı veya "
             "iç çerçeve ötelemeleri otomatik yapılabilir."
         ),
     },
@@ -370,7 +370,7 @@ COMMANDS = [
             "Köşeyi yuvarlatmadan tam birleştirmek için yarıçapı 0 yapın."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (setvar "FILLETRAD" yaricap) ve (command "_.FILLET" c1 c2) ile "
+            "Hazır çizim kodunda (setvar \"FILLETRAD\" yaricap) ve (command \"_.FILLET\" c1 c2) ile "
             "köşe yuvarlatmaları standart ölçüyle uygulanabilir."
         ),
     },
@@ -387,8 +387,8 @@ COMMANDS = [
             "Açı vererek pah kırmak için A (Angle) seçeneğini kullanabilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda pah mesafeleri (setvar "CHAMFERA" d1) ve (setvar "CHAMFERB" d2) ile ayarlanıp "
-            "(command "_.CHAMFER" c1 c2) çağrılabilir."
+            "Hazır çizim kodunda pah mesafeleri (setvar \"CHAMFERA\" d1) ve (setvar \"CHAMFERB\" d2) ile ayarlanıp "
+            "(command \"_.CHAMFER\" c1 c2) çağrılabilir."
         ),
     },
     {
@@ -405,7 +405,7 @@ COMMANDS = [
             "Tarama oluşmuyorsa sınırda minik bir açıklık olup olmadığını kontrol edin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda kapalı bir sınır oluşturulduktan sonra (command "_.HATCH" "_P" "SOLID" "" "" sinir "") "
+            "Hazır çizim kodunda kapalı bir sınır oluşturulduktan sonra (command \"_.HATCH\" \"_P\" \"SOLID\" \"\" \"\" sinir \"\") "
             "ile bayrak veya kesit yüzeyleri otomatik doldurulabilir."
         ),
     },
@@ -423,7 +423,7 @@ COMMANDS = [
             "Çizime geçmeden önce ilgili katmanı aktif yapın; gerektiğinde katmanları gizleyip veya kilitleyip çalışmayı sadeleştirin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.LAYER" "_M" "DUVAR" "_C" "7" "" "") ile gerekli katmanlar "
+            "Hazır çizim kodunda (command \"_.LAYER\" \"_M\" \"DUVAR\" \"_C\" \"7\" \"\" \"\") ile gerekli katmanlar "
             "çizim başlamadan tek seferde oluşturulabilir."
         ),
     },
@@ -442,7 +442,7 @@ COMMANDS = [
         ],
         "lisp_note": (
             "Hazır çizim kodunda koordinatlar doğrudan sayı veya hesapla verildiğinden OSNAP müdahalesi gerekmez; "
-            "ancak (getvar "OSMODE") ile mevcut ayarı saklayıp işlem sonunda geri yüklemek en doğrusudur."
+            "ancak (getvar \"OSMODE\") ile mevcut ayarı saklayıp işlem sonunda geri yüklemek en doğrusudur."
         ),
     },
     {
@@ -459,7 +459,7 @@ COMMANDS = [
             "I ile bloğu çizime çağırırken ölçek ve dönüş açısını ayarlayabilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.INSERT" blokadi nokta olcek_x olcek_y aci) ile kapı veya "
+            "Hazır çizim kodunda (command \"_.INSERT\" blokadi nokta olcek_x olcek_y aci) ile kapı veya "
             "sembol blokları istenen nokta ve açıyla yerleştirilebilir."
         ),
     },
@@ -476,7 +476,7 @@ COMMANDS = [
             "İki uç noktayı seçip ölçü çizgisini dışarı doğru uygun mesafeye bırakın."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command "_.DIMLINEAR" p1 p2 konum) ile sabit akslar veya referans çizgiler "
+            "Hazır çizim kodunda (command \"_.DIMLINEAR\" p1 p2 konum) ile sabit akslar veya referans çizgiler "
             "için hızlı ölçü dizileri üretilebilir."
         ),
     },
@@ -735,7 +735,7 @@ LISP_BASICS = [
     ("(defun c:KOMUTADI ...)", "AutoCAD komut satırında doğrudan yazıp çalıştırabileceğiniz yeni bir komut adı tanımlar."),
     ("(setq degisken deger)", "Bir sayı, nokta veya açıyı isimlendirilmiş bir kutuda (değişkende) saklar; örneğin (setq g 150.0)."),
     ("(polar nokta aci mesafe)", "Başlangıç noktasından belirli bir açı (radyan cinsinden) ve mesafedeki yeni noktayı hesaplar."),
-    ("(command "_.KOMUT" ...)", "AutoCAD komutunu sanki siz klavyeden yazıyormuşsunuz gibi sırayla çalıştırır."),
+    ("(command \"_.KOMUT\" ...)", "AutoCAD komutunu sanki siz klavyeden yazıyormuşsunuz gibi sırayla çalıştırır."),
 ]
 
 HTML_TEMPLATE = """<!DOCTYPE html>
