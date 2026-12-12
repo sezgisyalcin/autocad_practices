@@ -8,7 +8,7 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoCAD & AutoLISP Etkileşimli Eğitim Rehberi</title>
+    <title>AutoCAD & AutoLISP Mimari & Rölöve Rehberi</title>
     <style>
         :root {
             --bg-main: #f4f7f6;
@@ -38,11 +38,11 @@ HTML_TEMPLATE = """
         header h1 { font-size: 2.1rem; margin-bottom: 0.3rem; }
         header p { font-size: 1.05rem; color: var(--text-dark); }
         .container {
-            max-width: 1080px;
+            max-width: 1120px;
             margin: 2rem auto;
             padding: 0 1rem;
             display: grid;
-            grid-template-columns: 280px 1fr;
+            grid-template-columns: 300px 1fr;
             gap: 1.5rem;
         }
         .sidebar, .content-area {
@@ -52,7 +52,7 @@ HTML_TEMPLATE = """
             padding: 1.4rem;
         }
         .sidebar h3 {
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             margin: 1rem 0 0.6rem 0;
             padding-bottom: 0.3rem;
             border-bottom: 1px solid var(--border-color);
@@ -63,14 +63,14 @@ HTML_TEMPLATE = """
             display: block;
             width: 100%;
             text-align: left;
-            padding: 0.7rem 0.9rem;
-            margin-bottom: 0.45rem;
+            padding: 0.65rem 0.85rem;
+            margin-bottom: 0.4rem;
             background: var(--bg-main);
             border: 1px solid var(--border-color);
             border-radius: 6px;
             cursor: pointer;
             font-family: inherit;
-            font-size: 0.98rem;
+            font-size: 0.95rem;
             transition: all 0.2s;
         }
         .lesson-btn:hover { background-color: #e8f4f8; }
@@ -89,7 +89,7 @@ HTML_TEMPLATE = """
             padding: 1.1rem;
             border-radius: 6px;
             font-family: 'Consolas', 'Courier New', monospace;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             margin: 1rem 0;
             overflow-x: auto;
             white-space: pre-wrap;
@@ -132,7 +132,7 @@ HTML_TEMPLATE = """
         textarea {
             background-color: var(--code-bg);
             color: var(--code-text);
-            min-height: 150px;
+            min-height: 180px;
             resize: vertical;
             line-height: 1.45;
         }
@@ -143,7 +143,7 @@ HTML_TEMPLATE = """
             flex-wrap: wrap;
         }
         .builder-controls input[type="text"] {
-            width: 220px;
+            width: 240px;
             margin-bottom: 0;
         }
         button.run-btn {
@@ -164,7 +164,7 @@ HTML_TEMPLATE = """
             font-size: 0.92rem;
             min-height: 1.8rem;
         }
-        @media (max-width: 820px) {
+        @media (max-width: 860px) {
             .container { grid-template-columns: 1fr; }
             .simulator-grid { grid-template-columns: 1fr; }
             .builder-controls input[type="text"] { width: 100%; }
@@ -173,23 +173,27 @@ HTML_TEMPLATE = """
 </head>
 <body>
     <header>
-        <h1>AutoCAD & AutoLISP Eğitim Rehberi</h1>
-        <p>Mimari Çizim Komutları, Katman Yönetimi ve Otomasyon Betikleri</p>
+        <h1>AutoCAD & AutoLISP Mimari & Rölöve Rehberi</h1>
+        <p>Mimari Çizim, Rölöve Triangülasyonu, Duvar/Aks ve Otomasyon Betikleri</p>
     </header>
 
     <div class="container">
         <aside class="sidebar">
-            <h3>Bölüm 1: AutoCAD Temelleri</h3>
+            <h3>Bölüm 1: AutoCAD & Rölöve</h3>
             <button class="lesson-btn active" onclick="loadLesson(0, this)">1. Temel Çizim (Draw)</button>
             <button class="lesson-btn" onclick="loadLesson(1, this)">2. Düzenleme (Modify)</button>
             <button class="lesson-btn" onclick="loadLesson(2, this)">3. Katmanlar (Layers)</button>
-            <button class="lesson-btn" onclick="loadLesson(3, this)">4. Ölçülendirme ve Bloklar</button>
+            <button class="lesson-btn" onclick="loadLesson(3, this)">4. Rölöve Çizim Tekniği (Triangülasyon)</button>
+            <button class="lesson-btn" onclick="loadLesson(4, this)">5. Ölçülendirme ve Bloklar</button>
 
             <h3>Bölüm 2: AutoLISP Otomasyonu</h3>
-            <button class="lesson-btn lisp-btn" onclick="loadLesson(4, this)">5. AutoLISP Nedir & Nasıl Yüklenir?</button>
-            <button class="lesson-btn lisp-btn" onclick="loadLesson(5, this)">6. Sözdizimi ve Değişkenler</button>
-            <button class="lesson-btn lisp-btn" onclick="loadLesson(6, this)">7. Mimari Örnek: Otomatik Kot/Metin</button>
-            <button class="lesson-btn lisp-btn" onclick="loadLesson(7, this)">8. Mimari Örnek: Blok Sayıcı</button>
+            <button class="lesson-btn lisp-btn" onclick="loadLesson(5, this)">6. AutoLISP Nedir & Nasıl Yüklenir?</button>
+            <button class="lesson-btn lisp-btn" onclick="loadLesson(6, this)">7. Sözdizimi ve Değişkenler</button>
+            <button class="lesson-btn lisp-btn" onclick="loadLesson(7, this)">8. Mimari Örnek: Otomatik Kot</button>
+            <button class="lesson-btn lisp-btn" onclick="loadLesson(8, this)">9. Mimari Örnek: Blok Sayıcı</button>
+            <button class="lesson-btn lisp-btn" onclick="loadLesson(9, this)">10. Mimari Örnek: Çift Çizgi Duvar</button>
+            <button class="lesson-btn lisp-btn" onclick="loadLesson(10, this)">11. Mimari Örnek: Aks Baloncuğu</button>
+            <button class="lesson-btn lisp-btn" onclick="loadLesson(11, this)">12. Rölöve Örnek: Triangülasyon Noktası</button>
         </aside>
 
         <main class="content-area">
@@ -198,7 +202,7 @@ HTML_TEMPLATE = """
             <div class="simulator-grid">
                 <div class="sim-card">
                     <h4>AutoCAD Komut Satırı Pratiği</h4>
-                    <p style="font-size: 0.88rem; margin-bottom: 0.5rem;">Kısayol deneyin: <code>L</code>, <code>PL</code>, <code>O</code>, <code>TR</code>, <code>LA</code>, <code>APPLOAD</code></p>
+                    <p style="font-size: 0.88rem; margin-bottom: 0.5rem;">Kısayol deneyin: <code>L</code>, <code>PL</code>, <code>C</code>, <code>O</code>, <code>TR</code>, <code>LA</code>, <code>APPLOAD</code></p>
                     <input type="text" id="cmd-input" placeholder="AutoCAD komutu girin...">
                     <button class="run-btn" onclick="checkCommand()">Komutu Çalıştır</button>
                     <div id="sim-output" class="sim-output"></div>
@@ -206,7 +210,7 @@ HTML_TEMPLATE = """
 
                 <div class="sim-card">
                     <h4>AutoLISP İfade Çözümleyici</h4>
-                    <p style="font-size: 0.88rem; margin-bottom: 0.5rem;">Ön ekli (Prefix) ifade deneyin: <code>(+ 120 240)</code> veya <code>(* 3.5 4)</code></p>
+                    <p style="font-size: 0.88rem; margin-bottom: 0.5rem;">Ön ekli (Prefix) ifade deneyin: <code>(+ 120 240)</code> veya <code>(/ 300 2)</code></p>
                     <input type="text" id="lisp-input" placeholder="Örn: (+ 15 25)">
                     <button class="run-btn lisp-run" onclick="evalLisp()">İfadeyi Değerlendir</button>
                     <div id="lisp-output" class="sim-output"></div>
@@ -223,7 +227,7 @@ HTML_TEMPLATE = """
   (princ)
 )</textarea>
                 <div class="builder-controls">
-                    <input type="text" id="lsp-filename" value="mimari_araclar.lsp" placeholder="Dosya adı (örn: kot.lsp)">
+                    <input type="text" id="lsp-filename" value="mimari_araclar.lsp" placeholder="Dosya adı (örn: duvar.lsp)">
                     <button class="run-btn download-btn" onclick="downloadLsp()">.LSP Dosyasını İndir</button>
                     <button class="run-btn" onclick="clearEditor()">Temizle</button>
                 </div>
@@ -252,25 +256,32 @@ HTML_TEMPLATE = """
                 title: "3. Katman Yönetimi (Layers)",
                 desc: "Rölöve, restitüsyon ve uygulama projelerinde çizgi kalınlıkları ve tipleri katmanlarla yönetilir.",
                 note: "Hiçbir mimari elemanı '0' katmanında bırakmayın; '0' katmanı yalnızca blok tanımları için kullanılmalıdır.",
-                code: "LA (LAYER) -> Layer Properties Manager penceresini açar.\\nÖnerilen Katmanlar: M_DUVAR, M_AKS, M_KAPI_PENCERE, M_OLCU, M_TARAMA",
+                code: "LA (LAYER) -> Layer Properties Manager penceresini açar.\\nÖnerilen Katmanlar: R_MEVCUT_DUVAR, R_BOZULMA, R_KOTU, M_AKS, M_OLCU",
                 isLisp: false
             },
             {
-                title: "4. Ölçülendirme ve Bloklar",
+                title: "4. Rölöve Çizim Tekniği (Triangülasyon / Çapraz Ölçü)",
+                desc: "Tarihi yapılarda duvarlar nadiren tam 90 derecedir. Sahadan alınan kenar ve köşegen (diyagonal) ölçüleri çember kesişimiyle çizime aktarılır.",
+                note: "Bir odanın A ve B köşeleri sabitlendikten sonra C köşesini bulmak için A'dan |AC| yarıçaplı, B'den |BC| yarıçaplı iki çember (CIRCLE) çizilip kesişim noktası (Intersection OSNAP) yakalanır.",
+                code: "1. Referans kenarı (A-B) düz çizgi (LINE) olarak çizin.\\n2. C (CIRCLE) komutu ile A noktasından diyagonal mesafe yarıçaplı çember çizin.\\n3. C (CIRCLE) komutu ile B noktasından komşu duvar uzunluğu yarıçaplı çember çizin.\\n4. İki çemberin kesişim noktasına çizgi çekip yardımcı çemberleri silin.",
+                isLisp: false
+            },
+            {
+                title: "5. Ölçülendirme ve Bloklar",
                 desc: "Tekrarlayan yapı elemanlarını (kapı, pencere, tefriş) bloklamak dosya boyutunu düşürür ve toplu güncellemeyi sağlar.",
-                note: "Bir bloğun içindeki çizimi düzenlediğinizde, projedeki tüm kopyaları otomatik güncellenir.",
-                code: "DLI (DIMLINEAR)  -> Yatay ve dikey doğrusal ölçü alır.\\nDAL (DIMALIGNED) -> Eğik çizgilere paralel ölçü alır.\\nB   (BLOCK)      -> Seçili nesneleri yeni blok tanımlar.\\nI   (INSERT)     -> Tanımlı bloğu çizime yerleştirir.",
+                note: "Rölövede eğik duvarların gerçek uzunluğunu göstermek için DIMLINEAR yerine mutlaka DIMALIGNED (DAL) kullanın.",
+                code: "DLI (DIMLINEAR)  -> Yatay ve dikey doğrusal ölçü alır.\\nDAL (DIMALIGNED) -> Eğik duvarlara paralel gerçek ölçü alır.\\nB   (BLOCK)      -> Seçili nesnelerden yeni blok tanımlar.\\nI   (INSERT)     -> Tanımlı bloğu çizime yerleştirir.",
                 isLisp: false
             },
             {
-                title: "5. AutoLISP Nedir & AutoCAD'e Nasıl Yüklenir?",
+                title: "6. AutoLISP Nedir & AutoCAD'e Nasıl Yüklenir?",
                 desc: "AutoLISP, AutoCAD içine gömülü bir programlama dilidir. Tekrarlayan çizim ve hesaplama işlemlerini tek komuta indirir.",
                 note: "Sayfanın en altındaki editörden '.lsp' dosyanızı oluşturup indirdikten sonra aşağıdaki adımlarla AutoCAD'e tanıtabilirsiniz.",
                 code: "1. AutoCAD komut satırına APPLOAD (kısaca AP) yazıp Enter'a basın.\\n2. Açılan pencerede indirdiğiniz '.lsp' dosyasını seçip 'Load' deyin.\\n3. Her açılışta otomatik yüklenmesi için sağ alttaki 'Startup Suite' (Çanta ikonu) içine ekleyin.",
                 isLisp: false
             },
             {
-                title: "6. AutoLISP Sözdizimi ve Değişkenler",
+                title: "7. AutoLISP Sözdizimi ve Değişkenler",
                 desc: "AutoLISP'te her işlem parantez içindedir ve operatör/fonksiyon adı her zaman en başta (Prefix Notation) yer alır.",
                 note: "Komut satırından çağrılabilir bir fonksiyon tanımlamak için fonksiyon adının başına mutlaka 'c:' konur.",
                 code: "; Noktali virgul yorum satiridir\\n(setq duvar_kalinligi 20)          ; Degiskene deger atama\\n(setq nokta (getpoint \\"\\nNokta secin: \\")) ; Kullanicidan koordinat alma\\n\\n(defun c:MERHABA ()               ; AutoCAD'de MERHABA komutu olusturur\\n  (princ \\"\\nMimari otomasyon hazir!\\")\\n  (princ)\\n)",
@@ -278,32 +289,57 @@ HTML_TEMPLATE = """
                 suggestedFile: "merhaba.lsp"
             },
             {
-                title: "7. Mimari Örnek: Otomatik Kot Yazdırma",
+                title: "8. Mimari Örnek: Otomatik Kot Yazdırma",
                 desc: "Kesit veya görünüşlerde tıkladığınız noktanın Y koordinatını (kotunu) otomatik olarak çizime yazan betik.",
-                note: "Bu kodu 'kot.lsp' olarak indirip yükledikten sonra komut satırına KOT yazmanız yeterlidir.",
+                note: "Bu kodu 'kot_yazdir.lsp' olarak indirip yükledikten sonra komut satırına KOT yazmanız yeterlidir.",
                 code: "(defun c:KOT (/ pt y_val kot_metin)\\n  (setq pt (getpoint \\"\\nKot alinacak noktayi tiklayin: \\"))\\n  (setq y_val (/ (cadr pt) 100.0)) ; cm cizimi metreye cevirir\\n  (setq kot_metin (strcat (if (>= y_val 0) \\"+\\" \\"\\") (rtos y_val 2 2)))\\n  (command \\"TEXT\\" pt 15 0 kot_metin)\\n  (princ)\\n)",
                 isLisp: true,
                 suggestedFile: "kot_yazdir.lsp"
             },
             {
-                title: "8. Mimari Örnek: Blok (Kapı/Pencere) Sayıcı",
+                title: "9. Mimari Örnek: Blok (Kapı/Pencere) Sayıcı",
                 desc: "Projede belirli bir isimdeki bloğun toplam kaç adet kullanıldığını saniyeler içinde hesaplar.",
                 note: "Metraj çıkarırken tek tek sayma hatasını ortadan kaldırır.",
                 code: "(defun c:BLOKSAY (/ ad ss sayi)\\n  (setq ad (getstring T \\"\\nSayilacak blok adini girin: \\"))\\n  (setq ss (ssget \\"X\\" (list (cons 0 \\"INSERT\\") (cons 2 ad))))\\n  (if ss\\n    (progn\\n      (setq sayi (sslength ss))\\n      (princ (strcat \\"\\n\\" ad \\" blogundan toplam \\" (itoa sayi) \\" adet bulundu.\\"))\\n    )\\n    (princ (strcat \\"\\n\\" ad \\" blogu bulunamadi.\\"))\\n  )\\n  (princ)\\n)",
                 isLisp: true,
                 suggestedFile: "blok_sayici.lsp"
+            },
+            {
+                title: "10. Mimari Örnek: Çift Çizgi Duvar Çizici",
+                desc: "Duvar kalınlığını girip iki nokta tıklayarak tek seferde paralel iki duvar çizgisi oluşturur.",
+                note: "Komut adı: DUVAR. Tıklanan iki nokta arasındaki açıya göre duvar kalınlığını otomatik dik yönde öteler.",
+                code: "(defun c:DUVAR (/ kal p1 p2 aci dik p3 p4)\\n  (setq kal (getreal \\"\\nDuvar kalinligini girin (orn: 20): \\"))\\n  (setq p1 (getpoint \\"\\nDuvar baslangic noktasi: \\"))\\n  (setq p2 (getpoint p1 \\"\\nDuvar bitis noktasi: \\"))\\n  (setq aci (angle p1 p2))\\n  (setq dik (+ aci (/ pi 2.0)))\\n  (setq p3 (polar p1 dik kal))\\n  (setq p4 (polar p2 dik kal))\\n  (command \\"LINE\\" p1 p2 \\"\\")\\n  (command \\"LINE\\" p3 p4 \\"\\")\\n  (princ)\\n)",
+                isLisp: true,
+                suggestedFile: "cift_duvar.lsp"
+            },
+            {
+                title: "11. Mimari Örnek: Otomatik Aks Baloncuğu",
+                desc: "Tıkladığınız aks ucuna sabit yarıçaplı daire ve içine aks harfi/numarası (A, B, 1, 2...) yerleştirir.",
+                note: "Komut adı: AKSBALON. Çizim ölçeğine göre daire yarıçapını (25) ve yazı yüksekliğini (20) kod içinden değiştirebilirsiniz.",
+                code: "(defun c:AKSBALON (/ harf pt)\\n  (setq harf (getstring \\"\\nAks harfi veya numarasi (orn: A, 1): \\"))\\n  (setq pt (getpoint \\"\\nAks balonu merkezini tiklayin: \\"))\\n  (command \\"CIRCLE\\" pt 25)\\n  (command \\"TEXT\\" \\"J\\" \\"MC\\" pt 20 0 harf)\\n  (princ)\\n)",
+                isLisp: true,
+                suggestedFile: "aks_balonu.lsp"
+            },
+            {
+                title: "12. Rölöve Örnek: Triangülasyon (İki Mesafeden Nokta Bulma)",
+                desc: "Sahada iki bilinen köşeden (P1 ve P2) ölçülen iki mesafe (R1 ve R2) ile üçüncü köşeyi yardımcı çember çizmeden doğrudan oluşturur.",
+                note: "Komut adı: ROLOVE3. Kosinüs teoremi kullanarak iki mesafenin kesişim koordinatını matematiksel olarak hesaplar.",
+                code: "(defun c:ROLOVE3 (/ p1 p2 r1 r2 d a h aci p_orta p_sonuc)\\n  (setq p1 (getpoint \\"\\n1. Referans koseyi tiklayin: \\"))\\n  (setq p2 (getpoint p1 \\"\\n2. Referans koseyi tiklayin: \\"))\\n  (setq r1 (getreal \\"\\n1. Koseden olculen mesafe: \\"))\\n  (setq r2 (getreal \\"\\n2. Koseden olculen mesafe: \\"))\\n  (setq d (distance p1 p2))\\n  (if (or (> d (+ r1 r2)) (< d (abs (- r1 r2))))\\n    (princ \\"\\nHATA: Girilen mesafeler bir ucgen olusturmuyor!\\")\\n    (progn\\n      (setq a (/ (+ (- (* r1 r1) (* r2 r2)) (* d d)) (* 2.0 d)))\\n      (setq h (sqrt (max 0.0 (- (* r1 r1) (* a a)))))\\n      (setq aci (angle p1 p2))\\n      (setq p_orta (polar p1 aci a))\\n      (setq p_sonuc (polar p_orta (+ aci (/ pi 2.0)) h))\\n      (command \\"LINE\\" p1 p_sonuc p2 \\"\\")\\n      (princ \\"\\nRolove kosesi cizildi.\\")\\n    )\\n  )\\n  (princ)\\n)",
+                isLisp: true,
+                suggestedFile: "rolove_triangulasyon.lsp"
             }
         ];
 
         const commandDict = {
             "L": "LINE: İlk noktayı belirleyin (Specify first point).",
             "PL": "PLINE: Birleşik çizgi başlangıç noktasını seçin.",
-            "C": "CIRCLE: Çember merkezini belirleyin.",
+            "C": "CIRCLE: Çember merkezini belirleyin (Rölöve triangülasyonunda mesafe yayı için kullanılır).",
             "REC": "RECTANG: İlk köşe noktasını belirleyin.",
             "TR": "TRIM: Budanacak nesneleri seçin.",
             "EX": "EXTEND: Uzatılacak nesneleri seçin.",
             "O": "OFFSET: Öteleme mesafesini (örneğin duvar için 20) girin.",
             "LA": "LAYER: Layer Properties Manager penceresi açıldı.",
+            "DAL": "DIMALIGNED: Eğik duvarlara paralel gerçek ölçü alır.",
             "B": "BLOCK: Blok tanımlama penceresi açıldı.",
             "AP": "APPLOAD: Load/Unload Applications (.lsp yükleme) penceresi açıldı.",
             "APPLOAD": "APPLOAD: Load/Unload Applications (.lsp yükleme) penceresi açıldı."
@@ -385,7 +421,7 @@ HTML_TEMPLATE = """
                 out.innerHTML = `<strong>Aktif Komut:</strong> ${commandDict[val]}`;
                 out.style.color = "#2e7d32";
             } else {
-                out.innerHTML = `Bilinmeyen komut: "${val}". L, PL, O, TR, LA veya APPLOAD deneyin.`;
+                out.innerHTML = `Bilinmeyen komut: "${val}". L, PL, C, O, TR, DAL, LA veya APPLOAD deneyin.`;
                 out.style.color = "#c62828";
             }
         }
