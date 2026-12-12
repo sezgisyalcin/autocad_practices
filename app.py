@@ -1,10 +1,9 @@
 import html
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from flask import Flask, Response
 
 from academic_sources import ACADEMIC_SOURCES, build_academic_svg
 
-app = FastAPI(title="AutoCAD & AutoLISP Rehberi — Sanzo Wada 16 Tema")
+app = Flask(__name__)
 
 WADA_THEMES = [
     # Açık Kağıt & Doğal Tonlar (10 Tema)
@@ -69,8 +68,8 @@ def _render_source_cards() -> str:
     return "\n".join(cards)
 
 
-@app.get("/", response_class=HTMLResponse)
-def index() -> HTMLResponse:
+@app.route("/")
+def index() -> Response:
     default_t = WADA_THEMES[0]
     theme_options = "\n".join(
         f'<option value="{html.escape(t["id"])}">{html.escape(t["name"])}</option>'
@@ -163,7 +162,7 @@ def index() -> HTMLResponse:
       flex-wrap: wrap;
       align-items: center;
       gap: 7px;
-      padding-top: 4px;
+      padding-top: 6px;
       border-top: 1px dashed var(--border);
     }}
     .swatch-btn {{
@@ -404,7 +403,12 @@ def index() -> HTMLResponse:
 </body>
 </html>
 """
-    return HTMLResponse(
-        content=page,
+    return Response(
+        response=page,
+        mimetype="text/html",
         headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"},
     )
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=False)
