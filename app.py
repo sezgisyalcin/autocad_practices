@@ -3,6 +3,7 @@
 from flask import Flask, Response, render_template_string
 from cad_visuals import (
     build_command_svg,
+    build_lisp_svg,
     build_practice_step_svg,
     svg_footer,
     svg_header,
@@ -19,19 +20,24 @@ COMMANDS = [
         "title": "LINE (L) — Doğru Parçası ve Koordinat Yöntemleri",
         "summary": (
             "AutoCAD'de her doğruyu ayrı bir nesne olarak çizer. İster tek bir çizgiyi sonradan "
-            "tek başına değiştirmek isteyin ister kapalı bir şekil kurun, en temel başlangıç komutudur."
+            "tek başına değiştirmek isteyin ister kapalı bir şekil kurun, en temel başlangıç komutudur. "
+            "Yeni başlayan biri için en önemli fark şudur: LINE ile çizdiğiniz bir dikdörtgen aslında "
+            "birbirine değen 4 ayrı çizgi parçasıdır; birine tıkladığınızda yalnızca o kenar seçilir."
         ),
         "how_it_works": [
-            "Komutu L yazıp Enter ile başlatın veya Çizim panelinden Line simgesine tıklayın.",
-            "İlk noktayı seçtikten sonra Orthomode açıksa fareyi sağa, sola, yukarı veya aşağı tutup doğrudan sayı girerek Enter'a basın.",
-            "Mutlak koordinatta tüm noktalar 0,0 noktasına göre X,Y yazılır; eklemeli (bağıl) koordinatta ise önceki noktadan gidilecek uzaklık @X,Y şeklinde girilir.",
-            "Açılı çizimlerde @uzunluk<açı biçimi kullanılır; açılar varsayılan olarak X ekseninin sağındaki 0 dereceden başlayıp saat ibresinin ters yönünde artar.",
-            "Dynamic Input (F12) açıksa seçenekler ve ölçü kutuları imlecin yanında görünür; kutular arası geçiş için Tab tuşunu kullanabilirsiniz.",
-            "Komut içindeyken son adımı geri almak için U, ilk noktayla kapatmak için C yazıp Enter'a basabilir, komuttan çıkmak için boş Enter'a basabilirsiniz."
+            "Komutu başlatmak için komut satırına L yazıp Enter'a (veya Space tuşuna) basın ya da Çizim (Draw) panelindeki Line simgesine tıklayın.",
+            "İlk noktayı (başlangıç noktası) ekranda tıklayarak seçin veya 0,0 gibi bir koordinat yazıp Enter'a basın.",
+            "İkinci noktayı seçerken serbest tıklayabilir, Orthomode (F8) açıksa fareyi sağa, sola, yukarı veya aşağı tutup doğrudan bir uzunluk (örneğin 100) yazıp Enter'a basabilirsiniz.",
+            "Mutlak koordinat kullanıyorsanız her noktayı başlangıç noktasına (0,0) göre X,Y biçiminde girersiniz; eklemeli (bağıl) koordinatta ise önceki noktadan gidilecek farkı @X,Y olarak yazarsınız.",
+            "Açılı bir doğru çizecekseniz @uzunluk<açı yazımını kullanın (örneğin @80<30); açılar varsayılan olarak sağdaki 0 dereceden başlayıp saat ibresinin ters yönünde artar.",
+            "Dynamic Input (F12) açıksa ölçü ve açı kutuları imlecin yanında görünür; kutular arasında geçiş yapmak için Tab tuşuna basabilirsiniz.",
+            "Çizim sırasında son noktayı geri almak için U, ilk noktayla şekli kapatmak için C yazıp Enter'a basın; komuttan çıkmak için boş Enter'a veya Esc tuşuna basın."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.LINE\" p1 p2 \"\") ifadesi iki nokta arasına tek bir doğru çizer; "
-            "(polar p1 aci mesafe) fonksiyonu ise verilen açı ve mesafeye göre yeni noktayı otomatik hesaplar."
+            "AutoLISP tarafında (command \"_.LINE\" p1 p2 \"\") satırı p1 ve p2 noktaları arasına tek bir doğru çizer; "
+            "sondaki boş tırnak \"\" komutu bitirmek için verilen boş Enter karşılığıdır. Birden fazla noktayı zincirleme "
+            "çizmek istediğinizde veya bir noktadan belirli açı ve mesafedeki hedefi bulmak istediğinizde (polar nokta aci mesafe) "
+            "fonksiyonu büyük kolaylık sağlar; burada açının radyan cinsinden verildiğini unutmamak gerekir (örneğin (* pi 0.5) 90 dereceye karşılık gelir)."
         ),
     },
     {
@@ -40,18 +46,23 @@ COMMANDS = [
         "category": "Çizim",
         "title": "CIRCLE (C) — Merkez, Yarıçap, Çap ve Teğet Çember",
         "summary": (
-            "Daire çizmek için kullanılır. Çizimde verilen ölçünün yarıçap (R) mı yoksa çap (Ø) mı "
-            "olduğunu kontrol etmek, yanlış boyutta daire çizmemek için ilk adımdır."
+            "Daire çizmek için kullanılır. Teknik çizimde ve AutoLISP kodlarında en sık karıştırılan konu, "
+            "verilen ölçünün yarıçap (R) mı yoksa çap (Ø) mı olduğudur. Dairenin merkezinden kenarına olan "
+            "uzaklık yarıçap, bir kenardan merkezden geçip karşı kenara olan tam uzunluk ise çaptır."
         ),
         "how_it_works": [
-            "Varsayılan yöntemde önce merkez noktası seçilir, ardından yarıçap (R) değeri girilir.",
-            "Merkez seçildikten sonra D (Diameter) yazılırsa çap değeri girilir; merkez seçilmeden önce 3P (üç nokta), 2P (iki çap ucu) veya Ttr (iki çizgiye/çembere teğet ve yarıçap) seçenekleri kullanılabilir.",
-            "Üç çizgi veya eğriye teğet çember için Draw menüsü/şeridinden Tan, Tan, Tan (TTT) seçeneği kullanılır.",
-            "Teğet seçeneklerinde imleci teğetin oluşacağı tahmini bölgeye yakın tıklamak programın doğru noktayı bulmasını kolaylaştırır."
+            "C yazıp Enter'a basın ve çemberin merkez noktasını seçin.",
+            "Varsayılan olarak program sizden yarıçap (Radius) ister; örneğin 25 yazıp Enter'a basarsanız çapı 50 olan bir daire çizilir.",
+            "Elinizdeki ölçü çap (Ø) ise merkez seçildikten sonra D (Diameter) yazıp Enter'a basın, ardından çap değerini girin.",
+            "Merkez belirlemeden önce 3P (üç noktadan geçen çember), 2P (iki çap uç noktası verilen çember) veya Ttr (iki nesneye teğet ve yarıçapı belli çember) seçeneklerini kullanabilirsiniz.",
+            "Üç çizgi veya eğriye aynı anda teğet daire çizmek için Draw menüsü/şeridinden Tan, Tan, Tan (TTT) seçeneğini tercih edin.",
+            "Teğet (Ttr / TTT) seçimlerinde imleci dairenin değeceği tahmini bölgeye yakın tıklamak, AutoCAD'in doğru teğet noktasını bulmasını kolaylaştırır."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.CIRCLE\" merkez yaricap) satırı verilen merkez ve yarıçapla çember üretir; "
-            "çap verildiyse değeri ikiye bölerek yaricap değişkenine aktarmak en güvenli yoldur."
+            "AutoLISP'te (command \"_.CIRCLE\" merkez yaricap) ifadesi merkez noktası ve yarıçap değeriyle daire çizer. "
+            "Eğer teknik resimde veya ödevde çap (Ø) değeri verilmişse, kodu yazarken (/ cap 2.0) ile ikiye bölüp yarıçapa "
+            "çevirmek yanlış boyutta çember çizmenizi önler. Noktaları (list x y 0.0) şeklinde tanımlayıp değişkenlerde saklamak "
+            "aynı merkeze eşmerkezli halkalar veya eksen çemberleri kurarken süreci çok hızlandırır."
         ),
     },
     {
@@ -60,19 +71,23 @@ COMMANDS = [
         "category": "Çizim",
         "title": "ARC (A) — Yay Çizimi ve Kapı Kanadı Açılımı",
         "summary": (
-            "Kavisli çizgi parçaları çizer. AutoCAD'de yaylar varsayılan olarak saat ibresinin ters yönünde "
-            "ilerler; bu yüzden başlangıç ve bitiş noktalarının sırası yayın yönünü belirler."
+            "Kavisli çizgi parçaları çizmek için kullanılır. AutoCAD'de yaylar varsayılan olarak saat ibresinin "
+            "ters yönünde (CCW) ilerler; bu yüzden başlangıç ve bitiş noktalarının sırası, yayın hangi yönde "
+            "kıvrılacağını doğrudan belirler."
         ),
         "how_it_works": [
-            "3 Points seçeneği farklı üç noktadan geçen yayı çizer ve açı sistemi karmaşasına girmeden hızlı sonuç verir.",
-            "Start, Center, End seçeneğinde başlangıç, merkez ve bitiş noktaları sırayla verilir; başlangıç ile merkez arası yarıçap sayılır.",
-            "Start, Center, Angle veya Start, End, Radius seçenekleriyle merkez açısı veya yarıçap değeri girilebilir; kiriş uzunluğu (Length) yayın iki ucunu birleştiren düz mesafedir.",
-            "Continue seçeneği son çizilen doğru veya yayın bitiş noktasından teğet devam eden yeni bir yay açar.",
-            "Kapı kanadı çiziminde menteşenin bulunduğu dönüş noktası merkez gibi düşünülür; yay ters yönde çıkarsa nokta sırası değiştirilir veya Rotate ile döndürülür."
+            "A yazıp Enter'a basın veya yay yöntemlerinden (3-Point, Start-Center-End, Start-End-Radius vb.) ihtiyacınıza uygun olanı seçin.",
+            "3 Points yöntemi yay üzerindeki üç noktayı tıklayarak hızlı sonuç verir ve açı yönü karışıklığını azaltır.",
+            "Start, Center, End yönteminde önce yayın başlangıcını, sonra merkezini, en son bitiş noktasını seçin; başlangıç ile merkez arasındaki mesafe yarıçap sayılır.",
+            "Start, Center, Angle veya Start, End, Radius seçenekleriyle merkez açısını ya da yarıçap değerini sayısal olarak girebilirsiniz.",
+            "Continue seçeneği, en son çizdiğiniz doğru veya yayın bitiş noktasından teğet devam eden yeni bir yay başlatır.",
+            "Mimari planda kapı kanadı açılımı çizerken kapının menteşe/dönüş noktasını merkez gibi düşünün; yay ters yöne açılırsa nokta sırasını değiştirin veya ROTATE ile çevirin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.ARC\" \"_C\" merkez baslangic bitis) veya \"_S\" \"_C\" \"_A\" sıralamasıyla "
-            "kapı açılım yayları istenen açı ve doğrultuda hatasız çizilebilir."
+            "AutoLISP içinde (command \"_.ARC\" \"_C\" merkez baslangic bitis) veya \"_S\" \"_C\" \"_A\" gibi "
+            "seçenek kodlarıyla yaylar parametrik olarak çizilebilir. Kapı açılımı veya dairesel kavis üretirken "
+            "(polar merkez aci yaricap) fonksiyonu ile başlangıç ve bitiş noktalarını matematiksel olarak hesaplamak, "
+            "ekranda fareyle nokta aramaktan çok daha tutarlı ve tekrarlanabilir sonuç verir."
         ),
     },
     {
@@ -81,18 +96,22 @@ COMMANDS = [
         "category": "Çizim",
         "title": "ELLIPSE (EL) — Elips ve Eliptik Yay Çizimi",
         "summary": (
-            "Oval formlar, eğik düzlem kesitleri ve kemer detayları için kullanılır. Büyük ve küçük eksen "
-            "ölçülerinin tam mı yoksa yarım mı girildiğine dikkat edilmelidir."
+            "Oval formlar, eğik kesitler, kemer profilleri ve perspektif/izometrik benzeri kavisler için "
+            "kullanılır. Büyük ve küçük eksen ölçülerinin tam eksen mi yoksa yarım eksen mi olduğu "
+            "mutlaka kontrol edilmelidir."
         ),
         "how_it_works": [
-            "Center (C) seçeneğinde önce elips merkezini seçer, sonra birinci ve ikinci eksenlerin yarısını girersiniz (örneğin 120 büyük eksen için 60, 60 küçük eksen için 30).",
+            "EL yazıp Enter'a basın; merkezden başlamak istiyorsanız C (Center) seçeneğini girin.",
+            "Merkez seçildikten sonra birinci eksenin uç noktasını (veya yarı uzunluğunu) verin, ardından ikinci eksenin yarım uzunluğunu girin; örneğin yatay genişliği 120 olan bir elips için merkezden 60 birim uzaklık girilir.",
             "Merkez seçmeden doğrudan eksen uçlarıyla başlanırsa birinci eksen tam boyda, ikinci eksen ise yarım boyda girilir.",
-            "Arc (A) seçeneği eliptik yay çizer; önce eksen ölçüleri verilir, sonra saat ibresinin ters yönünde başlangıç ve bitiş açıları girilir.",
-            "Eliptik yay doğrudan istenen açıda zorlanırsa önce tam elips çizip eksen doğrularıyla TRIM komutuyla budamak çok pratiktir."
+            "Eliptik yay çizmek için Arc (A) seçeneğini kullanın; eksen ölçülerinden sonra başlangıç ve bitiş açılarını girin.",
+            "Açılı eliptik yayda doğrudan açı girmek zor gelirse önce tam bir elips çizip eksen çizgileriyle TRIM komutuyla fazla kısmı budayabilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.ELLIPSE\" \"_C\" merkez ucnokta1 yarimeksen2) yapısıyla merkezden "
-            "doğrudan elips oluşturabilirsiniz."
+            "AutoLISP'te (command \"_.ELLIPSE\" \"_C\" merkez eksen_ucu ikinci_yari_eksen) yapısıyla elipsler "
+            "tek satırda oluşturulabilir. İkinci eksen değerinin elipsin toplam yüksekliği değil, merkezden "
+            "tepeye olan yarı mesafe olduğunu unutmayın; özellikle mimari kemer veya kesit çizimlerinde "
+            "değişkenleri yarı/tam eksen mantığına göre adlandırmak karışıklığı önler."
         ),
     },
     {
@@ -101,18 +120,22 @@ COMMANDS = [
         "category": "Çizim",
         "title": "RECTANGLE (REC) — Dikdörtgen, Pah ve Köşe Yuvarlatma",
         "summary": (
-            "Karşılıklı iki köşeden veya ölçülerden tek parça Polyline dikdörtgen çizer. İçinde yapılan "
-            "pah, yuvarlatma ve kalınlık ayarları sonraki çizimlerde de kayıtlı kalır."
+            "Karşılıklı iki köşeden veya doğrudan ölçü girerek tek parça (Polyline) dikdörtgen çizer. "
+            "LINE ile çizilen dört ayrı çizginin aksine tek bir bütün nesne üretir; ayrıca içinde "
+            "verdiğiniz pah, yuvarlatma ve kalınlık ayarları sonraki dikdörtgenlerde de kayıtlı kalır."
         ),
         "how_it_works": [
-            "İlk köşeden sonra D (Dimensions) ile X yönünde uzunluk ve Y yönünde genişlik girilip ekranda yön seçilerek tıklanır.",
-            "C (Chamfer) ile iki pah mesafesi, F (Fillet) ile köşe yuvarlatma yarıçapı, A (Area) ile alan ve bir kenar, R (Rotation) ile dönüş açısı, W (Width) ile çizgi kalınlığı verilir.",
-            "Elevation ve Thickness ayarları Z ekseniyle ilgili olduğu için iki boyutlu çizimlerde kullanılmaz.",
-            "Önemli kural: Pah veya yuvarlatma işiniz bittiğinde aynı seçeneğe girip değeri 0 yapın; aksi halde sonraki dikdörtgenler de pahlı veya yuvarlatılmış çıkar."
+            "REC yazıp Enter'a basın ve ilk köşe noktasını seçin.",
+            "İkinci köşeyi @genislik,yukseklik şeklinde yazabilir veya D (Dimensions) seçeneğini seçip önce X yönü uzunluğunu, sonra Y yönü genişliğini girip yönü tıklayabilirsiniz.",
+            "Köşeleri eğik kesmek için C (Chamfer) ile pah mesafelerini, köşeleri yuvarlatmak için F (Fillet) ile yarıçapı ayarlayabilirsiniz.",
+            "A (Area) ile alan ve bir kenar, R (Rotation) ile eğik dikdörtgen açısı, W (Width) ile çizgi kalınlığı verilebilir.",
+            "Dikkat: Chamfer veya Fillet işiniz bittiğinde aynı seçeneğe tekrar girip değeri 0 yapın; aksi halde sonraki tüm dikdörtgenler pahlı veya yuvarlatılmış çıkar."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.RECTANG\" p1 p2) ile köşe koordinatlarından dikdörtgen çizilebilir; "
-            "öncesinde Fillet veya Chamfer ayarının sıfır olduğundan emin olunmalıdır."
+            "AutoLISP'te (command \"_.RECTANG\" p1 p2) ile iki köşe noktası arasında dikdörtgen çizilir. "
+            "Ancak kullanıcı daha önce AutoCAD'de Fillet veya Chamfer değerini değiştirmişse, komut beklenmedik "
+            "şekilde köşeleri yuvarlatabilir veya kesebilir. Bu nedenle kod içinde (setvar \"FILLETRAD\" 0.0) "
+            "gibi değişkenleri kontrol etmek veya sıfırlamak güvenli bir AutoLISP alışkanlığıdır."
         ),
     },
     {
@@ -121,18 +144,22 @@ COMMANDS = [
         "category": "Çizim",
         "title": "POLYGON (POL) — Düzgün Çokgen ve Yıldız Kurulumu",
         "summary": (
-            "3 ile 1024 kenar arasında, tüm kenarları eşit ve Polyline yapısında düzgün çokgenler çizer. "
-            "Daire içine mi yoksa dışına mı çizileceği ölçünün türüne göre seçilir."
+            "3 ile 1024 kenar arasında, tüm kenarları ve iç açıları eşit, tek parça Polyline yapısında "
+            "düzgün çokgenler çizer. Eşkenar üçgen, kare, beşgen, sekizgen ve ongen gibi geometrilerin "
+            "yanı sıra yıldız desenlerinin temel iskeletini kurar."
         ),
         "how_it_works": [
-            "Kenar sayısını girdikten sonra merkez seçilirse I (Inscribed: daire içine) veya C (Circumscribed: daire dışına) seçilir ve yarıçap girilir.",
-            "Köşeden köşeye ölçü biliniyorsa Inscribed, iki paralel kenar arası (anahtar ağzı) biliniyorsa Circumscribed seçilir; aynı yarıçapta dışa çizilen çokgenin kenarı daha büyüktür.",
-            "E (Edge) seçeneğinde kenar sayısı ve tek bir kenar boyu girilerek çokgen kurulur; mimari çizimlerde çok kullanışlıdır.",
-            "Yıldız desenlerinde iç çokgenin köşeleri belirli sayıda atlanarak birleştirilir, uzatma ve budama ile yıldız formu netleştirilir."
+            "POL yazıp Enter'a basın ve kenar sayısını (örneğin 8 veya 10) girin.",
+            "Merkez seçecekseniz merkez noktasını tıklayın; ardından I (Inscribed in circle — hayali çemberin içinde) veya C (Circumscribed about circle — hayali çemberin dışında) seçip yarıçap girin.",
+            "Köşeden merkeze ölçü biliniyorsa Inscribed, iki paralel kenar arası (anahtar ağzı) biliniyorsa Circumscribed seçilir; aynı yarıçapta dışa çizilen çokgenin kenarları daha büyük olur.",
+            "Tek bir kenar uzunluğu biliniyorsa merkez seçmeden önce E (Edge) yazıp kenarın iki ucunu veya uzunluğunu girin.",
+            "Yıldız çizimlerinde çokgen köşelerini belirli sayıda atlayarak (örneğin 1 veya 2 köşe atlayıp) LINE ile birleştirebilir, taşmaları TRIM veya EXTEND ile temizleyebilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.POLYGON\" kenarsayisi merkez \"_I\" yaricap) veya \"_E\" seçeneğiyle "
-            "çokgen iskeletleri tek adımda üretilebilir."
+            "AutoLISP'te (command \"_.POLYGON\" kenar_sayisi merkez \"_I\" yaricap) veya \"_E\" seçeneğiyle "
+            "çokgenler otomatik çizilir. Yıldız çizimlerinde (polar merkez aci yaricap) ile çokgen köşelerini "
+            "döngü içinde sırayla bulup (+ i 2) veya (+ i 3) gibi adımlarla birleştirmek, elle köşe sayma "
+            "hatalarını ortadan kaldırır."
         ),
     },
     {
@@ -141,18 +168,22 @@ COMMANDS = [
         "category": "Çizim",
         "title": "PLINE (PL) — Tek Parça Birleşik Çizgi ve Kalınlık",
         "summary": (
-            "Ardışık doğru ve yay parçalarını tek bir bütün nesne halinde çizer. Kapalı sınırların alanını "
-            "ölçmede, ötelemede ve üç boyutlu işlemlerde büyük kolaylık sağlar."
+            "Ardışık doğru ve yay parçalarını tek bir birleşik nesne (Polyline) halinde çizer. Kapalı "
+            "sınırların alanını ölçmede, OFFSET ile düzgün paralel sınır oluşturmada ve sonraki düzenleme "
+            "adımlarında büyük kolaylık sağlar."
         ),
         "how_it_works": [
-            "Noktaları sırayla seçerek ilerler; C (Close) ile ilk noktaya dönüp kapalı şekil oluşturur, U (Undo) ile son noktayı geri alır.",
-            "W (Width) seçeneğinde başlangıç ve bitiş genişliği farklı girilirse ok ucu, aynı girilirse sabit kalınlıkta çizgi oluşur; H (Halfwidth) ise eksenin iki yanına eşit kalınlık verir.",
-            "Kalın çizgilerin içinin dolu (ON) veya boş (OFF) görünmesi FILL sistem değişkeniyle kontrol edilir.",
-            "Yeni başlayanlar için parçaları önce ayrı çizip sonra birleştirmek, PLINE içinde doğrudan yay seçenekleriyle uğraşmaktan daha kolay olabilir."
+            "PL yazıp Enter'a basın ve ilk noktayı seçin.",
+            "Ardışık noktaları seçerek ilerleyin; son noktayı geri almak için U, ilk noktaya dönüp şekli kapatmak için C yazıp Enter'a basın.",
+            "Kalınlık vermek için W (Width) seçeneğine girip başlangıç ve bitiş genişliğini girin; farklı değerler ok ucu benzeri daralan/genişleyen çizgi, aynı değer sabit kalınlık üretir.",
+            "H (Halfwidth) seçeneği kalınlığı merkezin iki yanına yarı yarıya dağıtır; kalın çizgilerin içinin dolu görünmesi FILL sistem değişkenine bağlıdır.",
+            "Komut içindeyken yay moduna geçmek için A (Arc), tekrar düz çizgiye dönmek için L (Line) yazabilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda kapalı bir dış sınır veya profil oluşturmak için PLINE veya PEDIT birleşimi "
-            "alan ve öteleme adımlarını sadeleştirir."
+            "AutoLISP'te (command \"_.PLINE\" p1 p2 p3 \"_C\") veya tekil noktalarla (command \"_.PLINE\") "
+            "çağrısı tek parça sınır oluşturur. Kapalı alan veya sınır çizgisi elde etmek, sonrasında "
+            "(command \"_.OFFSET\" ...) veya alan sorgulamaları yaparken tek bir nesne referansı üzerinden "
+            "ilerlemeyi çok daha düzenli hale getirir."
         ),
     },
     {
@@ -161,17 +192,19 @@ COMMANDS = [
         "category": "Düzenleme",
         "title": "JOIN (J) — Doğru ve Yayları Tek Parçada Birleştirme",
         "summary": (
-            "Aynı hizadaki veya uç uca gelen doğru ve yay parçalarını birleştirerek tek bir nesneye veya "
-            "Polyline yapısına dönüştürür."
+            "Aynı doğrultudaki veya uç uca gelen doğru ve yay parçalarını birleştirerek tek bir nesneye "
+            "veya Polyline yapısına dönüştürür. Parçalı çizilmiş kenarları tek bütün yapmak için pratiktir."
         ),
         "how_it_works": [
-            "Önce kaynak nesne seçilir, ardından birleştirilecek diğer nesneler seçilip Enter ile işlem tamamlanır.",
-            "Yayları birleştirirken seçme sırası önemlidir; birleştirme saat ibresinin ters yönünde çalıştığı için sıra değişirse yay yönü farklı olabilir.",
-            "Uç uca duran doğru ve yaylar birleştirildiğinde tek bir Polyline oluşur ve üzerine tıklandığında tamamı seçilir."
+            "J yazıp Enter'a basın ve birleştirmek istediğiniz kaynak nesneyi seçin.",
+            "Ardından eklenecek diğer doğru veya yay parçalarını seçip Enter'a basın.",
+            "Yayları birleştirirken seçme sırası önemlidir; birleştirme yay yönü mantığıyla çalıştığı için sıra değiştiğinde yay yönü farklı çıkabilir.",
+            "Uç uca temas eden çizgi ve yaylar birleştiğinde tek bir Polyline oluşur; üzerine tıkladığınızda tamamı birlikte seçilir."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda ayrı üretilmiş kenar veya yay parçalarını (command \"_.JOIN\" secim_kumesi \"\") "
-            "ile tek bütüne toplamak sonraki öteleme işlemlerini kolaylaştırır."
+            "AutoLISP'te (command \"_.JOIN\" secim_kumesi \"\") ifadesiyle bir seçim kümesindeki uygun "
+            "parçalar tek bütün haline getirilebilir. Önce parçalı çizgiler üretip ardından JOIN ile birleştirmek, "
+            "özellikle ara kesişim veya yardımcı referansların kullanıldığı otomasyonlarda temiz geometri sağlar."
         ),
     },
     {
@@ -180,17 +213,20 @@ COMMANDS = [
         "category": "Düzenleme",
         "title": "PEDIT (PE) — Birleşik Çizgi Düzenleme ve Dönüştürme",
         "summary": (
-            "Polyline nesnelerini düzenlemek veya ayrı çizgi ve yayları birleştirip Polyline'a çevirmek "
-            "için kullanılır. Parçaları tekrar bağımsız yapmak için EXPLODE komutu kullanılır."
+            "Polyline nesnelerini düzenlemek veya ayrı doğru/yayları birleştirip Polyline'a çevirmek için "
+            "kullanılır. Birleşik nesneyi tekrar bağımsız parçalara ayırmak istediğinizde EXPLODE komutu devreye girer."
         ),
         "how_it_works": [
-            "Polyline olmayan bir nesne seçildiğinde onu Polyline'a dönüştürmek isteyip istemediğiniz sorulur; onaylayıp J (Join) ile bağlı parçaları ekleyebilirsiniz.",
-            "W (Width) tüm parçalara kalınlık verir; Close / Open şekli kapatır veya açar; Fit ve Spline köşelere eğri uydurur, Decurve ise eğriyi kaldırıp eski haline döndürür.",
-            "Ltype gen seçeneğinde OFF yapıldığında eksen/kesik çizgiler köşelerde düzgün devam eder, ON yapıldığında köşelere nokta konur."
+            "PE yazıp Enter'a basın ve düzenlemek istediğiniz çizgi veya Polyline'ı seçin.",
+            "Seçilen nesne Polyline değilse 'Do you want to turn it into one?' sorusu gelir; Enter'a basarak Polyline'a çevirebilirsiniz.",
+            "J (Join) ile uç uca bağlı diğer nesneleri ekleyin, W (Width) ile tüm parçalara eşit kalınlık verin, Close/Open ile şekli kapatın veya açın.",
+            "Fit ve Spline köşelere yumuşak eğri uydurur; Decurve eğriyi kaldırıp eski köşeli haline döndürür."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda mevcut bir sınırı Polyline'a çevirip kalınlık veya kapatma işlemi yapmak için "
-            "PEDIT seçenekleri sıralı komutlarla çağrılabilir."
+            "AutoLISP'te (command \"_.PEDIT\" nesne \"_J\" secim \"\" \"_X\") gibi sıralı seçeneklerle "
+            "bir nesneyi Polyline'a çevirip birleştirme veya kalınlık verme işlemleri otomatikleştirilebilir. "
+            "Komut seçeneklerinin İngilizce/evrensel karşılıklarında alt çizgi ve büyük harf düzenine (_J, _W, _C) "
+            "dikkat etmek komutun takılmadan çalışmasını sağlar."
         ),
     },
     {
@@ -199,16 +235,18 @@ COMMANDS = [
         "category": "Düzenleme",
         "title": "ARRAYRECT — Dikdörtgensel Izgara ile Çoğaltma",
         "summary": (
-            "Seçilen çizim veya blokları satır ve sütun düzeninde düzenli bir ızgara halinde çoğaltır. "
-            "Tekil parçalara ayırmak gerektiğinde EXPLODE kullanılır."
+            "Seçilen nesne veya blokları satır (X ekseni doğrultusu) ve sütun/kolon (Y ekseni doğrultusu) "
+            "düzeninde düzenli bir ızgara halinde çoğaltır. Tekil düzenleme gerekiyorsa EXPLODE ile dağıtılır."
         ),
         "how_it_works": [
-            "Nesneleri seçip dikdörtgensel dizi seçildikten sonra kolon (Y eksenine paralel dikey sıralar) ve sıra (X eksenine paralel yatay sıralar) sayıları ile aralıkları ayarlanır.",
-            "Çoğaltılan elemanlar varsayılan olarak dizi grubu halinde durur; tek tek düzenlemek isterseniz EXPLODE ile dağıtabilirsiniz."
+            "ARRAYRECT (veya AR) yazıp çoğaltılacak nesneleri seçin ve Enter'a basın.",
+            "Dikdörtgensel dizi (Rectangular) seçildiğinde kolon (dikey sıralar) ve sıra (yatay sıralar) sayılarını ve aralarındaki mesafeyi girin.",
+            "Oluşan dizi tek bir dizi nesnesi olarak durur; içindeki bir elemanı bağımsız değiştirmek isterseniz EXPLODE komutuyla parçalara ayırın."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.ARRAYRECT\" secim \"\" \"_C\" kolon_sayisi \"_R\" sira_sayisi mesafe) "
-            "ile aks veya pencere/delik ızgaraları hızla oluşturulabilir."
+            "AutoLISP'te (command \"_.ARRAYRECT\" secim \"\" \"_C\" kolon_sayisi \"_R\" sira_sayisi aralik) "
+            "ile aks, pencere veya delik ızgaraları hızla oluşturulabilir. Dizi oluşturduktan sonra tekil nesne "
+            "üzerinde işlem yapılacaksa EXPLODE adımını kodda açıkça belirtmek gerekir."
         ),
     },
     {
@@ -217,16 +255,18 @@ COMMANDS = [
         "category": "Düzenleme",
         "title": "ARRAYPOLAR — Merkez Etrafında Dairesel Çoğaltma",
         "summary": (
-            "Bir merkez noktanın etrafında, verilen adet ve dolgu açısına göre nesneleri eşit aralıklarla "
-            "dairesel olarak çoğaltır."
+            "Belirlenen bir merkez noktanın etrafında, verilen adet ve toplam açıya göre nesneleri eşit "
+            "aralıklarla dairesel olarak çoğaltır. Çark dişleri, radyal akslar ve dairesel tekrarlarda çok pratiktir."
         ),
         "how_it_works": [
-            "Çoğaltılacak nesne ve dönüş merkezi seçilir; eleman sayısı (I) ve toplam dolgu açısı (F, varsayılan 360 derece) belirlenir.",
-            "Artı (+) açı saat ibresinin ters yönünde, eksi (-) açı saat yönünde çoğaltma yapar."
+            "ARRAYPOLAR yazıp çoğaltılacak nesneyi seçin ve Enter'a basın.",
+            "Dönüş merkez noktasını seçin; ardından eleman sayısını (Items) ve toplam dolgu açısını (Fill angle, varsayılan 360°) belirleyin.",
+            "Pozitif açı saat ibresinin ters yönünde, negatif açı ise saat yönünde çoğaltma yapar."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.ARRAYPOLAR\" secim \"\" merkez \"_I\" adet \"_F\" aci) ile "
-            "dairesel delik, kanat veya yıldız tekrarları kolayca kurulabilir."
+            "AutoLISP'te (command \"_.ARRAYPOLAR\" secim \"\" merkez \"_I\" adet \"_F\" aci) ile dairesel "
+            "tekrarlar oluşturulabilir; alternatif olarak döngü içinde (polar merkez aci yaricap) ile kendi "
+            "nokta/nesne yerleşiminizi adım adım da üretebilirsiniz."
         ),
     },
     {
@@ -235,15 +275,17 @@ COMMANDS = [
         "category": "Düzenleme",
         "title": "ARRAYPATH — Yol Çizgisi Boyunca Çoğaltma",
         "summary": (
-            "Seçilen nesneyi düz, eğrisel veya kavisli bir yol çizgisi boyunca sıralı olarak çoğaltır."
+            "Seçilen nesneyi düz bir doğru, eğri, yay veya Polyline gibi bir yol çizgisi boyunca sıralı "
+            "olarak çoğaltır. Eğri duvar/aks boyunca tekrar eden elemanlarda zaman kazandırır."
         ),
         "how_it_works": [
-            "Önce çoğaltılacak nesne, ardından yol çizgisi seçilir.",
-            "Measure/Divide ile yol üzerindeki aralık veya adet belirlenir; Base point temel noktayı seçer, Tangent seçeneği ise nesnenin yol eğrisine teğet dönmesini sağlar."
+            "ARRAYPATH yazıp çoğaltılacak nesneyi seçin ve Enter'a basın.",
+            "Yol olarak kullanılacak çizgi veya eğriyi seçin.",
+            "Aralık (Between) veya adet/bölme seçeneklerini ayarlayın; nesnenin yola göre dönmesini istiyorsanız teğet (Tangent) yönünü kontrol edin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda eğri bir aks veya kemer boyunca tekrar eden elemanları yerleştirmek için "
-            "ARRAYPATH veya polar adım döngüsü kullanılabilir."
+            "AutoLISP'te eğri bir yol boyunca nesne yerleştirmek için ARRAYPATH çağrılabilir veya yol üzerindeki "
+            "noktalar hesaplanıp her birine INSERT/CIRCLE/LINE komutu uygulanabilir."
         ),
     },
     {
@@ -252,19 +294,22 @@ COMMANDS = [
         "category": "Seçim ve Düzen",
         "title": "Seçme Yöntemleri ve APERTURE — Doğru Nesneyi Seçme",
         "summary": (
-            "Düzenleme komutlarından önce hangi nesnelerin seçileceğini belirler. Yanlış nesneyi seçmemek "
-            "veya seçimi hızlandırmak için farklı pencere ve filtre yöntemleri vardır."
+            "Düzenleme komutlarından önce veya komut içindeki 'Select objects' adımında hangi nesnelerin "
+            "etkileneceğini belirler. Yanlış çizgiyi silmemek veya budamamak için pencere yönünü ve seçim "
+            "seçeneklerini doğru bilmek gerekir."
         ),
         "how_it_works": [
-            "Tek tek tıklayarak veya hiçbir komut yokken nesneye tıklayıp mavi gripler üzerinden düzenleme yapabilirsiniz.",
-            "Soldan sağa çekilen Window (W — mavi düz pencere) yalnızca tamamen içine giren nesneleri seçer; sağdan sola çekilen Crossing (C — yeşil kesik pencere) içine giren ve değen tüm nesneleri seçer.",
-            "All (veya Ctrl+A) ekrandaki her şeyi seçer; görünmeyen veya dışarıdaki nesneleri de etkileyebileceği için dikkatli kullanılmalıdır.",
-            "Remove (R) yanlış seçileni seçimden çıkarır; Fence (F) çizgiyle üzerinden geçerek seçer; SELECTSIMILAR aynı özellikteki benzer nesneleri topluca seçer.",
-            "İmleç ortasındaki seçme kutusu APERTURE komutuyla veya Options > Drafting > Aperture Size üzerinden ayarlanır."
+            "Tek bir nesneye tıklayarak seçebilirsiniz; hiçbir komut aktif değilken tıkladığınızda mavi tutamaçlar (grip) görünür.",
+            "Soldan sağa sürüklenen Window (W — düz pencere) yalnızca pencerenin TAM içine giren nesneleri seçer.",
+            "Sağdan sola sürüklenen Crossing (C — kesikli pencere) pencerenin içine giren ve sınırına değen TÜM nesneleri seçer.",
+            "All (veya Ctrl+A) çizimdeki her şeyi seçer; görünmeyen veya kilitli olmayan dışarıdaki nesneleri de kapsayabileceği için dikkatli kullanın.",
+            "Remove (R) yanlışlıkla seçtiğiniz nesneyi seçimden çıkarır; Fence (F) çizgi çekerek üzerinden geçtiği nesneleri seçer; SELECTSIMILAR benzer özellikteki nesneleri toplar.",
+            "İmleç ortasındaki seçme kutusu boyutunu APERTURE komutuyla ayarlayabilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (ssget \"_X\") veya (ssget) fonksiyonlarıyla belirli katman veya nesne türlerindeki "
-            "elemanlar otomatik seçilip işlenebilir."
+            "AutoLISP'te (ssget) fonksiyonu kullanıcıdan etkileşimli seçim almak için, (ssget \"_X\") ise "
+            "çizimdeki nesneleri otomatik toplamak için kullanılır. Seçim kümesi boş dönerse (nil) sonraki "
+            "komutların hata vermemesi için seçim kümesinin varlığını kontrol etmek önemlidir."
         ),
     },
     {
@@ -273,16 +318,17 @@ COMMANDS = [
         "category": "Seçim ve Düzen",
         "title": "ERASE (E) — Fazlalık ve Hatalı Nesneleri Silme",
         "summary": (
-            "Çizimdeki gereksiz veya hatalı çizgileri kaldırmak için kullanılır. Seçili nesnelerde "
-            "klavyedeki Delete tuşu da aynı işi görür."
+            "Çizimdeki gereksiz, hatalı veya işi bitmiş yardımcı çizgileri silmek için kullanılır. Seçili "
+            "nesnelerde klavyedeki Delete tuşu da aynı işlevi görür."
         ),
         "how_it_works": [
-            "E yazıp Enter'a basın, silinecek nesneleri seçin ve seçimi bitirmek için tekrar Enter'a basın.",
-            "Yanlışlıkla bir şey silinirse U (Undo) ile hemen geri alabilirsiniz."
+            "E yazıp Enter'a basın ve silinecek nesneleri seçin.",
+            "Seçimi tamamlamak için tekrar Enter'a basın; nesneler çizimden kaldırılır.",
+            "Yanlışlıkla bir şey silerseniz hemen U yazıp Enter'a basarak geri alabilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda geçici yardımcı çizgileri iş bittikten sonra (command \"_.ERASE\" yardimci_kume \"\") "
-            "ile temizleyerek çizimi tertemiz bırakabilirsiniz."
+            "AutoLISP'te (command \"_.ERASE\" nesne_veya_kume \"\") ile geçici yardımcı çizgiler iş bittikten "
+            "sonra otomatik temizlenebilir. Bu sayede hem çizim ekranı sade kalır hem de sonradan karışıklık çıkmaz."
         ),
     },
     {
@@ -291,15 +337,18 @@ COMMANDS = [
         "category": "Seçim ve Düzen",
         "title": "UNDO (U) ve REDO — Geri Alma ve İleri Alma",
         "summary": (
-            "Yapılan adımları sondan başlayarak geri alır; REDO ise geri alınan adımı tekrar ileri getirir."
+            "Yapılan işlemleri sondan başa doğru geri alır; REDO ise geri alınan adımı tekrar ileri getirir. "
+            "Deneme-yanılma yaparken en güvenli kurtarma adımıdır."
         ),
         "how_it_works": [
-            "U yazıp Enter'a bastığınızda son adım geri alınır; UNDO komutunda kaç işlem geri alınacağını sayı olarak da girebilirsiniz.",
-            "UNDO bazı ayar değişikliklerini de geri alabildiği için dikkatli kullanılmalı; fazla geri gidildiyse REDO ile ileri alınmalıdır."
+            "U yazıp Enter'a bastığınızda en son işlem geri alınır.",
+            "UNDO komutuna girip adım sayısı veya seçenek belirleyerek birden fazla işlemi de geri alabilirsiniz.",
+            "Fazla geri gittiğinizi fark ederseniz REDO yazıp Enter'a basarak adımları geri getirin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda bir komutu tek seferde geri alınabilir tutmak için (command \"_.UNDO\" \"_Group\") ve "
-            "\"_End\" bloklaması kullanmak büyük kolaylık sağlar."
+            "AutoLISP'te uzun bir çizim rutini yazarken (command \"_.UNDO\" \"_Group\") ile başlatıp "
+            "(command \"_.UNDO\" \"_End\") ile bitirmek, kullanıcının tek bir U komutuyla tüm kodun "
+            "ürettiği çizimi topluca geri alabilmesini sağlar."
         ),
     },
     {
@@ -308,16 +357,18 @@ COMMANDS = [
         "category": "Mimari Düzenleme",
         "title": "OFFSET (O) — Duvar, Aks ve İç/Dış Sınır Öteleme",
         "summary": (
-            "Seçilen çizgi, yay, daire veya kapalı çoklu çizginin belirli bir mesafede paralel kopyasını "
-            "oluşturur. Mimari çizimlerde duvar kalınlığı ve aks ötelemenin temel aracıdır."
+            "Seçilen doğru, yay, çember veya Polyline'ın belirli bir mesafede paralel kopyasını oluşturur. "
+            "Mimari çizimde duvar kalınlığı verme, aks kaydırma ve iç/dış çerçeve oluşturmada temel komuttur."
         ),
         "how_it_works": [
-            "Öteleme mesafesini sayı olarak girin, nesneyi seçin ve hangi tarafa kopya istiyorsanız o tarafta bir noktaya tıklayın.",
-            "Kapalı bir şekil veya yıldız sınırında içeri veya dışarı eşit kalınlıkta şerit oluşturmak için çok etkilidir."
+            "O yazıp Enter'a basın ve öteleme mesafesini sayı olarak girip Enter'a basın.",
+            "Kopyasını almak istediğiniz çizgiyi veya kapalı şekli tıklayın.",
+            "Oluşacak yeni çizginin hangi tarafta (sağ/sol, iç/dış, yukarı/aşağı) olacağını göstermek için o tarafta bir noktaya tıklayın."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.OFFSET\" mesafe nesne nokta \"\") ile duvar kalınlığı veya "
-            "iç çerçeve ötelemeleri otomatik yapılabilir."
+            "AutoLISP'te (command \"_.OFFSET\" mesafe nesne yon_noktasi \"\") ifadesiyle duvar kalınlığı "
+            "veya şerit genişliği otomatik ötelenebilir. Kapalı bir Polyline ötelenirken yön noktasının "
+            "içeride mi dışarıda mı seçildiği sonucu doğrudan belirler."
         ),
     },
     {
@@ -326,16 +377,18 @@ COMMANDS = [
         "category": "Mimari Düzenleme",
         "title": "TRIM (TR) — Kesişen Fazlalık Çizgileri Budama",
         "summary": (
-            "Başka çizgilerle kesişen fazla kısımları temizler. Hilal oluşturmada, yıldız desenlerinde "
-            "ve duvar/kapı kesişimlerinde vazgeçilmezdir."
+            "Başka çizgilerle kesişen fazla kısımları budayarak temizler. Hilal oluşturmada, yıldız "
+            "desenlerinde, kapı boşluklarında ve kesişen eksenlerde vazgeçilmezdir."
         ),
         "how_it_works": [
-            "Sınır çizgilerini seçip Enter'a basın (veya güncel sürümlerde doğrudan budanacak parçaya tıklayın), ardından silinecek fazla uçları seçin.",
-            "Bir parça budanmıyorsa iki çizginin gerçekten kesişip kesişmediğini veya kapalı bir sınır oluşturup oluşturmadığını kontrol edin."
+            "TR yazıp Enter'a basın; kesişen çizgiler arasında budamak istediğiniz fazla parçaya tıklayın.",
+            "Sınır belirlemek isterseniz önce sınır çizgilerini seçip Enter'a basın, sonra budanacak parçaları seçin.",
+            "Bir parça budanmıyorsa çizgilerin gerçekten kesişip kesişmediğini veya kapalı bir sınır oluşturup oluşturmadığını kontrol edin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda kesişim noktaları ve temiz sınırlar önceden doğru koordinatla hesaplanırsa "
-            "budama adımları minimuma iner."
+            "AutoLISP'te çizgileri taşkın çizip TRIM ile budamak yerine, mümkün olduğunda (inters p1 p2 p3 p4) "
+            "fonksiyonu ile kesişim noktasını doğrudan hesaplayıp çizgiyi tam boyunda çizmek çok daha "
+            "hatasızdır; yine de gerekirse (command \"_.TRIM\" ...) çağrısı da kullanılabilir."
         ),
     },
     {
@@ -345,15 +398,16 @@ COMMANDS = [
         "title": "EXTEND (EX) — Çizgiyi Hedef Sınıra Uzatma",
         "summary": (
             "Eksik kalan doğru veya yayları hedef bir çizgiye veya sınıra kadar uzatır. Yıldız çizimlerinde "
-            "iç yıldız kenarlarını dış çokgene ulaştırmak için sık kullanılır."
+            "iç yıldız kollarını dış çokgene ulaştırmak için sık kullanılır."
         ),
         "how_it_works": [
-            "Uzatmanın duracağı hedef sınır nesnesini seçip Enter'a basın, ardından uzamasını istediğiniz çizgi ucuna tıklayın.",
-            "Hedef çizgi hizasında değilse çizgi uzamayabilir; önce yön ve hizayı kontrol edin."
+            "EX yazıp Enter'a basın ve uzamasını istediğiniz çizgi ucuna tıklayın.",
+            "Hedef sınır seçecekseniz önce sınır nesnesini seçip Enter'a basın, ardından uzayacak çizgi ucunu tıklayın.",
+            "Çizgi uzamıyorsa doğrultusunun hedef sınıra ulaşıp ulaşmadığını kontrol edin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda geometrik kesişim noktaları (inters fonksiyonu) doğrudan hesaplanabildiği için "
-            "çizgiler çoğu zaman tam boyunda çizilebilir."
+            "AutoLISP'te hedef doğruya veya kesişime uzanacak bir çizgi üretirken (inters ...) ile "
+            "kesişim koordinatını bulmak, ara komut sayısını azaltır ve kodun okunurluğunu artırır."
         ),
     },
     {
@@ -362,16 +416,18 @@ COMMANDS = [
         "category": "Mimari Düzenleme",
         "title": "FILLET (F) — Köşe Yuvarlatma ve Keskin Köşe Birleştirme",
         "summary": (
-            "İki çizginin kesiştiği köşeyi istenen yarıçapta yayla yuvarlatır. Yarıçap 0 yapıldığında "
-            "ayrık iki çizgiyi tam köşede kesiştirerek birleştirir."
+            "İki çizginin birleştiği köşeyi belirlenen yarıçapta bir yayla yuvarlatır. Yarıçap 0 yapıldığında "
+            "ise ayrık duran iki çizgiyi tam köşede kesiştirerek birleştirir."
         ),
         "how_it_works": [
-            "F yazdıktan sonra R (Radius) ile yuvarlatma yarıçapını girin ve birleşecek iki çizgiyi seçin.",
-            "Köşeyi yuvarlatmadan tam birleştirmek için yarıçapı 0 yapın."
+            "F yazıp Enter'a basın; yuvarlatma yarıçapını ayarlamak için R yazıp yarıçap değerini girin.",
+            "Köşeyi yuvarlatmadan tam birleştirmek istiyorsanız yarıçapı 0 yapın.",
+            "Birleşecek birinci ve ikinci çizgiyi seçin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (setvar \"FILLETRAD\" yaricap) ve (command \"_.FILLET\" c1 c2) ile "
-            "köşe yuvarlatmaları standart ölçüyle uygulanabilir."
+            "AutoLISP'te (setvar \"FILLETRAD\" yaricap) ile yarıçap ayarlanıp (command \"_.FILLET\" c1 c2) "
+            "çağrılabilir. Köşe birleştirmelerde yarıçap değerinin kod içinde açıkça verilmesi, önceki "
+            "çizimlerden kalan sürpriz değerleri engeller."
         ),
     },
     {
@@ -380,15 +436,17 @@ COMMANDS = [
         "category": "Mimari Düzenleme",
         "title": "CHAMFER (CHA) — Eğik Pah Kırma",
         "summary": (
-            "İki çizginin köşesine verilen mesafe veya açıya göre eğik pah kırar."
+            "İki çizginin köşesine verilen mesafe veya açıya göre eğik pah kırar. Keskin köşe yerine "
+            "eğimli kesim istenen detaylarda kullanılır."
         ),
         "how_it_works": [
-            "CHA yazdıktan sonra D (Distance) ile birinci ve ikinci pah mesafelerini girin ve iki çizgiyi seçin.",
-            "Açı vererek pah kırmak için A (Angle) seçeneğini kullanabilirsiniz."
+            "CHA yazıp Enter'a basın; mesafe vermek için D yazıp birinci ve ikinci pah mesafelerini girin.",
+            "Açı ile pah kırmak için A seçeneğini kullanabilirsiniz.",
+            "Pah kırılacak iki çizgiyi seçin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda pah mesafeleri (setvar \"CHAMFERA\" d1) ve (setvar \"CHAMFERB\" d2) ile ayarlanıp "
-            "(command \"_.CHAMFER\" c1 c2) çağrılabilir."
+            "AutoLISP'te (setvar \"CHAMFERA\" d1) ve (setvar \"CHAMFERB\" d2) ayarlandıktan sonra "
+            "(command \"_.CHAMFER\" c1 c2) ile eğik pah kırma işlemi otomatik uygulanabilir."
         ),
     },
     {
@@ -398,15 +456,17 @@ COMMANDS = [
         "title": "HATCH (H) — Kapalı Alan Tarama ve Renklendirme",
         "summary": (
             "Kapalı sınırların içini düz renk (SOLID) veya desen (duvar, beton, zemin, kaplama vb.) ile "
-            "tarar. Sunum ve pafta okunurluğunu güçlendirir."
+            "doldurur. Pafta ve sunumlarda yüzeyleri ayırt etmeyi kolaylaştırır."
         ),
         "how_it_works": [
-            "Taranacak kapalı alanın içine tıklayın veya kapalı nesneyi seçin; desen, ölçek ve açı değerlerini ayarlayın.",
-            "Tarama oluşmuyorsa sınırda minik bir açıklık olup olmadığını kontrol edin."
+            "H yazıp Enter'a basın; SOLID veya desen seçip ölçek ve açı ayarlarını yapın.",
+            "Kapalı alanın içine tıklayın veya kapalı sınırı seçip Enter'a basın.",
+            "Tarama oluşmuyorsa sınırda açık kalan küçük bir boşluk olup olmadığını kontrol edin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda kapalı bir sınır oluşturulduktan sonra (command \"_.HATCH\" \"_P\" \"SOLID\" \"\" \"\" sinir \"\") "
-            "ile bayrak veya kesit yüzeyleri otomatik doldurulabilir."
+            "AutoLISP'te (command \"_.HATCH\" \"_P\" \"SOLID\" \"\" \"\" sinir \"\") gibi çağrılarla "
+            "kapalı sınırlar tarama veya renkle doldurulabilir. Sınırın gerçekten kapalı olması HATCH'in "
+            "başarılı çalışması için şarttır."
         ),
     },
     {
@@ -415,16 +475,18 @@ COMMANDS = [
         "category": "Mimari Düzen",
         "title": "LAYER (LA) — Katman Düzeni ve Kalem Mantığı",
         "summary": (
-            "Duvar, aks, kapı, pencere, ölçü ve tarama gibi öğeleri ayrı katmanlarda tutar. Renk, çizgi "
-            "tipi ve kalınlık düzenini tek merkezden yönetmenizi sağlar."
+            "Duvar, aks, kapı, pencere, ölçü ve tarama gibi farklı çizim öğelerini ayrı katmanlarda "
+            "toplar. Renk, çizgi tipi ve kalınlık yönetimini tek merkezden düzenler."
         ),
         "how_it_works": [
-            "LA ile Layer Properties Manager penceresini açıp DUVAR, AKS, KAPI, OLCU gibi anlamlı katmanlar oluşturun.",
-            "Çizime geçmeden önce ilgili katmanı aktif yapın; gerektiğinde katmanları gizleyip veya kilitleyip çalışmayı sadeleştirin."
+            "LA yazıp Enter'a basın ve Layer Properties Manager penceresini açın.",
+            "DUVAR, AKS, KAPI, OLCU gibi anlaşılır katman isimleri oluşturup renk ve çizgi tiplerini tanımlayın.",
+            "Çizime geçmeden önce çalışacağınız katmanı aktif yapın; gerektiğinde katmanları kapatıp açarak ekranı sadeleştirin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.LAYER\" \"_M\" \"DUVAR\" \"_C\" \"7\" \"\" \"\") ile gerekli katmanlar "
-            "çizim başlamadan tek seferde oluşturulabilir."
+            "AutoLISP'te (command \"_.LAYER\" \"_M\" \"DUVAR\" \"_C\" \"7\" \"\" \"\") ile \"DUVAR\" "
+            "katmanı oluşturulup aktif hale getirilebilir. Kod başında gerekli katmanları oluşturmak, "
+            "üretilen çizimin doğrudan doğru katmanda yer almasını sağlar."
         ),
     },
     {
@@ -433,16 +495,18 @@ COMMANDS = [
         "category": "Mimari Düzen",
         "title": "OSNAP (OS) — Noktalara Hatasız Kenetlenme",
         "summary": (
-            "Uç nokta (Endpoint), orta nokta (Midpoint), kesişim (Intersection), merkez (Center), diklik "
-            "(Perpendicular) ve teğet (Tangent) noktalarına milimetrik tutunmanızı sağlar."
+            "Uç nokta (Endpoint), orta nokta (Midpoint), kesişim (Intersection), merkez (Center), "
+            "diklik (Perpendicular) ve teğet (Tangent) noktalarına milimetrik tutunmayı sağlar."
         ),
         "how_it_works": [
-            "OS ile sık kullandığınız kenetlenmeleri açın; göz kararı tıklamak yerine işaret çıkan noktaya tıklayın.",
-            "Tek bir noktada özel yakalama gerekirse Shift + sağ tık menüsünden anlık kenetlenme seçebilirsiniz."
+            "OS yazıp Enter'a basın ve sık kullanacağınız kenetlenme kutularını işaretleyin.",
+            "Çizim sırasında imleç yaklaştığında çıkan yeşil/sarı kenetlenme işaretini gördüğünüz anda tıklayın.",
+            "O an kapalı olan özel bir yakalama gerekirse Shift + sağ tık menüsünden tek seferlik seçebilirsiniz."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda koordinatlar doğrudan sayı veya hesapla verildiğinden OSNAP müdahalesi gerekmez; "
-            "ancak (getvar \"OSMODE\") ile mevcut ayarı saklayıp işlem sonunda geri yüklemek en doğrusudur."
+            "AutoLISP'te (setq eski_os (getvar \"OSMODE\")) ile mevcut kenetlenme ayarını saklamak ve "
+            "kod sonunda (setvar \"OSMODE\" eski_os) ile geri yüklemek, kullanıcının çalışma düzenini "
+            "bozmamak için çok iyi bir pratiktir."
         ),
     },
     {
@@ -451,16 +515,16 @@ COMMANDS = [
         "category": "Mimari Düzen",
         "title": "BLOCK (B) ve INSERT (I) — Tekrarlanan Parçaları Blok Yapma",
         "summary": (
-            "Kapı, pencere, tefriş veya standart detayları tek bir blok olarak kaydedip (B) çizime tekrar "
-            "tekrar çağırmanıza (I) yarar."
+            "Kapı, pencere, mobilya veya standart sembol gibi tekrarlanan nesneleri tek bir blok olarak "
+            "kaydetmeye (B) ve çizime tekrar tekrar yerleştirmeye (I) yarar."
         ),
         "how_it_works": [
-            "B ile blok adını, taban noktasını (örneğin kapı menteşe noktasını) ve nesneleri seçip blok oluşturun.",
-            "I ile bloğu çizime çağırırken ölçek ve dönüş açısını ayarlayabilirsiniz."
+            "B yazıp Enter'a basın; blok adını, taban noktasını (örneğin kapı menteşe köşesi) ve nesneleri seçip blok oluşturun.",
+            "I yazıp bloğu seçin; yerleştirme noktasını, X/Y ölçeğini ve dönüş açısını girin."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.INSERT\" blokadi nokta olcek_x olcek_y aci) ile kapı veya "
-            "sembol blokları istenen nokta ve açıyla yerleştirilebilir."
+            "AutoLISP'te (command \"_.INSERT\" blok_adi nokta olcek_x olcek_y aci) ile tanımlı "
+            "bloklar istenen koordinat ve açıyla çizime eklenebilir."
         ),
     },
     {
@@ -469,15 +533,16 @@ COMMANDS = [
         "category": "Mimari Sunum",
         "title": "DIMLINEAR (DLI) ve DIMALIGNED (DAL) — Ölçülendirme",
         "summary": (
-            "Çizimdeki yatay/düşey veya eğik mesafeleri teknik resme uygun şekilde ölçülendirir."
+            "Çizimdeki yatay/düşey veya eğik uzunlukları teknik çizim standardına uygun ölçü çizgisi ve "
+            "yazısıyla gösterir."
         ),
         "how_it_works": [
-            "Yatay ve düşey ölçüler için DLI, eğik çizgilerin gerçek boyu için DAL kullanın.",
-            "İki uç noktayı seçip ölçü çizgisini dışarı doğru uygun mesafeye bırakın."
+            "Yatay veya düşey mesafeler için DLI, eğik çizginin kendi doğrultusundaki gerçek boyu için DAL yazıp Enter'a basın.",
+            "Ölçülecek iki noktayı seçin ve ölçü çizgisinin duracağı yeri tıklayın."
         ],
         "lisp_note": (
-            "Hazır çizim kodunda (command \"_.DIMLINEAR\" p1 p2 konum) ile sabit akslar veya referans çizgiler "
-            "için hızlı ölçü dizileri üretilebilir."
+            "AutoLISP'te (command \"_.DIMLINEAR\" p1 p2 konum_noktasi) ile iki nokta arasındaki ölçü "
+            "otomatik eklenebilir."
         ),
     },
 ]
@@ -930,10 +995,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <header class="top-bar">
     <div class="container">
       <h1>Autocad &amp; AutoLISP Practices</h1>
-      <p class="lead">
-        AutoCAD ve hazır çizim kodlarını (AutoLISP) hiç bilmeyen birinin bile rahatlıkla anlayacağı,
-        sade Türkçe ile hazırlanmış adım adım görsel ve uygulamalı rehber.
-      </p>
     </div>
   </header>
 
@@ -956,50 +1017,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   </nav>
 
   <main class="container">
-    <section id="tarihce-hazirlik" class="block">
-      <h2>AutoCAD ve AutoLISP'in Kısa Tarihi ile Çizim Hazırlığı</h2>
-      <p>
-        AutoCAD, kişisel bilgisayarlarda teknik çizim yapmayı yaygınlaştıran ilk CAD yazılımlarından
-        biri olarak 1982 yılında ortaya çıktı. İlk yıllarda iki boyutlu çizim ve komut satırı ağırlıklı
-        ilerleyen program, 1986 yılında AutoLISP desteğini ekleyerek kullanıcıların tekrarlayan
-        çizim adımlarını kendi komutlarıyla hızlandırmasını sağladı. Zaman içinde Windows desteği,
-        birleşik çizgi (Polyline) geliştirmeleri, blok ve katman yapılarıyla mimarlık, iç mimarlık,
-        restorasyon ve mühendislik çizimlerinin temel araçlarından biri haline geldi.
-      </p>
-
-      <div class="grid-2">
-        <div class="card">
-          <span class="badge">Çizime Başlamadan Önce Kontrol Listesi</span>
-          <ul>
-            <li><strong>Önceki ayarları kontrol edin:</strong> Dikdörtgen (REC) içinde verdiğiniz pah, köşe yuvarlatma veya kalınlık ayarları sonraki çizimlerde de kalır; istemiyorsanız değeri 0 yapın.</li>
-            <li><strong>Tarama dolgu ayarı (FILL):</strong> Kalın çizgi veya okların içi dolu görünsün istiyorsanız FILL açık (ON), boş çerçeve istiyorsanız kapalı (OFF) olmalıdır.</li>
-            <li><strong>Yatay-dikey ve açı ayarları:</strong> Düz çizimlerde yatay-dikey kilit veya Polar açı adımı (örneğin 15 derece ve son çizgiye göre açı) çizim amacınıza uygun olmalıdır.</li>
-            <li><strong>Kenetlenme (OSNAP):</strong> Uç, orta, kesişim veya merkez noktalarına hatasız tutunmak için ilgili yakalamaları açık tutun.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <span class="badge">Çizim Sonrası Kontrol Listesi</span>
-          <ul>
-            <li><strong>Fazla çizgi ve taşmalar:</strong> Budanması gereken (TRIM) veya uzatılması gereken (EXTEND) çizgilerde eksik/fazla parça kalmadığını kontrol edin.</li>
-            <li><strong>Açık köşeler ve birleşimler:</strong> Kapalı alan veya birleşik çizgi gerektiren yerlerde köşelerin tam birleştiğinden emin olun.</li>
-            <li><strong>Katman ve düzen:</strong> Eksen, duvar, kapı ve ölçü çizgilerinin doğru katmanlarda toplandığını ve yardımcı çizgilerin kalabalık yapmadığını denetleyin.</li>
-            <li><strong>Ölçü kontrolü:</strong> Yarıçap (R) ve çap (Ø) değerlerinin doğru girildiğini doğrulayın.</li>
-          </ul>
-        </div>
-      </div>
-
-      <h3>Ekran Düzeni, Fare Tuşları ve Komut Kısaltmaları</h3>
-      <p>
-        Fare tekerleğini ileri-geri çevirmek ekrana yakınlaşır veya uzaklaşır; tekerleğe basılı tutarak
-        sürüklemek çizim ekranını kaydırır. Komut satırında bir işlemi onaylamak için Enter veya Space
-        (boşluk) tuşu, aktif komutu iptal etmek için Esc tuşu kullanılır. Uzun komut adları yerine
-        L (LINE), C (CIRCLE), A (ARC), EL (ELLIPSE), REC (RECTANGLE), POL (POLYGON), PL (PLINE),
-        J (JOIN), PE (PEDIT), E (ERASE) ve U (UNDO) gibi kısa harfler yazmak çizimi çok hızlandırır.
-      </p>
-    </section>
-
     <section id="komutlar" class="block">
-      <h2>Komutlar Nasıl Çalışır? (Görsel ve Adım Adım Anlatım)</h2>
+      <h2>Komutlar Nasıl Çalışır? (Görsellerle Beraber Adım Adım Anlatım)</h2>
       <p>
         Aşağıdaki sekmelerden dilediğiniz komutu seçerek hem çalışma mantığını gösteren görseli
         hem de yeni başlayanlara özel adım adım açıklamayı inceleyebilirsiniz.
@@ -1128,6 +1147,47 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <li><strong>Hazır kod çalışmadı:</strong> Parantezlerin eksiksiz kapandığını, dosyanın kaydedildiğini ve APPLOAD ile yüklendiğini kontrol edin.</li>
       </ul>
     </section>
+    <section id="tarihce-hazirlik" class="block">
+      <h2>AutoCAD ve AutoLISP'in Kısa Tarihi ile Çizim Hazırlığı</h2>
+      <p>
+        AutoCAD, kişisel bilgisayarlarda teknik çizim yapmayı yaygınlaştıran ilk CAD yazılımlarından
+        biri olarak 1982 yılında ortaya çıktı. İlk yıllarda iki boyutlu çizim ve komut satırı ağırlıklı
+        ilerleyen program, 1986 yılında AutoLISP desteğini ekleyerek kullanıcıların tekrarlayan
+        çizim adımlarını kendi komutlarıyla hızlandırmasını sağladı. Zaman içinde Windows desteği,
+        birleşik çizgi (Polyline) geliştirmeleri, blok ve katman yapılarıyla mimarlık, iç mimarlık,
+        restorasyon ve mühendislik çizimlerinin temel araçlarından biri haline geldi.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge">Çizime Başlamadan Önce Kontrol Listesi</span>
+          <ul>
+            <li><strong>Önceki ayarları kontrol edin:</strong> Dikdörtgen (REC) içinde verdiğiniz pah, köşe yuvarlatma veya kalınlık ayarları sonraki çizimlerde de kalır; istemiyorsanız değeri 0 yapın.</li>
+            <li><strong>Tarama dolgu ayarı (FILL):</strong> Kalın çizgi veya okların içi dolu görünsün istiyorsanız FILL açık (ON), boş çerçeve istiyorsanız kapalı (OFF) olmalıdır.</li>
+            <li><strong>Yatay-dikey ve açı ayarları:</strong> Düz çizimlerde yatay-dikey kilit veya Polar açı adımı (örneğin 15 derece ve son çizgiye göre açı) çizim amacınıza uygun olmalıdır.</li>
+            <li><strong>Kenetlenme (OSNAP):</strong> Uç, orta, kesişim veya merkez noktalarına hatasız tutunmak için ilgili yakalamaları açık tutun.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge">Çizim Sonrası Kontrol Listesi</span>
+          <ul>
+            <li><strong>Fazla çizgi ve taşmalar:</strong> Budanması gereken (TRIM) veya uzatılması gereken (EXTEND) çizgilerde eksik/fazla parça kalmadığını kontrol edin.</li>
+            <li><strong>Açık köşeler ve birleşimler:</strong> Kapalı alan veya birleşik çizgi gerektiren yerlerde köşelerin tam birleştiğinden emin olun.</li>
+            <li><strong>Katman ve düzen:</strong> Eksen, duvar, kapı ve ölçü çizgilerinin doğru katmanlarda toplandığını ve yardımcı çizgilerin kalabalık yapmadığını denetleyin.</li>
+            <li><strong>Ölçü kontrolü:</strong> Yarıçap (R) ve çap (Ø) değerlerinin doğru girildiğini doğrulayın.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Ekran Düzeni, Fare Tuşları ve Komut Kısaltmaları</h3>
+      <p>
+        Fare tekerleğini ileri-geri çevirmek ekrana yakınlaşır veya uzaklaşır; tekerleğe basılı tutarak
+        sürüklemek çizim ekranını kaydırır. Komut satırında bir işlemi onaylamak için Enter veya Space
+        (boşluk) tuşu, aktif komutu iptal etmek için Esc tuşu kullanılır. Uzun komut adları yerine
+        L (LINE), C (CIRCLE), A (ARC), EL (ELLIPSE), REC (RECTANGLE), POL (POLYGON), PL (PLINE),
+        J (JOIN), PE (PEDIT), E (ERASE) ve U (UNDO) gibi kısa harfler yazmak çizimi çok hızlandırır.
+      </p>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -1168,15 +1228,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       document.getElementById("cmd-detail").innerHTML = `
         <span class="badge">${cmd.category}</span>
         <h3>${cmd.title}</h3>
-        <p>${cmd.summary}</p>
+        <p><strong>Ne işe yararlar ve nerede karşımıza çıkar?</strong><br/>${cmd.summary}</p>
         <div class="grid-2">
           <div>
-            <img src="/diagram/cmd/${cmd.key.toLowerCase()}.svg" alt="${cmd.key} görseli" style="width:100%;border-radius:10px;" />
-            <p style="margin-top:10px;"><strong>Hazır kod (AutoLISP) notu:</strong> ${cmd.lisp_note}</p>
+            <strong>AutoCAD Komut Görseli</strong>
+            <img src="/diagram/cmd/${cmd.key.toLowerCase()}.svg" alt="${cmd.key} görseli" style="width:100%;margin-top:6px;border-radius:10px;" />
+            <strong style="display:block;margin-top:14px;">AutoLISP Görseli (${cmd.key})</strong>
+            <img src="/diagram/lisp/${cmd.key.toLowerCase()}.svg" alt="${cmd.key} AutoLISP görseli" style="width:100%;margin-top:6px;border-radius:10px;" />
           </div>
           <div>
-            <strong>Adım adım nasıl kullanılır?</strong>
+            <strong>Ne işe yararlar ve nerede karşımıza çıkar? — Adım adım nasıl kullanılır?</strong>
             <ol>${stepsHtml}</ol>
+            <div style="margin-top:14px;padding:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;">
+              <strong>AutoLISP Nasıl Çalışır? (Kapsamlı Anlatım)</strong>
+              <p style="margin-top:6px;margin-bottom:0;">${cmd.lisp_note}</p>
+            </div>
           </div>
         </div>
       `;
@@ -1285,6 +1351,12 @@ def index():
 @app.route("/diagram/cmd/<cmd_name>.svg")
 def diagram_cmd(cmd_name):
     svg_markup = build_command_svg(cmd_name.upper())
+    return Response(svg_markup, mimetype="image/svg+xml")
+
+
+@app.route("/diagram/lisp/<cmd_name>.svg")
+def diagram_lisp(cmd_name):
+    svg_markup = build_lisp_svg(cmd_name.upper())
     return Response(svg_markup, mimetype="image/svg+xml")
 
 
