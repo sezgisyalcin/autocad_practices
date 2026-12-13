@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mimarlık, AutoCAD &amp; AutoLISP — Ana Sayfa</title>
+  <title>AutoCAD &amp; AutoLISP Öğrenme Günlerim</title>
   <style>
     :root {
       --font-scale: 1;
@@ -46,12 +46,6 @@
       padding: 0.85rem 1.25rem;
       background-color: var(--surface);
       border-bottom: 2px solid var(--accent);
-    }
-
-    .brand {
-      font-weight: 700;
-      font-size: 1.12em;
-      letter-spacing: 0.01em;
     }
 
     .site-nav {
@@ -118,25 +112,42 @@
     .container {
       max-width: 1160px;
       margin: 0 auto;
-      padding: 1.5rem 1.25rem 3rem;
+      padding: 1.5rem 1.25rem 2.5rem;
     }
 
-    .hero {
+    /* Kutu görseli içindeki ana başlık */
+    .title-box {
       background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 5px solid var(--accent);
-      border-radius: 8px;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
       padding: 1.35rem 1.5rem;
       margin-bottom: 1.5rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
     }
 
-    .hero h1 {
-      margin: 0 0 0.45rem;
-      font-size: 1.65em;
+    .title-box-tag {
+      align-self: flex-start;
+      font-size: 0.78em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--bg);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .title-box h1 {
+      margin: 0;
+      font-size: 1.75em;
       line-height: 1.25;
     }
 
-    .hero p {
+    .title-box p {
       margin: 0;
       color: var(--muted);
     }
@@ -262,12 +273,20 @@
       background-color: var(--bg);
       border-left: 3px solid var(--accent);
     }
+
+    .site-footer {
+      max-width: 1160px;
+      margin: 2rem auto 0;
+      padding: 1.15rem 1.25rem 2rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.9em;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
   <header class="top-bar" role="banner">
-    <div class="brand">Mimarlık · AutoCAD &amp; AutoLISP</div>
-
     <nav class="site-nav" aria-label="Ana sayfa bölümleri">
       <a class="nav-link current" href="/">Ana Sayfa</a>
       <a class="nav-link" href="/commands">Komutlar</a>
@@ -285,10 +304,11 @@
   </header>
 
   <main class="container">
-    <section class="hero">
-      <h1 id="activeThemeHeading">Mimari Çizim, Otomasyon ve Akademik Kaynak Rehberi</h1>
+    <section class="title-box" aria-label="Sayfa ana başlığı">
+      <span class="title-box-tag">Not Defteri · Çizim &amp; Parantez Macerası</span>
+      <h1>AutoCAD &amp; AutoLISP Öğrenme Günlerim</h1>
       <p id="activeThemeDesc">
-        İçerikler ayrı sayfalara ayrılmıştır: AutoCAD ve AutoLISP komutları, Türk bayrağı gibi uygulamalı çizimler ve açık erişimli üniversite/akademik kaynaklar (orijinal dil + Türkçe çeviri).
+        Bir parantez unutup çizimin başka yere uçtuğu günlerden bugüne: komutlar, Türk bayrağı gibi uygulamalar ve açık erişimli akademik kaynaklar ayrı sayfalarda toplandı.
       </p>
     </section>
 
@@ -297,7 +317,7 @@
       <article class="page-card">
         <div>
           <h2>1. Komutlar (/commands)</h2>
-          <p>AutoCAD ve AutoLISP komutlarının söz dizimi, parametreleri ve mimari plan, kesit ve rölöve üretimindeki kullanım mantığı.</p>
+          <p>AutoCAD ve AutoLISP komutlarının söz dizimi, parametreleri ve mimari çizimdeki kullanım mantığı.</p>
         </div>
         <a class="page-cta" href="/commands">Komutlar Sayfasına Git →</a>
       </article>
@@ -305,7 +325,7 @@
       <article class="page-card">
         <div>
           <h2>2. Uygulamalar (/applications)</h2>
-          <p>Türk bayrağının geometrik oranlarıyla AutoCAD'de çizimi ve tekrarlayan çizim adımlarını hızlandıran uygulamalı senaryolar.</p>
+          <p>Türk bayrağının geometrik oranlarıyla AutoCAD'de çizimi ve adım adım uygulamalı çizim senaryoları.</p>
         </div>
         <a class="page-cta" href="/applications">Uygulamalar Sayfasına Git →</a>
       </article>
@@ -329,6 +349,10 @@
 
     <section id="themeGrid" class="grid" aria-label="Tema listesi"></section>
   </main>
+
+  <footer class="site-footer" role="contentinfo">
+    Website Belongs to Sezgi Yalçın | Created for Learning
+  </footer>
 
   <script>
     const THEMES = [
@@ -376,7 +400,6 @@
 
     const root = document.documentElement;
     const gridEl = document.getElementById("themeGrid");
-    const headingEl = document.getElementById("activeThemeHeading");
     const descEl = document.getElementById("activeThemeDesc");
     const modeBtn = document.getElementById("modeToggle");
     const scaleLabel = document.getElementById("scaleLabel");
@@ -416,8 +439,7 @@
       modeBtn.setAttribute("aria-pressed", String(isDark));
       modeBtn.textContent = isDark ? "Dark Mode: Açık" : "Dark Mode: Kapalı";
 
-      headingEl.textContent = `${String(activeTheme.id).padStart(2, "0")} · ${activeTheme.name} (${activeTheme.count} Renk — #${activeTheme.ref})`;
-      descEl.textContent = `Aktif Tema Renkleri: ${activeTheme.colors.join(" · ")} | Mod: ${isDark ? "Dark" : "Light"} — Komutlar, Uygulamalar ve Akademik Kaynaklar sayfalarına üst menüden veya kartlardan geçebilirsiniz.`;
+      descEl.textContent = `Aktif Tema: ${String(activeTheme.id).padStart(2, "0")} · ${activeTheme.name} (${activeTheme.colors.join(" · ")}) | Mod: ${isDark ? "Dark" : "Light"} — Komutlar, Uygulamalar ve Akademik Kaynaklar sayfalarına menüden veya kartlardan geçebilirsiniz.`;
 
       document.querySelectorAll(".card").forEach((card) => {
         card.classList.toggle("selected", Number(card.dataset.id) === activeTheme.id);
@@ -453,7 +475,7 @@
             ${t.hex.map((h) => `<div class="swatch" style="background:${h}" title="${h}"></div>`).join("")}
           </div>
           <div class="sample-text">
-            Mimari plan, kesit, rölöve ve akademik notlar için okunabilir kontrast örneği.
+            Çizim notları, katman listeleri ve akademik çeviriler için okunabilir kontrast örneği.
           </div>
         </article>
       `).join("");
