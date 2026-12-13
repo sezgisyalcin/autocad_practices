@@ -468,6 +468,27 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       gap: 18px;
       align-items: start;
     }
+    .diagram-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 12px;
+    }
+    .diagram-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .diagram-img {
+      width: 100%;
+      max-height: 540px;
+      object-fit: contain;
+      height: auto;
+      display: block;
+      margin-top: 8px;
+      border-radius: 10px;
+    }
     .card {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -745,7 +766,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         Türk Bayrağı çizimi ile belgelerdeki uygulamalarda (sekizgen yıldız, ongen yıldız, panelli
         kapı, pah/yuvarlatma ve mekanik parçalar) iki seçenek sunuyoruz: <strong>1. Seçenek</strong> ile
         komutları tek tek kendiniz elle çizebilir, <strong>2. Seçenek</strong> ile hazır çizim kodunu
-        kullanıp iskeleti hızlıca oluşturabilirsiniz. Üstelik sağdaki adımsal ekrandan her aşamanın
+        kullanıp iskeleti hızlıca oluşturabilirsiniz. Üstelik adımsal ekrandan her aşamanın
         nasıl göründüğünü adım adım izleyebilirsiniz.
       </p>
       <div id="practice-buttons"></div>
@@ -906,7 +927,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <h2>Akademik Kaynaklar (Rölöve, AutoCAD ve AutoLISP)</h2>
       <p>
         Seçilen akademik kaynaklarda <strong>sol sütunda orijinal metin</strong> (İngilizce veya Fransızca),
-        <strong>sağ sütunda Türkçe çevirisi</strong> ve altında x3+ ölçekte açıklayıcı şemalar yer alır.
+        <strong>sağ sütunda Türkçe çevirisi</strong> ve altında açıklayıcı şemalar yer alır.
       </p>
       <div id="acad-filter-bar" class="acad-filter-bar"></div>
       <div id="acad-cards-container"></div>
@@ -1124,20 +1145,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <span class="badge">${cmd.category}</span>
         <h3>${cmd.title}</h3>
         <p><strong>Ne işe yararlar ve nerede karşımıza çıkar?</strong><br/>${cmd.summary}</p>
-        <div class="grid-2">
-          <div>
+        <div class="diagram-stack">
+          <div class="diagram-frame">
             <strong>AutoCAD Komut Görseli</strong>
-            <img class="no-theme" src="/diagram/cmd/${cmd.key.toLowerCase()}.svg" alt="${cmd.key} görseli" style="width:100%;margin-top:6px;border-radius:10px;" />
-            <strong style="display:block;margin-top:14px;">AutoLISP Görseli (${cmd.key})</strong>
-            <img class="no-theme" src="/diagram/lisp/${cmd.key.toLowerCase()}.svg" alt="${cmd.key} AutoLISP görseli" style="width:100%;margin-top:6px;border-radius:10px;" />
+            <img class="no-theme diagram-img" src="/diagram/cmd/${cmd.key.toLowerCase()}.svg" alt="${cmd.key} görseli" />
           </div>
-          <div>
-            <strong>Adım adım nasıl kullanılır?</strong>
-            <ol>${stepsHtml}</ol>
-            <div style="margin-top:14px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
-              <strong>AutoLISP Nasıl Çalışır? (Kapsamlı Anlatım)</strong>
-              <p style="margin-top:6px;margin-bottom:0;">${cmd.lisp_note}</p>
-            </div>
+          <div class="diagram-frame">
+            <strong>AutoLISP Görseli (${cmd.key})</strong>
+            <img class="no-theme diagram-img" src="/diagram/lisp/${cmd.key.toLowerCase()}.svg" alt="${cmd.key} AutoLISP görseli" />
+          </div>
+        </div>
+        <div style="margin-top:18px;">
+          <strong>Adım adım nasıl kullanılır?</strong>
+          <ol>${stepsHtml}</ol>
+          <div style="margin-top:14px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+            <strong>AutoLISP Nasıl Çalışır? (Kapsamlı Anlatım)</strong>
+            <p style="margin-top:6px;margin-bottom:0;">${cmd.lisp_note}</p>
           </div>
         </div>
       `;
@@ -1181,19 +1204,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           <tbody>${rowsHtml}</tbody>
         </table>
 
-        <div class="grid-2">
-          <div>
-            <strong>Görsel Adım Ekranı (Adım ${activeStepIndex + 1} / 4)</strong>
-            <img class="no-theme" src="/diagram/practice/${p.key}/step/${activeStepIndex + 1}.svg" alt="${p.key} adım ${activeStepIndex + 1}" style="width:100%;margin-top:8px;border-radius:10px;" />
-            <div>
-              <button type="button" class="btn secondary" onclick="changeStep(-1)">Önceki Adım</button>
-              <button type="button" class="btn" onclick="changeStep(1)">Sonraki Adım</button>
-            </div>
+        <div class="diagram-frame" style="margin-top:14px;">
+          <strong>Görsel Adım Ekranı (Adım ${activeStepIndex + 1} / 4)</strong>
+          <img class="no-theme diagram-img" src="/diagram/practice/${p.key}/step/${activeStepIndex + 1}.svg" alt="${p.key} adım ${activeStepIndex + 1}" />
+          <div style="margin-top:8px;">
+            <button type="button" class="btn secondary" onclick="changeStep(-1)">Önceki Adım</button>
+            <button type="button" class="btn" onclick="changeStep(1)">Sonraki Adım</button>
           </div>
-          <div>
-            <strong>1. Seçenek: Sadece AutoCAD ile Elle Adım Adım</strong>
-            <ol>${manualHtml}</ol>
-          </div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <strong>1. Seçenek: Sadece AutoCAD ile Elle Adım Adım</strong>
+          <ol>${manualHtml}</ol>
         </div>
 
         <div style="margin-top:16px;">
@@ -1255,7 +1277,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
           </div>
           <p style="margin:10px 0 0;font-size:0.86rem;color:var(--muted);"><strong>Terim Notu:</strong> ${src.term_note}</p>
           <div class="acad-visual-box">
-            <img class="no-theme" src="/diagram/academic/${src.id}.svg" alt="${src.title}" style="width:100%;height:auto;display:block;border-radius:10px;" />
+            <img class="no-theme diagram-img" src="/diagram/academic/${src.id}.svg" alt="${src.title}" />
           </div>
         </article>
       `).join("");
