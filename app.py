@@ -36,7 +36,7 @@ WADA_THEMES = [
     # 3 Renkli (9)
     {"code": "216", "count": 3, "name": "Jasper Red, Black & Green", "colors": ["#C34018", "#1A181F", "#2C6B4B"]},
     {"code": "155", "count": 3, "name": "Benzol Green, Jasper Red & Deep Indigo", "colors": ["#036A6F", "#C43914", "#1E1A1C"]},
-    {"code": "146", "count": 3, "name": "Khaki, Diamine Green & Deep Grayish Olive", "colors ["#B26D0A", "#115D1D", "#4F4329"]},
+    {"code": "146", "count": 3, "name": "Khaki, Diamine Green & Deep Grayish Olive", "colors": ["#B26D0A", "#115D1D", "#4F4329"]},
     {"code": "245", "count": 3, "name": "Oil Green, Slate Color & Dark Tyrian Blue", "colors": ["#D3D6E2", "#656D0E", "#D4D8E3"]},
     {"code": "150", "count": 3, "name": "Seashell Pink, Citron Yellow & Glaucous Green", "colors": ["#D1BBB5", "#98950E", "#9AB3BB"]},
     {"code": "176", "count": 3, "name": "Calamine Blue, Hermosa Pink & Seashell Pink", "colors": ["#6DAEC0", "#CBAFC4", "#CEBBB4"]},
