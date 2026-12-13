@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AutoCAD &amp; AutoLISP Öğrenme Günlerim{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #CBB691;
+      --surface: #DFD0B5;
+      --ink: #093C3B;
+      --muted: #335857;
+      --accent: #093C3B;
+      --accent-contrast: #F8F6F0;
+      --accent-soft: rgba(9, 60, 59, 0.12);
+      --border: rgba(9, 60, 59, 0.24);
+      --font-scale: 1rem;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: var(--font-scale);
+      line-height: 1.7;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    img, svg, video, canvas, .no-theme {
+      filter: none !important;
+      mix-blend-mode: normal !important;
+    }
+    header.site-header {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      padding: 24px 16px;
+      border-bottom: 3px solid var(--border);
+    }
+    .header-box {
+      border: 1px solid rgba(248, 246, 240, 0.35);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    nav.top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .nav-links a.active,
+    .nav-links a:hover {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+    .controls button {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .controls button.is-active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+    section.block {
+      margin: 24px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.35rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      margin-right: 6px;
+      margin-top: 6px;
+    }
+    .btn.secondary {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    pre {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .wada-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .wada-card {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .wada-card.is-active {
+      outline: 2px solid var(--accent);
+    }
+    .wada-swatches {
+      display: flex;
+      height: 22px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .wada-swatches > div { flex: 1; }
+    footer.site-footer {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      text-align: center;
+      padding: 20px 16px;
+      margin-top: 36px;
+      font-weight: 600;
+    }
+  </style>
+  {% block extra_style %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-box">
+        <h1>AutoCAD &amp; AutoLISP Öğrenme Günlerim</h1>
+      </div>
+    </div>
+  </header>
+
+  <nav class="top-nav">
+    <div class="container nav-row">
+      <div class="nav-links">
+        <a href="/" class="{{ 'active' if active_page == 'home' else '' }}">Ana Sayfa</a>
+        <a href="/commands" class="{{ 'active' if active_page == 'commands' else '' }}">Komutlar</a>
+        <a href="/applications" class="{{ 'active' if active_page == 'applications' else '' }}">Uygulamalar</a>
+        <a href="/academic" class="{{ 'active' if active_page == 'academic' else '' }}">Akademik Kaynaklar</a>
+      </div>
+      <div class="controls">
+        <button type="button" onclick="setFontScale(0.92)">A-</button>
+        <button type="button" onclick="setFontScale(1.0)">A</button>
+        <button type="button" onclick="setFontScale(1.15)">A+</button>
+        <button type="button" id="dark-toggle" onclick="toggleDarkTheme()">Dark Theme</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    Website Belongs to Sezgi Yalçın | Created for Learning
+  </footer>
+
+  <script>
+    const WADA_THEMES = {{ wada_themes_json | safe }};
+    const WADA_KEY = "wada_selected_theme_code";
+    const DARK_KEY = "standalone_dark_theme_enabled";
+
+    let currentWadaCode = localStorage.getItem(WADA_KEY) || "094";
+    let isDarkTheme = localStorage.getItem(DARK_KEY) === "true";
+
+    function hexToRgb(hex) {
+      const c = hex.replace("#", "");
+      return { r: parseInt(c.slice(0, 2), 16), g: parseInt(c.slice(2, 4), 16), b: parseInt(c.slice(4, 6), 16) };
+    }
+    function lum(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const ch = (v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+    }
+    function mix(aHex, bHex, w = 0.22) {
+      const a = hexToRgb(aHex), b = hexToRgb(bHex);
+      const r = Math.round(a.r * (1 - w) + b.r * w);
+      const g = Math.round(a.g * (1 - w) + b.g * w);
+      const bl = Math.round(a.b * (1 - w) + b.b * w);
+      return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${bl.toString(16).padStart(2, "0")}`;
+    }
+    function syncDarkBtn() {
+      const btn = document.getElementById("dark-toggle");
+      if (!btn) return;
+      btn.classList.toggle("is-active", isDarkTheme);
+      btn.textContent = isDarkTheme ? "Dark Theme: Açık" : "Dark Theme";
+    }
+    function applyDark() {
+      const root = document.documentElement;
+      root.style.setProperty("--bg", "#050505");
+      root.style.setProperty("--surface", "#0D0F12");
+      root.style.setProperty("--ink", "#F5F3EE");
+      root.style.setProperty("--muted", "#C4C9D4");
+      root.style.setProperty("--accent", "#A8DADC");
+      root.style.setProperty("--accent-contrast", "#050505");
+      root.style.setProperty("--border", "rgba(245, 243, 238, 0.18)");
+      syncDarkBtn();
+    }
+    function applyWada(code, keepDark = false) {
+      const t = WADA_THEMES.find((x) => x.code === code) || WADA_THEMES[0];
+      currentWadaCode = t.code;
+      localStorage.setItem(WADA_KEY, currentWadaCode);
+      if (!keepDark && isDarkTheme) {
+        isDarkTheme = false;
+        localStorage.setItem(DARK_KEY, "false");
+      }
+      const activeLabel = document.getElementById("active-theme-label");
+      if (activeLabel) activeLabel.textContent = `#${t.code} — ${t.name}`;
+
+      if (isDarkTheme) {
+        applyDark();
+        if (typeof renderWadaGrid === "function") renderWadaGrid();
+        return;
+      }
+      const desc = [...t.colors].sort((a, b) => lum(b) - lum(a));
+      const asc = [...t.colors].sort((a, b) => lum(a) - lum(b));
+      const bg = desc[0], ink = asc[0], accent = t.colors[1] || asc[1] || ink;
+      const surface = lum(bg) > 0.45 ? mix(bg, "#FFFFFF", 0.25) : mix(bg, "#FFFFFF", 0.12);
+      const accentContrast = lum(accent) > 0.4 ? "#141414" : "#F8F8F6";
+      const border = lum(bg) > 0.45 ? "rgba(20, 20, 20, 0.2)" : "rgba(248, 248, 246, 0.24)";
+
+      const root = document.documentElement;
+      root.style.setProperty("--bg", bg);
+      root.style.setProperty("--surface", surface);
+      root.style.setProperty("--ink", ink);
+      root.style.setProperty("--accent", accent);
+      root.style.setProperty("--accent-contrast", accentContrast);
+      root.style.setProperty("--border", border);
+      syncDarkBtn();
+      if (typeof renderWadaGrid === "function") renderWadaGrid();
+    }
+    function toggleDarkTheme() {
+      isDarkTheme = !isDarkTheme;
+      localStorage.setItem(DARK_KEY, String(isDarkTheme));
+      if (isDarkTheme) applyDark();
+      else applyWada(currentWadaCode, false);
+      if (typeof renderWadaGrid === "function") renderWadaGrid();
+    }
+    function setFontScale(scale) {
+      document.documentElement.style.setProperty("--font-scale", scale + "rem");
+    }
+    applyWada(currentWadaCode, isDarkTheme);
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
