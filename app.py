@@ -901,8 +901,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     </section>
   </main>
 
-  <footer class="site-footer">
-    Website by Sezgi Yalçın
+<footer class="site-footer">
+    Website Belongs to Sezgi Yalçın · Created as a Learning Project
   </footer>
 
   <script>
