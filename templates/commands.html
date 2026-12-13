@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Komutlar — AutoCAD &amp; AutoLISP</title>
+  <style>
+    :root {
+      --font-scale: 1;
+      --bg: #F4F6FA;
+      --surface: #FFFFFF;
+      --text: #1D2432;
+      --accent: #4F6D7A;
+      --border: rgba(29, 36, 50, 0.14);
+      --muted: rgba(29, 36, 50, 0.68);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Calibri, "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.12em;
+    }
+
+    .site-nav, .controls, .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .nav-link, .btn {
+      font-family: inherit;
+      font-size: 0.88em;
+      font-weight: 600;
+      padding: 0.42rem 0.72rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .nav-link.current,
+    .nav-link:hover,
+    .nav-link:focus-visible,
+    .btn.active {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .btn:hover, .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .scale-readout {
+      font-size: 0.85em;
+      color: var(--muted);
+      min-width: 3.3rem;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .hero {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.55em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-input {
+      font-family: inherit;
+      font-size: 0.92em;
+      min-width: 240px;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.1em;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.78em;
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .meta {
+      margin: 0;
+      font-size: 0.85em;
+      color: var(--muted);
+    }
+
+    .syntax {
+      margin: 0;
+      padding: 0.55rem 0.7rem;
+      border-radius: 6px;
+      background-color: var(--bg);
+      border-left: 3px solid var(--accent);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      overflow-x: auto;
+    }
+
+    .desc, .note {
+      margin: 0;
+      font-size: 0.94em;
+    }
+
+    .note {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar" role="banner">
+    <div class="brand">Mimarlık · AutoCAD &amp; AutoLISP</div>
+
+    <nav class="site-nav" aria-label="Sayfa geçişleri">
+      <a class="nav-link" href="/">Ana Sayfa</a>
+      <a class="nav-link current" href="/commands">Komutlar</a>
+      <a class="nav-link" href="/applications">Uygulamalar</a>
+      <a class="nav-link" href="/academic">Akademik Kaynaklar</a>
+    </nav>
+
+    <div class="controls" aria-label="Görünüm ve yazı boyutu ayarları">
+      <button id="fontDec" class="btn" type="button" title="Yazıları küçült">A-</button>
+      <button id="fontReset" class="btn" type="button" title="Varsayılan yazı boyutu">A</button>
+      <button id="fontInc" class="btn" type="button" title="Yazıları büyüt">A+</button>
+      <span id="scaleLabel" class="scale-readout">100%</span>
+      <button id="modeToggle" class="btn" type="button" aria-pressed="false">Dark Mode: Kapalı</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>AutoCAD ve AutoLISP Komut Rehberi</h1>
+      <p>
+        Çizim, düzenleme, katman/koordinat yönetimi ve AutoLISP betik ifadelerinin söz dizimi ile mimari çizimdeki kullanım karşılıkları.
+      </p>
+    </section>
+
+    <div class="toolbar">
+      <div class="filter-bar" role="group" aria-label="Komut grubu filtresi">
+        <button class="btn active" data-group="all" type="button">Tümü</button>
+        <button class="btn" data-group="AutoCAD" type="button">AutoCAD</button>
+        <button class="btn" data-group="AutoLISP" type="button">AutoLISP</button>
+      </div>
+      <input id="searchInput" class="search-input" type="search" placeholder="Komut, takma ad veya açıklama ara..." />
+    </div>
+
+    <section id="commandsGrid" class="grid" aria-label="Komut listesi">
+      {% for item in commands %}
+      <article class="card" data-group="{{ item.group }}" data-search="{{ (item.name ~ ' ' ~ item.alias ~ ' ' ~ item.category ~ ' ' ~ item.description ~ ' ' ~ item.arch_note)|lower }}">
+        <div>
+          <div class="card-top">
+            <h2 class="card-title">{{ item.name }}</h2>
+            <span class="badge">{{ item.group }} · {{ item.alias }}</span>
+          </div>
+          <p class="meta">{{ item.category }}</p>
+        </div>
+        <pre class="syntax"><code>{{ item.syntax }}</code></pre>
+        <p class="desc">{{ item.description }}</p>
+        <p class="note"><strong>Mimari kullanım:</strong> {{ item.arch_note }}</p>
+      </article>
+      {% endfor %}
+    </section>
+  </main>
+
+  <script>
+    // index.html ile aynı tema paletleri ve localStorage tercihleri
+    const THEMES = [
+      { id: 1, light: { bg: "#F4F6FA", surface: "#FFFFFF", text: "#1D2432", accent: "#4F6D7A" }, dark: { bg: "#12161F", surface: "#1B2130", text: "#E6ECF5", accent: "#7EA1B2" } },
+      { id: 2, light: { bg: "#F6F5F4", surface: "#FFFFFF", text: "#1E2022", accent: "#9E2A2B" }, dark: { bg: "#141517", surface: "#1E2024", text: "#EFECE9", accent: "#D9534F" } },
+      { id: 3, light: { bg: "#FAF6F7", surface: "#FFFFFF", text: "#1C2126", accent: "#A85770" }, dark: { bg: "#121518", surface: "#1B2024", text: "#F2EAEB", accent: "#D6859D" } },
+      { id: 4, light: { bg: "#F7F5F2", surface: "#FFFFFF", text: "#181A2B", accent: "#7C3228" }, dark: { bg: "#10121D", surface: "#191C2B", text: "#ECEAE4", accent: "#C46254" } },
+      { id: 5, light: { bg: "#FCF8F5", surface: "#FFFFFF", text: "#231916", accent: "#B8432E" }, dark: { bg: "#171210", surface: "#221B18", text: "#F5ECE6", accent: "#E07A5F" } },
+      { id: 6, light: { bg: "#F4F8FB", surface: "#FFFFFF", text: "#141C2E", accent: "#1D6FA5" }, dark: { bg: "#0F1420", surface: "#182032", text: "#E7EFF7", accent: "#5CA4D6" } },
+      { id: 7, light: { bg: "#FAF8F1", surface: "#FFFFFF", text: "#242118", accent: "#8A7238" }, dark: { bg: "#16140F", surface: "#211E17", text: "#F3EFE4", accent: "#C7A95E" } },
+      { id: 8, light: { bg: "#FBF7F4", surface: "#FFFFFF", text: "#241722", accent: "#8C3B5E" }, dark: { bg: "#171117", surface: "#231922", text: "#F4ECEF", accent: "#CC6B94" } },
+      { id: 9, light: { bg: "#F4F8F6", surface: "#FFFFFF", text: "#16241E", accent: "#2A6F56" }, dark: { bg: "#101915", surface: "#182620", text: "#E8F1EC", accent: "#5FB394" } },
+      { id: 10, light: { bg: "#F4F6FA", surface: "#FFFFFF", text: "#141929", accent: "#264B8C" }, dark: { bg: "#0E131F", surface: "#171E2E", text: "#E8EDF5", accent: "#648FD4" } },
+      { id: 11, light: { bg: "#F8F6F3", surface: "#FFFFFF", text: "#211D19", accent: "#3F5E3A" }, dark: { bg: "#151311", surface: "#201D1A", text: "#EFECE6", accent: "#7FA37A" } },
+      { id: 12, light: { bg: "#F5F9F8", surface: "#FFFFFF", text: "#172221", accent: "#9E2B3B" }, dark: { bg: "#101717", surface: "#182322", text: "#EBF2F1", accent: "#DB6374" } },
+      { id: 13, light: { bg: "#FBF8F5", surface: "#FFFFFF", text: "#241E1C", accent: "#B54837" }, dark: { bg: "#171412", surface: "#221D1B", text: "#F4EFEA", accent: "#E07B69" } },
+      { id: 14, light: { bg: "#FAF8F2", surface: "#FFFFFF", text: "#221F16", accent: "#7A5C24" }, dark: { bg: "#16140E", surface: "#211E16", text: "#F2EFE6", accent: "#C29B4E" } },
+      { id: 15, light: { bg: "#F5F7FA", surface: "#FFFFFF", text: "#1B1E2E", accent: "#355C96" }, dark: { bg: "#111420", surface: "#1A1E2E", text: "#ECEEF5", accent: "#759ED9" } },
+      { id: 16, light: { bg: "#FAF8F4", surface: "#FFFFFF", text: "#161E33", accent: "#1F478A" }, dark: { bg: "#121622", surface: "#1B2133", text: "#F2EFE8", accent: "#638ED4" } },
+      { id: 17, light: { bg: "#F7F8F5", surface: "#FFFFFF", text: "#231E29", accent: "#566E44" }, dark: { bg: "#14131A", surface: "#1E1C26", text: "#EEEDF2", accent: "#8FA87C" } },
+      { id: 18, light: { bg: "#F6F9F8", surface: "#FFFFFF", text: "#231D26", accent: "#2C7A7B" }, dark: { bg: "#121619", surface: "#1B2025", text: "#EFF2F4", accent: "#68B2B3" } },
+      { id: 19, light: { bg: "#FAF8F3", surface: "#FFFFFF", text: "#1E2229", accent: "#3B648A" }, dark: { bg: "#14161A", surface: "#1D2026", text: "#F2EFE9", accent: "#7BA3C9" } },
+      { id: 20, light: { bg: "#FBF6F7", surface: "#FFFFFF", text: "#241621", accent: "#9E2438" }, dark: { bg: "#171016", surface: "#231821", text: "#F5ECEF", accent: "#D95B70" } },
+      { id: 21, light: { bg: "#F5F8FA", surface: "#FFFFFF", text: "#161E2C", accent: "#255C7A" }, dark: { bg: "#10151E", surface: "#18202E", text: "#E9EFF5", accent: "#63A2C4" } },
+      { id: 22, light: { bg: "#F8F6F2", surface: "#FFFFFF", text: "#161A29", accent: "#B85328" }, dark: { bg: "#11141F", surface: "#191D2C", text: "#EFECE6", accent: "#E07E53" } },
+      { id: 23, light: { bg: "#FAF7F4", surface: "#FFFFFF", text: "#241918", accent: "#9E2E2B" }, dark: { bg: "#161212", surface: "#221B1B", text: "#F3ECE9", accent: "#D9625E" } },
+      { id: 24, light: { bg: "#FAF8F3", surface: "#FFFFFF", text: "#211B24", accent: "#6E3B8C" }, dark: { bg: "#151218", surface: "#1F1B24", text: "#F2EFE9", accent: "#A873C9" } },
+      { id: 25, light: { bg: "#FAF7F3", surface: "#FFFFFF", text: "#172229", accent: "#1E5F74" }, dark: { bg: "#11171C", surface: "#192229", text: "#EEF2F5", accent: "#5AA1B8" } },
+      { id: 26, light: { bg: "#F9F8FA", surface: "#FFFFFF", text: "#1E2126", accent: "#6D357A" }, dark: { bg: "#131519", surface: "#1C1F25", text: "#EFEFF2", accent: "#AD6EBD" } },
+      { id: 27, light: { bg: "#FAF8F5", surface: "#FFFFFF", text: "#1E2419", accent: "#4A6628" }, dark: { bg: "#141712", surface: "#1D221A", text: "#F2EFEA", accent: "#86A85C" } },
+      { id: 28, light: { bg: "#FAF7F3", surface: "#FFFFFF", text: "#1A1917", accent: "#8C5A1E" }, dark: { bg: "#121110", surface: "#1C1B19", text: "#F2EFE9", accent: "#CFA055" } },
+      { id: 29, light: { bg: "#F5F9F7", surface: "#FFFFFF", text: "#16211D", accent: "#236B56" }, dark: { bg: "#101714", surface: "#18221E", text: "#EBF2EF", accent: "#5EB098" } },
+      { id: 30, light: { bg: "#F8F7FA", surface: "#FFFFFF", text: "#171B2B", accent: "#284B9E" }, dark: { bg: "#111421", surface: "#191E30", text: "#ECEEF5", accent: "#668CE0" } }
+    ];
+
+    let themeId = 1;
+    let isDark = false;
+    let fontScale = 1.0;
+    let activeGroup = "all";
+
+    const root = document.documentElement;
+    const modeBtn = document.getElementById("modeToggle");
+    const scaleLabel = document.getElementById("scaleLabel");
+    const searchInput = document.getElementById("searchInput");
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem("wadaPrefs");
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.themeId) themeId = Number(p.themeId);
+        if (typeof p.isDark === "boolean") isDark = p.isDark;
+        if (typeof p.fontScale === "number") fontScale = Math.min(1.5, Math.max(0.8, p.fontScale));
+      } catch (_) {}
+    }
+
+    function savePrefs() {
+      localStorage.setItem("wadaPrefs", JSON.stringify({ themeId, isDark, fontScale }));
+    }
+
+    function applyPrefs() {
+      const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
+      const palette = isDark ? theme.dark : theme.light;
+      root.style.setProperty("--bg", palette.bg);
+      root.style.setProperty("--surface", palette.surface);
+      root.style.setProperty("--text", palette.text);
+      root.style.setProperty("--accent", palette.accent);
+      root.style.setProperty("--border", isDark ? "rgba(255,255,255,0.14)" : "rgba(24,28,38,0.14)");
+      root.style.setProperty("--muted", isDark ? "rgba(240,244,248,0.72)" : "rgba(24,28,38,0.70)");
+      root.style.setProperty("--font-scale", String(fontScale));
+      scaleLabel.textContent = `${Math.round(fontScale * 100)}%`;
+      modeBtn.setAttribute("aria-pressed", String(isDark));
+      modeBtn.textContent = isDark ? "Dark Mode: Açık" : "Dark Mode: Kapalı";
+      savePrefs();
+    }
+
+    function filterCards() {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll("#commandsGrid .card").forEach((card) => {
+        const matchesGroup = activeGroup === "all" || card.dataset.group === activeGroup;
+        const matchesQuery = !q || card.dataset.search.includes(q);
+        card.style.display = matchesGroup && matchesQuery ? "" : "none";
+      });
+    }
+
+    document.getElementById("fontDec").addEventListener("click", () => {
+      fontScale = Math.max(0.8, Number((fontScale - 0.1).toFixed(2)));
+      applyPrefs();
+    });
+    document.getElementById("fontReset").addEventListener("click", () => {
+      fontScale = 1.0;
+      applyPrefs();
+    });
+    document.getElementById("fontInc").addEventListener("click", () => {
+      fontScale = Math.min(1.5, Number((fontScale + 0.1).toFixed(2)));
+      applyPrefs();
+    });
+    modeBtn.addEventListener("click", () => {
+      isDark = !isDark;
+      applyPrefs();
+    });
+
+    document.querySelectorAll(".filter-bar .btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-bar .btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeGroup = btn.dataset.group;
+        filterCards();
+      });
+    });
+
+    searchInput.addEventListener("input", filterCards);
+
+    loadPrefs();
+    applyPrefs();
+  </script>
+</body>
+</html>
