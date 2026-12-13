@@ -128,19 +128,6 @@
       gap: 0.45rem;
     }
 
-    .title-box-tag {
-      align-self: flex-start;
-      font-size: 0.78em;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      background-color: var(--bg);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-    }
-
     .title-box h1 {
       margin: 0;
       font-size: 1.75em;
@@ -287,7 +274,7 @@
 </head>
 <body>
   <header class="top-bar" role="banner">
-    <nav class="site-nav" aria-label="Ana sayfa bölümleri">
+    <nav class="site-nav" aria-label="Sayfa geçişleri">
       <a class="nav-link current" href="/">Ana Sayfa</a>
       <a class="nav-link" href="/commands">Komutlar</a>
       <a class="nav-link" href="/applications">Uygulamalar</a>
@@ -305,19 +292,17 @@
 
   <main class="container">
     <section class="title-box" aria-label="Sayfa ana başlığı">
-      <span class="title-box-tag">Not Defteri · Çizim &amp; Parantez Macerası</span>
       <h1>AutoCAD &amp; AutoLISP Öğrenme Günlerim</h1>
       <p id="activeThemeDesc">
-        Bir parantez unutup çizimin başka yere uçtuğu günlerden bugüne: komutlar, Türk bayrağı gibi uygulamalar ve açık erişimli akademik kaynaklar ayrı sayfalarda toplandı.
+        Aktif Tema: 01 · Salvia &amp; Kronbergs | Mod: Light — Komutlar, Uygulamalar ve Akademik Kaynaklar sayfalarına geçiş yapabilirsiniz.
       </p>
     </section>
 
-    <h2 class="section-title">Site Bölümleri</h2>
     <section class="pages-grid" aria-label="Alt sayfalar">
       <article class="page-card">
         <div>
           <h2>1. Komutlar (/commands)</h2>
-          <p>AutoCAD ve AutoLISP komutlarının söz dizimi, parametreleri ve mimari çizimdeki kullanım mantığı.</p>
+          <p>AutoCAD ve AutoLISP komutlarının adım adım çalışma mantığı, temsili görselleri ve yeni başlayanlar için ayrıntılı anlatımları.</p>
         </div>
         <a class="page-cta" href="/commands">Komutlar Sayfasına Git →</a>
       </article>
@@ -339,7 +324,7 @@
       </article>
     </section>
 
-    <h2 class="section-title">Sanzo Wada Renk Temaları (Tüm Sayfalarda Ortak Görünüm)</h2>
+    <h2 class="section-title">Sanzo Wada'nın Renk Kombinasyonları Kitabından Oluşturulan Temalar</h2>
     <div class="filter-bar" role="group" aria-label="Renk sayısına göre filtrele">
       <button class="btn active" data-filter="all" type="button">Tümü (30)</button>
       <button class="btn" data-filter="2" type="button">2 Renkli (10)</button>
@@ -439,7 +424,7 @@
       modeBtn.setAttribute("aria-pressed", String(isDark));
       modeBtn.textContent = isDark ? "Dark Mode: Açık" : "Dark Mode: Kapalı";
 
-      descEl.textContent = `Aktif Tema: ${String(activeTheme.id).padStart(2, "0")} · ${activeTheme.name} (${activeTheme.colors.join(" · ")}) | Mod: ${isDark ? "Dark" : "Light"} — Komutlar, Uygulamalar ve Akademik Kaynaklar sayfalarına menüden veya kartlardan geçebilirsiniz.`;
+      descEl.textContent = `Aktif Tema: ${String(activeTheme.id).padStart(2, "0")} · ${activeTheme.name} (Kitap No: #${activeTheme.ref}) | Mod: ${isDark ? "Dark" : "Light"} — Komutlar, Uygulamalar ve Akademik Kaynaklar sayfalarına geçiş yapabilirsiniz.`;
 
       document.querySelectorAll(".card").forEach((card) => {
         card.classList.toggle("selected", Number(card.dataset.id) === activeTheme.id);
