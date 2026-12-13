@@ -1,291 +1,231 @@
-"""Autocad & AutoLISP Practices - Görsel Sahne ve Diyagram Modülü."""
+from __future__ import annotations
+
+import math
+from typing import Any
 
 
-def svg_header(width=1120, height=640, title=""):
-    return (
-        f'<svg viewBox="0 0 {width} {height}" width="100%" '
-        f'xmlns="http://www.w3.org/2000/svg" '
-        f'style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;'
-        f'font-family:Inter,Arial,sans-serif;max-width:100%;height:auto;display:block;">'
-        f"<defs>"
-        f'<pattern id="cadGrid" width="24" height="24" patternUnits="userSpaceOnUse">'
-        f'<path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="1"/>'
-        f"</pattern>"
-        f'<marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">'
-        f'<path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>'
-        f"</marker>"
-        f'<marker id="arrowRose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">'
-        f'<path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>'
-        f"</marker>"
-        f"</defs>"
-        f'<rect width="{width}" height="{height}" fill="url(#cadGrid)"/>'
-        f'<rect x="18" y="16" width="{width - 36}" height="56" rx="10" fill="#0f172a"/>'
-        f'<text x="34" y="52" font-size="25" font-weight="700" fill="#f8fafc">{title}</text>'
+def _palette(theme: dict[str, Any] | None = None) -> tuple[str, str, str, str]:
+    """Tema sözlüğünden ana vurgu, mürekkep, ikincil ve yumuşak zemin renklerini alır."""
+    t = theme or {}
+    accent = t.get("accent", "#1D4E5F")
+    ink = t.get("ink", "#14181F")
+    muted = t.get("muted", "#525B68")
+    soft = t.get("accent_soft", "#E3F1F4")
+    return accent, ink, muted, soft
+
+
+def build_command_svg(mode: str, theme: dict[str, Any] | None = None) -> str:
+    """AutoCAD komutları için sade ve okunaklı Önce / Sonra SVG diyagramı üretir."""
+    accent, ink, muted, soft = _palette(theme)
+    safe_mode = (mode or "generic").strip().lower()
+
+    header = (
+        f'<svg viewBox="0 0 360 112" width="100%" height="112" role="img" '
+        f'aria-label="{safe_mode} önce ve sonra görseli" '
+        f'style="display:block;border-radius:10px;background:{soft};border:1px solid {muted}33;">'
+    )
+    divider = (
+        f'<line x1="180" y1="14" x2="180" y2="98" '
+        f'stroke="{muted}" stroke-dasharray="4 4" stroke-width="1.2"/>'
+    )
+    label_before = f'<text x="14" y="20" font-size="10" font-weight="700" fill="{muted}">ÖNCE</text>'
+    label_after = f'<text x="194" y="20" font-size="10" font-weight="700" fill="{accent}">SONRA</text>'
+
+    if safe_mode in {"line", "xline", "ray"}:
+        body = (
+            f'<line x1="28" y1="76" x2="148" y2="42" stroke="{ink}" stroke-width="2" stroke-dasharray="4 3"/>'
+            f'<circle cx="28" cy="76" r="3.5" fill="{accent}"/>'
+            f'<circle cx="148" cy="42" r="3.5" fill="{accent}"/>'
+            f'<line x1="204" y1="78" x2="338" y2="34" stroke="{accent}" stroke-width="2.6"/>'
+            f'<circle cx="204" cy="78" r="3.5" fill="{ink}"/>'
+            f'<circle cx="338" cy="34" r="3.5" fill="{ink}"/>'
+        )
+    elif safe_mode in {"circle", "ellipse"}:
+        rx_val = "40" if safe_mode == "circle" else "48"
+        ry_val = "40" if safe_mode == "circle" else "23"
+        body = (
+            f'<line x1="56" y1="60" x2="124" y2="60" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.2"/>'
+            f'<line x1="90" y1="26" x2="90" y2="94" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.2"/>'
+            f'<circle cx="90" cy="60" r="3" fill="{accent}"/>'
+            f'<ellipse cx="270" cy="60" rx="{rx_val}" ry="{ry_val}" fill="none" stroke="{accent}" stroke-width="2.5"/>'
+            f'<circle cx="270" cy="60" r="3" fill="{ink}"/>'
+        )
+    elif safe_mode in {"arc", "spline"}:
+        body = (
+            f'<polyline points="28,82 78,34 146,78" fill="none" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.4"/>'
+            f'<path d="M 206,82 Q 262,24 334,76" fill="none" stroke="{accent}" stroke-width="2.6"/>'
+        )
+    elif safe_mode in {"rect", "polygon", "pline", "boundary", "hatch"}:
+        fill_after = f"{accent}26" if safe_mode in {"boundary", "hatch"} else "none"
+        body = (
+            f'<rect x="44" y="34" width="90" height="50" fill="none" stroke="{muted}" stroke-dasharray="4 3" stroke-width="1.6"/>'
+            f'<polygon points="224,36 316,36 316,84 224,84" fill="{fill_after}" stroke="{accent}" stroke-width="2.4"/>'
+        )
+    elif safe_mode in {"move", "copy", "stretch", "align"}:
+        body = (
+            f'<rect x="34" y="42" width="52" height="36" fill="none" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.5"/>'
+            f'<line x1="86" y1="60" x2="250" y2="54" stroke="{accent}" stroke-width="1.6" stroke-dasharray="3 3"/>'
+            f'<rect x="252" y="34" width="64" height="46" fill="{accent}20" stroke="{accent}" stroke-width="2.4"/>'
+        )
+    elif safe_mode in {"rotate", "mirror", "scale", "lengthen", "array"}:
+        body = (
+            f'<line x1="36" y1="82" x2="132" y2="82" stroke="{ink}" stroke-width="2.2"/>'
+            f'<line x1="214" y1="82" x2="296" y2="34" stroke="{accent}" stroke-width="2.5"/>'
+            f'<path d="M 254,82 A 40,40 0 0,0 242,46" fill="none" stroke="{accent}" stroke-width="1.5" stroke-dasharray="3 2"/>'
+        )
+    elif safe_mode in {"trim", "extend", "fillet", "chamfer", "break"}:
+        body = (
+            f'<line x1="36" y1="84" x2="136" y2="84" stroke="{ink}" stroke-width="2"/>'
+            f'<line x1="88" y1="28" x2="88" y2="96" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.5"/>'
+            f'<path d="M 214,84 L 268,84 Q 294,84 294,58 L 294,30" fill="none" stroke="{accent}" stroke-width="2.5"/>'
+        )
+    elif safe_mode in {"join", "pedit", "explode", "overkill", "purge"}:
+        body = (
+            f'<line x1="28" y1="60" x2="68" y2="60" stroke="{ink}" stroke-width="2.2"/>'
+            f'<line x1="76" y1="60" x2="116" y2="60" stroke="{accent}" stroke-width="2.2"/>'
+            f'<line x1="124" y1="60" x2="160" y2="60" stroke="{ink}" stroke-width="2.2"/>'
+            f'<line x1="204" y1="60" x2="334" y2="60" stroke="{accent}" stroke-width="3.2"/>'
+        )
+    elif safe_mode in {"dist", "id", "area", "list"}:
+        body = (
+            f'<polyline points="38,80 78,34 142,76 38,80" fill="none" stroke="{ink}" stroke-width="1.8"/>'
+            f'<rect x="206" y="32" width="124" height="54" rx="6" fill="#ffffff" stroke="{accent}" stroke-width="1.6"/>'
+            f'<line x1="218" y1="50" x2="314" y2="50" stroke="{accent}" stroke-width="2"/>'
+            f'<line x1="218" y1="66" x2="292" y2="66" stroke="{muted}" stroke-width="1.6"/>'
+        )
+    else:
+        body = (
+            f'<rect x="36" y="36" width="106" height="48" rx="4" fill="none" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.6"/>'
+            f'<rect x="216" y="34" width="108" height="52" rx="4" fill="{accent}1c" stroke="{accent}" stroke-width="2.2"/>'
+            f'<line x1="228" y1="48" x2="312" y2="48" stroke="{accent}" stroke-width="2"/>'
+            f'<line x1="228" y1="62" x2="290" y2="62" stroke="{ink}" stroke-width="1.6"/>'
+        )
+
+    return f"{header}{divider}{label_before}{label_after}{body}</svg>"
+
+
+def build_academic_reference_svg(
+    diagram_key: str,
+    theme: dict[str, Any] | None = None,
+    accent: str | None = None,
+    ink: str | None = None,
+    muted: str | None = None,
+    soft: str | None = None,
+) -> str:
+    """Akademik kaynak kartları için rölöve, katman veya AutoLISP şeması üretir."""
+    t_acc, t_ink, t_mut, t_sof = _palette(theme)
+    acc = accent or t_acc
+    fg = ink or t_ink
+    sub = muted or t_mut
+    bg_soft = soft or t_sof
+
+    open_svg = (
+        f'<svg viewBox="0 0 320 92" width="100%" height="92" role="img" '
+        f'style="display:block;border-radius:8px;background:{bg_soft};border:1px solid {sub}33;margin-top:8px;">'
     )
 
-
-def svg_footer():
-    return "</svg>"
-
-
-def build_command_svg(cmd_key):
-    key = (cmd_key or "LINE").upper()
-    if key == "LINE":
-        return (
-            svg_header(1120, 640, "LINE (L) — Doğru ve Koordinat / Dinamik Giriş")
-            + '<rect x="32" y="88" width="1056" height="524" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-            + '<line x1="110" y1="445" x2="430" y2="445" stroke="#0f172a" stroke-width="6" marker-end="url(#arrowBlue)"/>'
-            + '<line x1="430" y1="445" x2="430" y2="230" stroke="#0f172a" stroke-width="6" marker-end="url(#arrowBlue)"/>'
-            + '<line x1="430" y1="230" x2="760" y2="230" stroke="#1d4ed8" stroke-width="5" stroke-dasharray="10,8" marker-end="url(#arrowBlue)"/>'
-            + '<circle cx="110" cy="445" r="9" fill="#1d4ed8"/>'
-            + '<text x="72" y="488" font-size="28" font-weight="700" fill="#0f172a">P1 (0,0)</text>'
-            + '<text x="150" y="415" font-size="28" font-weight="700" fill="#1d4ed8">@100,0 (Ortho Açık)</text>'
-            + '<text x="455" y="345" font-size="28" font-weight="700" fill="#1d4ed8">@0,60 (Yukarı)</text>'
-            + '<text x="455" y="196" font-size="27" font-weight="700" fill="#be123c">Dinamik Giriş: @80&lt;0 veya C</text>'
-            + svg_footer()
+    if diagram_key == "triangulation":
+        inner = (
+            f'<polygon points="44,74 166,74 120,24" fill="{acc}1a" stroke="{acc}" stroke-width="2"/>'
+            f'<line x1="44" y1="74" x2="120" y2="24" stroke="{fg}" stroke-dasharray="3 2" stroke-width="1.4"/>'
+            f'<line x1="166" y1="74" x2="120" y2="24" stroke="{fg}" stroke-dasharray="3 2" stroke-width="1.4"/>'
+            f'<text x="182" y="42" font-size="11" font-weight="700" fill="{fg}">Kenar + Köşegen</text>'
+            f'<text x="182" y="60" font-size="10" fill="{sub}">Kesişimle açı doğrulama</text>'
         )
-    if key == "CIRCLE":
-        return (
-            svg_header(1120, 640, "CIRCLE (C) — Merkez, R, Çap (Ø) ve Teğet (Ttr)")
-            + '<rect x="32" y="88" width="1056" height="524" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-            + '<circle cx="295" cy="315" r="140" fill="none" stroke="#0f172a" stroke-width="6"/>'
-            + '<line x1="295" y1="315" x2="435" y2="315" stroke="#1d4ed8" stroke-width="5" marker-end="url(#arrowBlue)"/>'
-            + '<circle cx="295" cy="315" r="8" fill="#be123c"/>'
-            + '<text x="95" y="505" font-size="27" font-weight="700" fill="#0f172a">Merkez + R veya D (Çap)</text>'
-            + '<line x1="600" y1="175" x2="1010" y2="175" stroke="#334155" stroke-width="5"/>'
-            + '<line x1="600" y1="455" x2="1010" y2="455" stroke="#334155" stroke-width="5"/>'
-            + '<circle cx="805" cy="315" r="140" fill="#dbeafe" fill-opacity="0.5" stroke="#1d4ed8" stroke-width="6"/>'
-            + '<text x="665" y="324" font-size="26" font-weight="700" fill="#1e3a8a">Ttr: İki çizgiye teğet</text>'
-            + svg_footer()
+    elif diagram_key == "layer_scale":
+        inner = (
+            f'<line x1="24" y1="28" x2="146" y2="28" stroke="{acc}" stroke-dasharray="5 3" stroke-width="1.6"/>'
+            f'<line x1="24" y1="48" x2="146" y2="48" stroke="{fg}" stroke-width="3.2"/>'
+            f'<line x1="24" y1="68" x2="146" y2="68" stroke="{sub}" stroke-width="1.2"/>'
+            f'<text x="162" y="32" font-size="10.5" fill="{acc}">AKS</text>'
+            f'<text x="162" y="52" font-size="10.5" font-weight="700" fill="{fg}">DUVAR</text>'
+            f'<text x="162" y="72" font-size="10.5" fill="{sub}">OLCU / TARAMA</text>'
         )
-    if key == "ARC":
-        return (
-            svg_header(1120, 640, "ARC (A) — Saat Tersi Yön ve Kapı Kanadı Yayı")
-            + '<rect x="32" y="88" width="1056" height="524" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-            + '<path d="M 165 470 A 245 245 0 0 1 410 225" fill="none" stroke="#be123c" stroke-width="6.5" marker-end="url(#arrowRose)"/>'
-            + '<line x1="165" y1="470" x2="165" y2="225" stroke="#0f172a" stroke-width="5.5"/>'
-            + '<line x1="165" y1="470" x2="410" y2="470" stroke="#64748b" stroke-width="4" stroke-dasharray="8,7"/>'
-            + '<circle cx="165" cy="470" r="9" fill="#be123c"/>'
-            + '<text x="65" y="512" font-size="26" font-weight="700" fill="#0f172a">Merkez (Menteşe)</text>'
-            + '<text x="465" y="235" font-size="29" font-weight="700" fill="#be123c">Başlangıç → Bitiş (Saat Tersi)</text>'
-            + '<text x="465" y="285" font-size="25" fill="#334155">Kapı kanadında menteşe Merkez seçilir;</text>'
-            + '<text x="465" y="322" font-size="25" fill="#334155">ters yönde açılırsa nokta sırası değişir</text>'
-            + '<text x="465" y="359" font-size="25" fill="#334155">veya ROTATE ile döndürülür.</text>'
-            + svg_footer()
+    elif diagram_key == "alignment_notes":
+        inner = (
+            f'<rect x="24" y="24" width="110" height="44" rx="4" fill="none" stroke="{fg}" stroke-width="1.8"/>'
+            f'<circle cx="134" cy="34" r="12" fill="none" stroke="{acc}" stroke-dasharray="3 2" stroke-width="1.6"/>'
+            f'<line x1="146" y1="34" x2="188" y2="34" stroke="{acc}" stroke-width="1.5"/>'
+            f'<text x="192" y="38" font-size="10.5" font-weight="700" fill="{fg}">Rölöve Notu</text>'
+            f'<text x="192" y="56" font-size="10" fill="{sub}">ALIGN + REVCLOUD</text>'
         )
-    if key == "ELLIPSE":
-        return (
-            svg_header(1120, 640, "ELLIPSE (EL) — Eksenler ve Eliptik Yay")
-            + '<rect x="32" y="88" width="1056" height="524" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-            + '<ellipse cx="320" cy="315" rx="220" ry="120" fill="none" stroke="#0f172a" stroke-width="6"/>'
-            + '<line x1="100" y1="315" x2="540" y2="315" stroke="#1d4ed8" stroke-width="4" stroke-dasharray="9,7"/>'
-            + '<line x1="320" y1="195" x2="320" y2="435" stroke="#be123c" stroke-width="4" stroke-dasharray="9,7"/>'
-            + '<text x="155" y="485" font-size="26" font-weight="700" fill="#0f172a">Merkezden yarım eksenler</text>'
-            + '<path d="M 655 405 A 210 115 0 0 1 865 200" fill="none" stroke="#be123c" stroke-width="6.5"/>'
-            + '<text x="635" y="485" font-size="26" font-weight="700" fill="#be123c">Arc: Başlangıç &amp; bitiş açısı</text>'
-            + svg_footer()
+    elif diagram_key == "cleanup_flow":
+        inner = (
+            f'<rect x="20" y="28" width="84" height="36" rx="6" fill="#ffffff" stroke="{fg}" stroke-width="1.4"/>'
+            f'<text x="31" y="50" font-size="10.5" font-weight="700" fill="{fg}">OVERKILL</text>'
+            f'<rect x="118" y="28" width="82" height="36" rx="6" fill="#ffffff" stroke="{acc}" stroke-width="1.4"/>'
+            f'<text x="135" y="50" font-size="10.5" font-weight="700" fill="{acc}">PURGE</text>'
+            f'<rect x="214" y="28" width="86" height="36" rx="6" fill="{acc}22" stroke="{acc}" stroke-width="1.4"/>'
+            f'<text x="225" y="50" font-size="10.5" font-weight="700" fill="{fg}">REGEN / Z</text>'
         )
-    if key == "RECTANGLE":
-        return (
-            svg_header(1120, 640, "RECTANGLE (REC) — Ölçü, Pah ve Yuvarlatma")
-            + '<rect x="32" y="88" width="1056" height="524" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-            + '<rect x="75" y="195" width="265" height="195" fill="none" stroke="#0f172a" stroke-width="5.5"/>'
-            + '<text x="90" y="430" font-size="24" font-weight="700" fill="#0f172a">Düz / Dimensions</text>'
-            + '<polygon points="400,230 435,195 625,195 660,230 660,355 625,390 435,390 400,355" fill="none" stroke="#1d4ed8" stroke-width="5.5"/>'
-            + '<text x="430" y="430" font-size="24" font-weight="700" fill="#1d4ed8">Chamfer (C) Pah</text>'
-            + '<rect x="720" y="195" width="315" height="195" rx="40" ry="40" fill="none" stroke="#be123c" stroke-width="5.5"/>'
-            + '<text x="755" y="430" font-size="24" font-weight="700" fill="#be123c">Fillet (F) Yuvarlatma</text>'
-            + '<text x="75" y="555" font-size="24" font-weight="600" fill="#334155">Not: Pah/yuvarlatma/kalınlık ayarları kalıcıdır; iş bitince 0 yapın.</text>'
-            + svg_footer()
+    else:
+        inner = (
+            f'<rect x="20" y="24" width="86" height="44" rx="6" fill="#ffffff" stroke="{fg}" stroke-width="1.4"/>'
+            f'<text x="32" y="50" font-size="10.5" font-weight="700" fill="{fg}">Parametre</text>'
+            f'<line x1="106" y1="46" x2="128" y2="46" stroke="{acc}" stroke-width="2"/>'
+            f'<rect x="128" y="24" width="88" height="44" rx="6" fill="#ffffff" stroke="{acc}" stroke-width="1.6"/>'
+            f'<text x="142" y="50" font-size="10.5" font-weight="700" fill="{acc}">AutoLISP</text>'
+            f'<line x1="216" y1="46" x2="238" y2="46" stroke="{acc}" stroke-width="2"/>'
+            f'<rect x="238" y="24" width="62" height="44" rx="6" fill="{acc}22" stroke="{acc}" stroke-width="1.4"/>'
+            f'<text x="252" y="50" font-size="10.5" font-weight="700" fill="{fg}">.LSP</text>'
         )
-    if key == "POLYGON":
-        return (
-            svg_header(1120, 640, "POLYGON (POL) — İç, Dış ve Kenar (Edge)")
-            + '<rect x="32" y="88" width="1056" height="524" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-            + '<circle cx="220" cy="310" r="130" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="8,8"/>'
-            + '<polygon points="350,310 285,422 155,422 90,310 155,198 285,198" fill="none" stroke="#1d4ed8" stroke-width="5.5"/>'
-            + '<text x="125" y="482" font-size="25" font-weight="700" fill="#1d4ed8">İç (Inscribed)</text>'
-            + '<circle cx="535" cy="310" r="115" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="8,8"/>'
-            + '<polygon points="665,310 600,422 470,422 405,310 470,198 600,198" fill="none" stroke="#be123c" stroke-width="5.5"/>'
-            + '<text x="415" y="482" font-size="25" font-weight="700" fill="#be123c">Dış (Anahtar Ağzı)</text>'
-            + '<text x="735" y="265" font-size="28" font-weight="700" fill="#0f172a">Edge (E):</text>'
-            + '<text x="735" y="308" font-size="25" fill="#334155">Kenar sayısı ve tek bir</text>'
-            + '<text x="735" y="344" font-size="25" fill="#334155">kenar boyu girilir.</text>'
-            + svg_footer()
-        )
-    if key in ("PLINE", "JOIN", "PEDIT"):
-        return (
-            svg_header(1120, 640, "PLINE / JOIN / PEDIT — Tek Parça Birleşik Çizgi")
-            + '<rect x="32" y="88" width="1056" height="524" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-            + '<line x1="90" y1="385" x2="280" y2="385" stroke="#0f172a" stroke-width="5.5"/>'
-            + '<line x1="280" y1="385" x2="280" y2="235" stroke="#0f172a" stroke-width="5.5"/>'
-            + '<path d="M 280 235 A 85 85 0 0 1 450 235" fill="none" stroke="#0f172a" stroke-width="5.5"/>'
-            + '<text x="90" y="472" font-size="25" font-weight="700" fill="#334155">Ayrı parçalar → JOIN / PEDIT</text>'
-            + '<line x1="585" y1="310" x2="925" y2="310" stroke="#1d4ed8" stroke-width="24" stroke-linecap="butt"/>'
-            + '<polygon points="925,275 1015,310 925,345" fill="#1d4ed8"/>'
-            + '<text x="585" y="472" font-size="25" font-weight="700" fill="#1d4ed8">Tek Polyline + Width / FILL</text>'
-            + svg_footer()
-        )
-    if key in ("ARRAYRECT", "ARRAYPOLAR", "ARRAYPATH"):
-        return (
-            svg_header(1120, 640, "ARRAY — Dikdörtgensel, Dairesel ve Yol Çoğaltma")
-            + '<rect x="32" y="88" width="1056" height="524" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-            + '<rect x="85" y="195" width="64" height="64" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4.5"/>'
-            + '<rect x="185" y="195" width="64" height="64" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4.5"/>'
-            + '<rect x="85" y="290" width="64" height="64" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4.5"/>'
-            + '<rect x="185" y="290" width="64" height="64" fill="#dbeafe" stroke="#1d4ed8" stroke-width="4.5"/>'
-            + '<text x="85" y="438" font-size="25" font-weight="700" fill="#1d4ed8">ARRAYRECT</text>'
-            + '<circle cx="520" cy="295" r="108" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="8,8"/>'
-            + '<circle cx="520" cy="187" r="14" fill="#be123c"/><circle cx="628" cy="295" r="14" fill="#be123c"/>'
-            + '<circle cx="520" cy="403" r="14" fill="#be123c"/><circle cx="412" cy="295" r="14" fill="#be123c"/>'
-            + '<text x="430" y="472" font-size="25" font-weight="700" fill="#be123c">ARRAYPOLAR</text>'
-            + '<path d="M 730 385 Q 870 160 1025 355" fill="none" stroke="#0f172a" stroke-width="5"/>'
-            + '<circle cx="775" cy="326" r="13" fill="#0f172a"/><circle cx="870" cy="242" r="13" fill="#0f172a"/><circle cx="968" cy="294" r="13" fill="#0f172a"/>'
-            + '<text x="775" y="472" font-size="25" font-weight="700" fill="#0f172a">ARRAYPATH</text>'
-            + svg_footer()
-        )
-    return (
-        svg_header(1120, 640, f"{key} — Kontrollü Çizim / Düzenleme Akışı")
-        + '<rect x="32" y="88" width="1056" height="524" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>'
-        + '<rect x="75" y="165" width="420" height="310" rx="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="4.5"/>'
-        + '<text x="105" y="232" font-size="30" font-weight="700" fill="#1e3a8a">1. Hedef veya Seçim</text>'
-        + '<text x="105" y="288" font-size="25" fill="#334155">Nesneyi, sınırı veya OSNAP</text>'
-        + '<text x="105" y="328" font-size="25" fill="#334155">noktasını doğru seçin.</text>'
-        + '<line x1="515" y1="320" x2="605" y2="320" stroke="#1d4ed8" stroke-width="6" marker-end="url(#arrowBlue)"/>'
-        + '<rect x="625" y="165" width="420" height="310" rx="14" fill="#fff1f2" stroke="#be123c" stroke-width="4.5"/>'
-        + '<text x="655" y="232" font-size="30" font-weight="700" fill="#9f1239">2. Ölçü ve Temizlik</text>'
-        + '<text x="655" y="288" font-size="25" fill="#334155">Değeri girip Enter basın;</text>'
-        + '<text x="655" y="328" font-size="25" fill="#334155">fazla çizgileri budayın.</text>'
-        + svg_footer()
-    )
+
+    return f"{open_svg}{inner}</svg>"
 
 
-def build_practice_step_svg(practice_key, step_index):
-    steps_count = 4
-    idx = max(0, min(step_index, steps_count - 1))
+def build_triangulation_preview_svg(
+    d: float,
+    ra: float,
+    rb: float,
+    theme: dict[str, Any] | None = None,
+) -> str:
+    """Rölöve üçgenleme parametreleri için iki çember kesişimi SVG önizlemesi üretir."""
+    accent, ink, muted, soft = _palette(theme)
+    d = max(10.0, float(d))
+    ra = max(5.0, float(ra))
+    rb = max(5.0, float(rb))
 
-    if practice_key == "turk_bayragi":
-        parts = [
-            svg_header(1120, 660, f"Türk Bayrağı (G=150, L=225) — Adım {idx + 1}/4"),
-            '<rect x="32" y="88" width="1056" height="540" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>',
-            '<rect x="135" y="138" width="810" height="405" fill="#dc2626" stroke="#0f172a" stroke-width="5"/>',
-            '<line x1="162" y1="138" x2="162" y2="543" stroke="#ffffff" stroke-width="4" stroke-dasharray="11,8"/>',
-            '<line x1="135" y1="340.5" x2="945" y2="340.5" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="15,10"/>',
-        ]
-        if idx >= 1:
-            parts.append('<circle cx="405" cy="340.5" r="102" fill="#ffffff"/>')
-            parts.append('<circle cx="437" cy="340.5" r="81" fill="#dc2626"/>')
-        if idx >= 2:
-            parts.append('<circle cx="695" cy="340.5" r="51" fill="none" stroke="#fde047" stroke-width="3.5" stroke-dasharray="8,8"/>')
-        if idx >= 3:
-            parts.append(
-                '<polygon points="743,340.5 709,351.8 709,386.8 687.7,358.2 653.8,369.5 '
-                '674.7,340.5 653.8,311.5 687.7,322.8 709,294.2 709,329.2" fill="#ffffff"/>'
-            )
-        parts.append('<text x="135" y="592" font-size="24" font-weight="700" fill="#0f172a">B=0.5G, C=0.0625G, D=0.4G, E=G/3, F=0.25G, L=1.5G, M=G/30</text>')
-        parts.append(svg_footer())
-        return "".join(parts)
+    max_span = max(d + ra + rb, 100.0)
+    scale = 180.0 / max_span
 
-    if practice_key == "sekizgen_yildiz":
-        parts = [
-            svg_header(1120, 660, f"Sekizgen Yıldız (R35 / R91) — Adım {idx + 1}/4"),
-            '<rect x="32" y="88" width="1056" height="540" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>',
-            '<circle cx="560" cy="325" r="210" fill="none" stroke="#64748b" stroke-width="4" stroke-dasharray="10,10"/>',
-            '<circle cx="560" cy="325" r="88" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-dasharray="10,10"/>',
-        ]
-        if idx >= 1:
-            parts.append('<polygon points="770,325 708,473 560,535 412,473 350,325 412,177 560,115 708,177" fill="none" stroke="#0f172a" stroke-width="5"/>')
-            parts.append('<polygon points="648,325 622,387 560,413 498,387 472,325 498,263 560,237 622,263" fill="none" stroke="#1d4ed8" stroke-width="5"/>')
-        if idx >= 2:
-            parts.append('<polygon points="560,115 606,279 770,325 606,371 560,535 514,371 350,325 514,279" fill="none" stroke="#be123c" stroke-width="6"/>')
-        if idx >= 3:
-            parts.append('<polygon points="560,147 592,293 738,325 592,357 560,503 528,357 382,325 528,293" fill="#dbeafe" fill-opacity="0.45" stroke="#1e3a8a" stroke-width="5"/>')
-        parts.append('<text x="90" y="592" font-size="23" font-weight="700" fill="#0f172a">İç sekizgende 1 köşe atlayarak birleştirme → EXTEND → TRIM → OFFSET</text>')
-        parts.append(svg_footer())
-        return "".join(parts)
+    ax, ay = 75.0, 125.0
+    bx, by = ax + d * scale, ay
+    r_a_px = max(12.0, ra * scale)
+    r_b_px = max(12.0, rb * scale)
 
-    if practice_key == "ongen_yildiz":
-        parts = [
-            svg_header(1120, 660, f"Ongen Yıldız (R34 / R89) — Adım {idx + 1}/4"),
-            '<rect x="32" y="88" width="1056" height="540" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>',
-            '<circle cx="560" cy="325" r="205" fill="none" stroke="#64748b" stroke-width="4" stroke-dasharray="10,10"/>',
-            '<circle cx="560" cy="325" r="82" fill="none" stroke="#be123c" stroke-width="4" stroke-dasharray="10,10"/>',
-        ]
-        if idx >= 1:
-            parts.append('<polygon points="765,325 726,446 623,521 497,521 394,446 355,325 394,204 497,129 623,129 726,204" fill="none" stroke="#0f172a" stroke-width="5"/>')
-        if idx >= 2:
-            parts.append('<polygon points="560,120 599,263 754,261 631,354 679,502 560,415 441,502 489,354 366,261 521,263" fill="none" stroke="#1d4ed8" stroke-width="6"/>')
-        if idx >= 3:
-            parts.append('<polygon points="560,150 589,280 719,280 614,357 653,480 560,405 467,480 506,357 401,280 531,280" fill="#fef3c7" fill-opacity="0.55" stroke="#be123c" stroke-width="5"/>')
-        parts.append('<text x="135" y="592" font-size="24" font-weight="700" fill="#0f172a">İç ongende 2 köşe atlayarak birleştirme → EXTEND → TRIM temizliği</text>')
-        parts.append(svg_footer())
-        return "".join(parts)
+    valid = (ra + rb > d + 1e-6) and (abs(ra - rb) < d - 1e-6)
+    cx_svg, cy_svg = None, None
+    if valid:
+        x_val = (d * d + ra * ra - rb * rb) / (2.0 * d)
+        y_val = math.sqrt(max(0.0, ra * ra - x_val * x_val))
+        cx_svg = ax + x_val * scale
+        cy_svg = ay - y_val * scale
 
-    parts = [
-        svg_header(1120, 660, f"Uygulama Sahnesi ({practice_key}) — Adım {idx + 1}/4"),
-        '<rect x="32" y="88" width="1056" height="540" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>',
-        '<line x1="170" y1="325" x2="950" y2="325" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="14,10"/>',
-        '<line x1="560" y1="120" x2="560" y2="530" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="14,10"/>',
+    svg_parts = [
+        f'<svg viewBox="0 0 360 150" width="100%" height="150" role="img" '
+        f'style="display:block;border-radius:10px;background:{soft};border:1px solid {muted}33;">',
+        f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{bx:.1f}" y2="{by:.1f}" stroke="{ink}" stroke-width="2"/>',
+        f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="{r_a_px:.1f}" fill="none" stroke="{accent}" stroke-dasharray="4 3" stroke-width="1.4"/>',
+        f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{r_b_px:.1f}" fill="none" stroke="{muted}" stroke-dasharray="4 3" stroke-width="1.4"/>',
+        f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="3.5" fill="{ink}"/>',
+        f'<text x="{ax - 6:.1f}" y="{ay + 15:.1f}" font-size="10.5" font-weight="700" fill="{ink}">A</text>',
+        f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="3.5" fill="{ink}"/>',
+        f'<text x="{bx - 4:.1f}" y="{by + 15:.1f}" font-size="10.5" font-weight="700" fill="{ink}">B</text>',
     ]
-    if idx >= 1:
-        parts.append('<rect x="260" y="185" width="600" height="280" rx="34" fill="none" stroke="#0f172a" stroke-width="5.5"/>')
-    if idx >= 2:
-        parts.append('<circle cx="390" cy="325" r="56" fill="none" stroke="#1d4ed8" stroke-width="5.5"/>')
-        parts.append('<circle cx="730" cy="325" r="56" fill="none" stroke="#1d4ed8" stroke-width="5.5"/>')
-    if idx >= 3:
-        parts.append('<ellipse cx="560" cy="325" rx="98" ry="52" fill="#dbeafe" fill-opacity="0.45" stroke="#be123c" stroke-width="5.5"/>')
-    parts.append('<text x="170" y="592" font-size="24" font-weight="700" fill="#0f172a">Eksenler → Ana kontur → Delik/yay/elips → TRIM / HATCH</text>')
-    parts.append(svg_footer())
-    return "".join(parts)
 
+    if cx_svg is not None and cy_svg is not None:
+        svg_parts.extend(
+            [
+                f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{cx_svg:.1f}" y2="{cy_svg:.1f}" stroke="{accent}" stroke-width="1.8"/>',
+                f'<line x1="{bx:.1f}" y1="{by:.1f}" x2="{cx_svg:.1f}" y2="{cy_svg:.1f}" stroke="{accent}" stroke-width="1.8"/>',
+                f'<circle cx="{cx_svg:.1f}" cy="{cy_svg:.1f}" r="4" fill="{accent}"/>',
+                f'<text x="{cx_svg + 7:.1f}" y="{cy_svg - 4:.1f}" font-size="10.5" font-weight="700" fill="{accent}">C (Kesişim)</text>',
+            ]
+        )
+    else:
+        svg_parts.append(
+            f'<text x="196" y="42" font-size="10.5" font-weight="700" fill="{accent}">Üçgen kapanmıyor</text>'
+        )
 
-def build_lisp_svg(cmd_key: str) -> str:
-    """Her komut için AutoLISP mantığını ve kullanım adımlarını gösteren SVG diyagramı üretir."""
-    key = (cmd_key or "LINE").upper()
-    lisp_samples = {
-        "LINE": ('(command "_.LINE" p1 p2 "")', "(polar p1 aci mesafe)", "İki nokta arasına doğru çizer; polar ile açı-mesafeden yeni nokta üretir."),
-        "CIRCLE": ('(command "_.CIRCLE" merkez yaricap)', "(/ cap 2.0)", "Merkez ve yarıçap ile çember açar; çap verildiyse ikiye böler."),
-        "ARC": ('(command "_.ARC" "_C" merkez bas bitis)', "(polar m aci r)", "Yay yönünde saat tersi kuralına ve nokta sırasına dikkat eder."),
-        "ELLIPSE": ('(command "_.ELLIPSE" "_C" m ucnokta yari2)', "(list x y 0.0)", "Merkezden elips kurarken eksen yarı/tam ölçülerine göre nokta verir."),
-        "RECTANGLE": ('(command "_.RECTANG" p1 p2)', '(setvar "FILLETRAD" 0.0)', "Dikdörtgen öncesi FILLETRAD ve CHAMFERA/B ayarlarının sıfır olduğundan emin olur."),
-        "POLYGON": ('(command "_.POLYGON" n m "_I" r)', "(polar m ang r)", "Çokgen kenar sayısı ve I/C (iç/dış) seçeneğiyle çokgen veya yıldız iskeleti kurar."),
-        "PLINE": ('(command "_.PLINE" p1 p2 p3 "_C")', '(setvar "FILLMODE" 1)', "Birleşik çizgiyi (Polyline) noktalarla çizer ve _C ile kapatır."),
-        "JOIN": ('(command "_.JOIN" ss "")', "(ssget)", "Uç uca veya aynı hizadaki parçaları tek bütün nesneye birleştirir."),
-        "PEDIT": ('(command "_.PEDIT" ent "_J" ss "" "_X")', "(entlast)", "Seçilen nesneyi Polyline'a çevirir, birleştirir veya kalınlık verir."),
-        "ARRAYRECT": ('(command "_.ARRAYRECT" ss "" "_C" col "_R" row dist)', "(list x y 0.0)", "Satır ve sütun düzeninde ızgara çoğaltması yapar."),
-        "ARRAYPOLAR": ('(command "_.ARRAYPOLAR" ss "" m "_I" adet "_F" aci)', "(* pi 0.5)", "Merkez etrafında adet ve dolgu açısına göre dairesel dizi oluşturur."),
-        "ARRAYPATH": ('(command "_.ARRAYPATH" ss "" yol)', "(polar p ang d)", "Yol çizgisi boyunca sıralı ve teğet yönlü çoğaltma mantığını gösterir."),
-        "SELECT": ('(ssget "_X")', "(ssget)", "Seçim kümelerini filtreli veya etkileşimli olarak toplar."),
-        "ERASE": ('(command "_.ERASE" ss "")', "(ssadd)", "Geçici yardımcı çizgileri veya hatalı nesneleri seçim kümesinden siler."),
-        "UNDO": ('(command "_.UNDO" "_Group")', '(command "_.UNDO" "_End")', "Komut adımlarını tek blokta toplayıp güvenli geri alma sağlar."),
-        "OFFSET": ('(command "_.OFFSET" mesafe nesne nokta "")', "(polar p ang off)", "Duvar kalınlığı veya sınır için paralel öteleme kopyası üretir."),
-        "TRIM": ('(command "_.TRIM" kesiciler "" budanacak "")', "(inters p1 p2 p3 p4)", "Kesişen fazla çizgileri temizler; kesişim noktalarını hesaplar."),
-        "EXTEND": ('(command "_.EXTEND" sinir "" uzatilacak "")', "(inters p1 p2 p3 p4)", "Eksik çizgileri hedef sınıra veya kesişim noktasına uzatır."),
-        "FILLET": ('(setvar "FILLETRAD" r)', '(command "_.FILLET" e1 e2)', "Köşeleri verilen yarıçapta yuvarlatır veya 0 ile keskin birleştirir."),
-        "CHAMFER": ('(setvar "CHAMFERA" d1)', '(command "_.CHAMFER" e1 e2)', "Köşelere pah kırar; işlem sonrası mesafeleri kontrol eder."),
-        "HATCH": ('(command "_.HATCH" "_P" "SOLID" "" "" sinir "")', "(entlast)", "Kapalı sınırı düz renk veya desen taramayla doldurur."),
-        "LAYER": ('(command "_.LAYER" "_M" "DUVAR" "_C" "7" "" "")', '(tblsearch "LAYER" "DUVAR")', "Katmanı oluşturur, aktif yapar ve renk/çizgi düzenini kurar."),
-        "OSNAP": ('(setq old_os (getvar "OSMODE"))', '(setvar "OSMODE" old_os)', "Mevcut OSNAP modunu saklayıp işlem sonunda geri yükler."),
-        "BLOCK": ('(command "_.INSERT" blok p1 sx sy rot)', '(tblsearch "BLOCK" blok)', "Tanımlı bloğu taban noktası, ölçek ve açıyla çizime ekler."),
-        "DIM": ('(command "_.DIMLINEAR" p1 p2 konum)', "(list x y 0.0)", "İki nokta arasındaki yatay/düşey ölçüyü çizime yerleştirir."),
-    }
-    line1, line2, desc = lisp_samples.get(
-        key,
-        (f'(command "_.{key}" ...)', "(polar p1 aci mesafe)", f"{key} komutunun AutoLISP ile çağrılması ve nokta üretimi."),
-    )
-    parts = [
-        '<svg viewBox="0 0 1120 600" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#0f172a;border:2.5px solid #334155;border-radius:16px;font-family:Inter,Arial,sans-serif;max-width:100%;height:auto;display:block;">',
-        f'<text x="36" y="64" fill="#93c5fd" font-family="monospace" font-size="34" font-weight="bold">AUTOLISP AKISI — {key}</text>',
-        '<rect x="36" y="96" width="510" height="185" rx="16" fill="#1e293b" stroke="#3b82f6" stroke-width="3.5"/>',
-        '<text x="58" y="145" fill="#60a5fa" font-family="sans-serif" font-size="25" font-weight="bold">1. Komut / Değişken Çağrısı</text>',
-        f'<text x="58" y="212" fill="#f8fafc" font-family="monospace" font-size="25">{line1}</text>',
-        '<rect x="574" y="96" width="510" height="185" rx="16" fill="#1e293b" stroke="#10b981" stroke-width="3.5"/>',
-        '<text x="596" y="145" fill="#34d399" font-family="sans-serif" font-size="25" font-weight="bold">2. Nokta / Ayar Hesabı</text>',
-        f'<text x="596" y="212" fill="#f8fafc" font-family="monospace" font-size="25">{line2}</text>',
-        '<rect x="36" y="312" width="1048" height="252" rx="16" fill="#1e293b" stroke="#64748b" stroke-width="3.5"/>',
-        '<text x="58" y="366" fill="#fbbf24" font-family="sans-serif" font-size="27" font-weight="bold">Yeni Başlayan İçin Ne Yapar?</text>',
-        f'<text x="58" y="424" fill="#e2e8f0" font-family="sans-serif" font-size="26">{desc}</text>',
-        '<text x="58" y="516" fill="#94a3b8" font-family="sans-serif" font-size="22">İpucu: Her açılan ( parantezin kapanan ) parantezi olmalı; .lsp dosyasını APPLOAD ile yükleyin.</text>',
-        svg_footer(),
-    ]
-    return "\n".join(parts)
+    svg_parts.append("</svg>")
+    return "".join(svg_parts)
