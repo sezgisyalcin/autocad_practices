@@ -1,4 +1,5 @@
 from flask import Flask, render_template
+from data.commands import COMMANDS_DATA
 
 app = Flask(__name__)
 
@@ -10,7 +11,11 @@ def index():
 
 @app.route("/commands")
 def commands():
-    return render_template("commands.html", active_page="commands")
+    return render_template(
+        "commands.html",
+        active_page="commands",
+        commands=COMMANDS_DATA,
+    )
 
 
 @app.route("/applications")
