@@ -1,7 +1,7 @@
 """Autocad & AutoLISP Practices — Sezgi Yalçın."""
 
 from flask import Flask, Response, render_template_string
-from academic_sources_3 import ACADEMIC_SOURCES, build_academic_svg
+from academic_sources import ACADEMIC_SOURCES, build_academic_svg
 from cad_visuals import (
     build_command_svg,
     build_lisp_svg,
