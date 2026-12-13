@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mimarlık, AutoCAD &amp; AutoLISP — Ana Sayfa</title>
+  <style>
+    :root {
+      --font-scale: 1;
+      --bg: #F4F6FA;
+      --surface: #FFFFFF;
+      --text: #1D2432;
+      --accent: #4F6D7A;
+      --border: rgba(29, 36, 50, 0.14);
+      --muted: rgba(29, 36, 50, 0.68);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Calibri, "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.12em;
+      letter-spacing: 0.01em;
+    }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .nav-link {
+      font-size: 0.9em;
+      font-weight: 600;
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .nav-link.current,
+    .nav-link:hover,
+    .nav-link:focus-visible {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.88em;
+      font-weight: 600;
+      padding: 0.42rem 0.72rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn:hover, .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .btn.active {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .scale-readout {
+      font-size: 0.85em;
+      color: var(--muted);
+      min-width: 3.3rem;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .hero {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.45rem;
+      font-size: 1.65em;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .section-title {
+      margin: 1.75rem 0 0.85rem;
+      font-size: 1.22em;
+      font-weight: 700;
+    }
+
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .page-card h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.1em;
+    }
+
+    .page-card p {
+      margin: 0;
+      font-size: 0.94em;
+      color: var(--muted);
+    }
+
+    .page-cta {
+      align-self: flex-start;
+      font-size: 0.88em;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.8rem;
+      cursor: pointer;
+    }
+
+    .card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05em;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.78em;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .meta {
+      font-size: 0.86em;
+      color: var(--muted);
+      margin: 0.3rem 0 0;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .swatch {
+      flex: 1;
+      height: 26px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+    }
+
+    .sample-text {
+      font-size: 0.92em;
+      padding: 0.6rem 0.7rem;
+      border-radius: 6px;
+      background-color: var(--bg);
+      border-left: 3px solid var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar" role="banner">
+    <div class="brand">Mimarlık · AutoCAD &amp; AutoLISP</div>
+
+    <nav class="site-nav" aria-label="Ana sayfa bölümleri">
+      <a class="nav-link current" href="/">Ana Sayfa</a>
+      <a class="nav-link" href="/commands">Komutlar</a>
+      <a class="nav-link" href="/applications">Uygulamalar</a>
+      <a class="nav-link" href="/academic">Akademik Kaynaklar</a>
+    </nav>
+
+    <div class="controls" aria-label="Görünüm ve yazı boyutu ayarları">
+      <button id="fontDec" class="btn" type="button" title="Yazıları küçült">A-</button>
+      <button id="fontReset" class="btn" type="button" title="Varsayılan yazı boyutu">A</button>
+      <button id="fontInc" class="btn" type="button" title="Yazıları büyüt">A+</button>
+      <span id="scaleLabel" class="scale-readout">100%</span>
+      <button id="modeToggle" class="btn" type="button" aria-pressed="false">Dark Mode: Kapalı</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 id="activeThemeHeading">Mimari Çizim, Otomasyon ve Akademik Kaynak Rehberi</h1>
+      <p id="activeThemeDesc">
+        İçerikler ayrı sayfalara ayrılmıştır: AutoCAD ve AutoLISP komutları, Türk bayrağı gibi uygulamalı çizimler ve açık erişimli üniversite/akademik kaynaklar (orijinal dil + Türkçe çeviri).
+      </p>
+    </section>
+
+    <h2 class="section-title">Site Bölümleri</h2>
+    <section class="pages-grid" aria-label="Alt sayfalar">
+      <article class="page-card">
+        <div>
+          <h2>1. Komutlar (/commands)</h2>
+          <p>AutoCAD ve AutoLISP komutlarının söz dizimi, parametreleri ve mimari plan, kesit ve rölöve üretimindeki kullanım mantığı.</p>
+        </div>
+        <a class="page-cta" href="/commands">Komutlar Sayfasına Git →</a>
+      </article>
+
+      <article class="page-card">
+        <div>
+          <h2>2. Uygulamalar (/applications)</h2>
+          <p>Türk bayrağının geometrik oranlarıyla AutoCAD'de çizimi ve tekrarlayan çizim adımlarını hızlandıran uygulamalı senaryolar.</p>
+        </div>
+        <a class="page-cta" href="/applications">Uygulamalar Sayfasına Git →</a>
+      </article>
+
+      <article class="page-card">
+        <div>
+          <h2>3. Akademik Kaynaklar (/academic)</h2>
+          <p>MIT, Oxford, École ve Sorbonne gibi prestijli kurumların açık erişimli kaynaklarından bilgiler — önce orijinal dilde, ardından Türkçe çevirisiyle.</p>
+        </div>
+        <a class="page-cta" href="/academic">Akademik Kaynaklara Git →</a>
+      </article>
+    </section>
+
+    <h2 class="section-title">Sanzo Wada Renk Temaları (Tüm Sayfalarda Ortak Görünüm)</h2>
+    <div class="filter-bar" role="group" aria-label="Renk sayısına göre filtrele">
+      <button class="btn active" data-filter="all" type="button">Tümü (30)</button>
+      <button class="btn" data-filter="2" type="button">2 Renkli (10)</button>
+      <button class="btn" data-filter="3" type="button">3 Renkli (10)</button>
+      <button class="btn" data-filter="4" type="button">4 Renkli (10)</button>
+    </div>
+
+    <section id="themeGrid" class="grid" aria-label="Tema listesi"></section>
+  </main>
+
+  <script>
+    const THEMES = [
+      // 2 Renkli (10)
+      { id: 1, count: 2, ref: "029", name: "Salvia & Kronbergs", colors: ["Salvia Blue", "Kronbergs Green"], hex: ["#8997CA", "#757245"], light: { bg: "#F4F6FA", surface: "#FFFFFF", text: "#1D2432", accent: "#4F6D7A" }, dark: { bg: "#12161F", surface: "#1B2130", text: "#E6ECF5", accent: "#7EA1B2" } },
+      { id: 2, count: 2, ref: "030", name: "Slate & Pompeian", colors: ["Mineral Gray", "Pompeian Red"], hex: ["#9BA3AD", "#9E2A2B"], light: { bg: "#F6F5F4", surface: "#FFFFFF", text: "#1E2022", accent: "#9E2A2B" }, dark: { bg: "#141517", surface: "#1E2024", text: "#EFECE9", accent: "#D9534F" } },
+      { id: 3, count: 2, ref: "027", name: "Corinthian & Slate", colors: ["Corinthian Pink", "Slate Color"], hex: ["#D8A9B8", "#2B3036"], light: { bg: "#FAF6F7", surface: "#FFFFFF", text: "#1C2126", accent: "#A85770" }, dark: { bg: "#121518", surface: "#1B2024", text: "#F2EAEB", accent: "#D6859D" } },
+      { id: 4, count: 2, ref: "028", name: "Indigo & Madder", colors: ["Deep Indigo", "Madder Brown"], hex: ["#1D2036", "#6E2B22"], light: { bg: "#F7F5F2", surface: "#FFFFFF", text: "#181A2B", accent: "#7C3228" }, dark: { bg: "#10121D", surface: "#191C2B", text: "#ECEAE4", accent: "#C46254" } },
+      { id: 5, count: 2, ref: "001", name: "English Red & Yellow Orange", colors: ["English Red", "Yellow Orange"], hex: ["#B8432E", "#E38B2C"], light: { bg: "#FCF8F5", surface: "#FFFFFF", text: "#231916", accent: "#B8432E" }, dark: { bg: "#171210", surface: "#221B18", text: "#F5ECE6", accent: "#E07A5F" } },
+      { id: 6, count: 2, ref: "002", name: "Cerulian & Tyrian", colors: ["Cerulian Blue", "Dark Tyrian Blue"], hex: ["#2E78A6", "#1C2E4A"], light: { bg: "#F4F8FB", surface: "#FFFFFF", text: "#141C2E", accent: "#1D6FA5" }, dark: { bg: "#0F1420", surface: "#182032", text: "#E7EFF7", accent: "#5CA4D6" } },
+      { id: 7, count: 2, ref: "003", name: "Lemon & Isabella", colors: ["Pale Lemon Yellow", "Isabella Color"], hex: ["#F2E8A7", "#9E844A"], light: { bg: "#FAF8F1", surface: "#FFFFFF", text: "#242118", accent: "#8A7238" }, dark: { bg: "#16140F", surface: "#211E17", text: "#F3EFE4", accent: "#C7A95E" } },
+      { id: 8, count: 2, ref: "004", name: "Raw Sienna & Red Violet", colors: ["Raw Sienna", "Red Violet"], hex: ["#B87333", "#8C3B5E"], light: { bg: "#FBF7F4", surface: "#FFFFFF", text: "#241722", accent: "#8C3B5E" }, dark: { bg: "#171117", surface: "#231922", text: "#F4ECEF", accent: "#CC6B94" } },
+      { id: 9, count: 2, ref: "005", name: "Cossack & Grenadine", colors: ["Cossack Green", "Grenadine Pink"], hex: ["#2E6F56", "#D96B6B"], light: { bg: "#F4F8F6", surface: "#FFFFFF", text: "#16241E", accent: "#2A6F56" }, dark: { bg: "#101915", surface: "#182620", text: "#E8F1EC", accent: "#5FB394" } },
+      { id: 10, count: 2, ref: "006", name: "Vandar Poel & Indigo", colors: ["Vandar Poel's Blue", "Deep Indigo"], hex: ["#264B8C", "#161C33"], light: { bg: "#F4F6FA", surface: "#FFFFFF", text: "#141929", accent: "#264B8C" }, dark: { bg: "#0E131F", surface: "#171E2E", text: "#E8EDF5", accent: "#648FD4" } },
+
+      // 3 Renkli (10)
+      { id: 11, count: 3, ref: "121", name: "Lincoln, Salmon & Brown", colors: ["Lincoln Green", "Ochraceous Salmon", "Brown"], hex: ["#456340", "#E39B7B", "#594132"], light: { bg: "#F8F6F3", surface: "#FFFFFF", text: "#211D19", accent: "#3F5E3A" }, dark: { bg: "#151311", surface: "#201D1A", text: "#EFECE6", accent: "#7FA37A" } },
+      { id: 12, count: 3, ref: "122", name: "Benzol, Cream & Carmine", colors: ["Benzol Green", "Cream Yellow", "Carmine"], hex: ["#1B6B7A", "#F2E2A2", "#9E2B3B"], light: { bg: "#F5F9F8", surface: "#FFFFFF", text: "#172221", accent: "#9E2B3B" }, dark: { bg: "#101717", surface: "#182322", text: "#EBF2F1", accent: "#DB6374" } },
+      { id: 13, count: 3, ref: "123", name: "Coral, Taupe & Lemon", colors: ["Coral Red", "Taupe Brown", "Lemon Yellow"], hex: ["#C95B49", "#6E5852", "#F0E175"], light: { bg: "#FBF8F5", surface: "#FFFFFF", text: "#241E1C", accent: "#B54837" }, dark: { bg: "#171412", surface: "#221D1B", text: "#F4EFEA", accent: "#E07B69" } },
+      { id: 14, count: 3, ref: "124", name: "Olive Yellow, Ocher & Lake", colors: ["Olive Yellow", "Yellow Ocher", "Pale Burnt Lake"], hex: ["#8F8232", "#C49A35", "#6E322C"], light: { bg: "#FAF8F2", surface: "#FFFFFF", text: "#221F16", accent: "#7A5C24" }, dark: { bg: "#16140E", surface: "#211E16", text: "#F2EFE6", accent: "#C29B4E" } },
+      { id: 15, count: 3, ref: "125", name: "Cerulian, Fawn & Violet Blue", colors: ["Cerulian Blue", "Fawn", "Violet Blue"], hex: ["#3A78A8", "#B59A8A", "#3B4A8C"], light: { bg: "#F5F7FA", surface: "#FFFFFF", text: "#1B1E2E", accent: "#355C96" }, dark: { bg: "#111420", surface: "#1A1E2E", text: "#ECEEF5", accent: "#759ED9" } },
+      { id: 16, count: 3, ref: "126", name: "Ocher, Lyons & Ivory Buff", colors: ["Yellow Ocher", "Deep Lyons Blue", "Ivory Buff"], hex: ["#C49A35", "#1F478A", "#E8DEC0"], light: { bg: "#FAF8F4", surface: "#FFFFFF", text: "#161E33", accent: "#1F478A" }, dark: { bg: "#121622", surface: "#1B2133", text: "#F2EFE8", accent: "#638ED4" } },
+      { id: 17, count: 3, ref: "127", name: "Cinnamon Buff, Pistachio & Violet", colors: ["Cinnamon Buff", "Pistachio Green", "Dark Soft Violet"], hex: ["#D4B28C", "#789464", "#4A3F66"], light: { bg: "#F7F8F5", surface: "#FFFFFF", text: "#231E29", accent: "#566E44" }, dark: { bg: "#14131A", surface: "#1E1C26", text: "#EEEDF2", accent: "#8FA87C" } },
+      { id: 18, count: 3, ref: "128", name: "Venice Green, Mauve & Pink", colors: ["Venice Green", "Light Mauve", "Corinthian Pink"], hex: ["#4A8C8A", "#A689A8", "#D9A7B8"], light: { bg: "#F6F9F8", surface: "#FFFFFF", text: "#231D26", accent: "#2C7A7B" }, dark: { bg: "#121619", surface: "#1B2025", text: "#EFF2F4", accent: "#68B2B3" } },
+      { id: 19, count: 3, ref: "129", name: "Khaki, Salvia & Apricot", colors: ["Khaki", "Salvia Blue", "Apricot Yellow"], hex: ["#A68A3E", "#6C8BB5", "#E8A64A"], light: { bg: "#FAF8F3", surface: "#FFFFFF", text: "#1E2229", accent: "#3B648A" }, dark: { bg: "#14161A", surface: "#1D2026", text: "#F2EFE9", accent: "#7BA3C9" } },
+      { id: 20, count: 3, ref: "130", name: "Carmine Red, Violet & Sienna", colors: ["Carmine Red", "Violet", "Raw Sienna"], hex: ["#9E2438", "#63388C", "#B87333"], light: { bg: "#FBF6F7", surface: "#FFFFFF", text: "#241621", accent: "#9E2438" }, dark: { bg: "#171016", surface: "#231821", text: "#F5ECEF", accent: "#D95B70" } },
+
+      // 4 Renkli (10)
+      { id: 21, count: 4, ref: "211", name: "Tyrian, Salmon, Nile & Sulphur", colors: ["Dark Tyrian Blue", "Ochraceous Salmon", "Nile Blue", "Sulphur Yellow"], hex: ["#1C2E4A", "#E39B7B", "#9CC2C9", "#EDE082"], light: { bg: "#F5F8FA", surface: "#FFFFFF", text: "#161E2C", accent: "#255C7A" }, dark: { bg: "#10151E", surface: "#18202E", text: "#E9EFF5", accent: "#63A2C4" } },
+      { id: 22, count: 4, ref: "212", name: "Indigo, Apricot, Citrine & Salvia", colors: ["Deep Indigo", "Apricot Orange", "Orange Citrine", "Salvia Blue"], hex: ["#181E36", "#E07A45", "#9C7A32", "#6C8BB5"], light: { bg: "#F8F6F2", surface: "#FFFFFF", text: "#161A29", accent: "#B85328" }, dark: { bg: "#11141F", surface: "#191D2C", text: "#EFECE6", accent: "#E07E53" } },
+      { id: 23, count: 4, ref: "213", name: "Olive Yellow, Pompeian, Cinnamon & King's Blue", colors: ["Olive Yellow", "Pompeian Red", "Vinaceous Cinnamon", "Pale King's Blue"], hex: ["#8F8232", "#9E2E2B", "#C98A7A", "#9CBCD4"], light: { bg: "#FAF7F4", surface: "#FFFFFF", text: "#241918", accent: "#9E2E2B" }, dark: { bg: "#161212", surface: "#221B1B", text: "#F3ECE9", accent: "#D9625E" } },
+      { id: 24, count: 4, ref: "214", name: "Apricot Yellow, Sudan, Ivory & Violet", colors: ["Apricot Yellow", "Sudan Brown", "Ivory Buff", "Violet"], hex: ["#E8B84B", "#8C583A", "#E8DEC0", "#6E3B8C"], light: { bg: "#FAF8F3", surface: "#FFFFFF", text: "#211B24", accent: "#6E3B8C" }, dark: { bg: "#151218", surface: "#1F1B24", text: "#F2EFE9", accent: "#A873C9" } },
+      { id: 25, count: 4, ref: "247", name: "Eugenia, Sulphine, Green Blue & Sienna", colors: ["Eugenia Red", "Sulphine Yellow", "Green Blue", "Raw Sienna"], hex: ["#9E2A3B", "#C7A632", "#2B6E8C", "#B87333"], light: { bg: "#FAF7F3", surface: "#FFFFFF", text: "#172229", accent: "#1E5F74" }, dark: { bg: "#11171C", surface: "#192229", text: "#EEF2F5", accent: "#5AA1B8" } },
+      { id: 26, count: 4, ref: "248", name: "Apricot Orange, Lemon, Cotinga & Slate", colors: ["Apricot Orange", "Lemon Yellow", "Cotinga Purple", "Slate Color"], hex: ["#E07A45", "#F0E175", "#6D357A", "#2B3036"], light: { bg: "#F9F8FA", surface: "#FFFFFF", text: "#1E2126", accent: "#6D357A" }, dark: { bg: "#131519", surface: "#1C1F25", text: "#EFEFF2", accent: "#AD6EBD" } },
+      { id: 27, count: 4, ref: "249", name: "Laelia Pink, Olive, Sulphur & Corinthian", colors: ["Laelia Pink", "Olive", "Sulphur Yellow", "Corinthian Pink"], hex: ["#C97A96", "#5E6B32", "#C7A632", "#D8A9B8"], light: { bg: "#FAF8F5", surface: "#FFFFFF", text: "#1E2419", accent: "#4A6628" }, dark: { bg: "#141712", surface: "#1D221A", text: "#F2EFEA", accent: "#86A85C" } },
+      { id: 28, count: 4, ref: "250", name: "Black, Pyrite, Raw Sienna & Vinaceous Cinnamon", colors: ["Black", "Pyrite Yellow", "Raw Sienna", "Vinaceous Cinnamon"], hex: ["#1A1917", "#B89A38", "#B87333", "#C98A7A"], light: { bg: "#FAF7F3", surface: "#FFFFFF", text: "#1A1917", accent: "#8C5A1E" }, dark: { bg: "#121110", surface: "#1C1B19", text: "#F2EFE9", accent: "#CFA055" } },
+      { id: 29, count: 4, ref: "251", name: "Black, Orange, Vinaceous Cinnamon & Viridian", colors: ["Black", "Orange", "Vinaceous Cinnamon", "Dull Viridian Green"], hex: ["#1A1917", "#D96B27", "#C98A7A", "#236B56"], light: { bg: "#F5F9F7", surface: "#FFFFFF", text: "#16211D", accent: "#236B56" }, dark: { bg: "#101714", surface: "#18221E", text: "#EBF2EF", accent: "#5EB098" } },
+      { id: 30, count: 4, ref: "252", name: "Blue, Spectrum Red, Aconite & Orange Yellow", colors: ["Blue", "Spectrum Red", "Aconite Violet", "Orange Yellow"], hex: ["#284B9E", "#D62828", "#6B388C", "#E89C2C"], light: { bg: "#F8F7FA", surface: "#FFFFFF", text: "#171B2B", accent: "#284B9E" }, dark: { bg: "#111421", surface: "#191E30", text: "#ECEEF5", accent: "#668CE0" } }
+    ];
+
+    let activeTheme = THEMES[0];
+    let isDark = false;
+    let fontScale = 1.0;
+    let currentFilter = "all";
+
+    const root = document.documentElement;
+    const gridEl = document.getElementById("themeGrid");
+    const headingEl = document.getElementById("activeThemeHeading");
+    const descEl = document.getElementById("activeThemeDesc");
+    const modeBtn = document.getElementById("modeToggle");
+    const scaleLabel = document.getElementById("scaleLabel");
+
+    function savePrefs() {
+      localStorage.setItem("wadaPrefs", JSON.stringify({
+        themeId: activeTheme.id,
+        isDark,
+        fontScale
+      }));
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem("wadaPrefs");
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.themeId) {
+          const found = THEMES.find((t) => t.id === Number(p.themeId));
+          if (found) activeTheme = found;
+        }
+        if (typeof p.isDark === "boolean") isDark = p.isDark;
+        if (typeof p.fontScale === "number") fontScale = Math.min(1.5, Math.max(0.8, p.fontScale));
+      } catch (_) {}
+    }
+
+    function applyTheme() {
+      const palette = isDark ? activeTheme.dark : activeTheme.light;
+      root.style.setProperty("--bg", palette.bg);
+      root.style.setProperty("--surface", palette.surface);
+      root.style.setProperty("--text", palette.text);
+      root.style.setProperty("--accent", palette.accent);
+      root.style.setProperty("--border", isDark ? "rgba(255,255,255,0.14)" : "rgba(24,28,38,0.14)");
+      root.style.setProperty("--muted", isDark ? "rgba(240,244,248,0.72)" : "rgba(24,28,38,0.70)");
+      root.style.setProperty("--font-scale", String(fontScale));
+      scaleLabel.textContent = `${Math.round(fontScale * 100)}%`;
+      modeBtn.setAttribute("aria-pressed", String(isDark));
+      modeBtn.textContent = isDark ? "Dark Mode: Açık" : "Dark Mode: Kapalı";
+
+      headingEl.textContent = `${String(activeTheme.id).padStart(2, "0")} · ${activeTheme.name} (${activeTheme.count} Renk — #${activeTheme.ref})`;
+      descEl.textContent = `Aktif Tema Renkleri: ${activeTheme.colors.join(" · ")} | Mod: ${isDark ? "Dark" : "Light"} — Komutlar, Uygulamalar ve Akademik Kaynaklar sayfalarına üst menüden veya kartlardan geçebilirsiniz.`;
+
+      document.querySelectorAll(".card").forEach((card) => {
+        card.classList.toggle("selected", Number(card.dataset.id) === activeTheme.id);
+      });
+
+      savePrefs();
+    }
+
+    function updateFontScale(delta) {
+      if (delta === null) {
+        fontScale = 1.0;
+      } else {
+        fontScale = Math.min(1.5, Math.max(0.8, Number((fontScale + delta).toFixed(2))));
+      }
+      applyTheme();
+    }
+
+    function renderCards() {
+      const filtered = currentFilter === "all"
+        ? THEMES
+        : THEMES.filter((t) => t.count === Number(currentFilter));
+
+      gridEl.innerHTML = filtered.map((t) => `
+        <article class="card ${t.id === activeTheme.id ? "selected" : ""}" data-id="${t.id}">
+          <div>
+            <div class="card-top">
+              <h3 class="card-title">${String(t.id).padStart(2, "0")}. ${t.name}</h3>
+              <span class="badge">${t.count} Renk · #${t.ref}</span>
+            </div>
+            <p class="meta">${t.colors.join(", ")}</p>
+          </div>
+          <div class="swatches" aria-hidden="true">
+            ${t.hex.map((h) => `<div class="swatch" style="background:${h}" title="${h}"></div>`).join("")}
+          </div>
+          <div class="sample-text">
+            Mimari plan, kesit, rölöve ve akademik notlar için okunabilir kontrast örneği.
+          </div>
+        </article>
+      `).join("");
+
+      gridEl.querySelectorAll(".card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const found = THEMES.find((item) => item.id === Number(card.dataset.id));
+          if (found) {
+            activeTheme = found;
+            applyTheme();
+          }
+        });
+      });
+    }
+
+    modeBtn.addEventListener("click", () => {
+      isDark = !isDark;
+      applyTheme();
+    });
+
+    document.getElementById("fontDec").addEventListener("click", () => updateFontScale(-0.1));
+    document.getElementById("fontReset").addEventListener("click", () => updateFontScale(null));
+    document.getElementById("fontInc").addEventListener("click", () => updateFontScale(0.1));
+
+    document.querySelectorAll(".filter-bar .btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-bar .btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderCards();
+      });
+    });
+
+    loadPrefs();
+    renderCards();
+    applyTheme();
+  </script>
+</body>
+</html>
