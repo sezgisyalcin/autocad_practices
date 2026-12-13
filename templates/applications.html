@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Uygulamalar — AutoCAD &amp; AutoLISP{% endblock %}
+{% block content %}
+<section class="block">
+  <h2>Uygulamalı Çizim Senaryoları</h2>
+  <div id="practice-tabs"></div>
+  <div id="practice-panel" class="card" style="margin-top:14px;"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const PRACTICES = {{ practices_json | safe }};
+  let activeKey = PRACTICES[0] ? PRACTICES[0].key : "turk_bayragi";
+  let stepIdx = 0;
+
+  function renderTabs() {
+    const wrap = document.getElementById("practice-tabs");
+    wrap.innerHTML = "";
+    PRACTICES.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn" + (p.key === activeKey ? "" : " secondary");
+      btn.textContent = p.title.split(":")[0];
+      btn.onclick = () => {
+        activeKey = p.key;
+        stepIdx = 0;
+        renderTabs();
+        renderPanel();
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderPanel() {
+    const p = PRACTICES.find((x) => x.key === activeKey) || PRACTICES[0];
+    if (!p) return;
+    const rows = (p.ratio_table || []).map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><strong>${r[2]}</strong></td></tr>`).join("");
+    const steps = (p.manual_steps || []).map((s) => `<li>${s}</li>`).join("");
+
+    document.getElementById("practice-panel").innerHTML = `
+      <h3>${p.title}</h3>
+      <p>${p.beginner_summary}</p>
+      <table>
+        <thead><tr><th>Ölçü / Adım</th><th>Oran / Kural</th><th>Değer</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p><strong>Görsel Adım (${stepIdx + 1} / 4)</strong></p>
+      <img class="no-theme" src="/diagram/practice/${p.key}/step/${stepIdx + 1}.svg" alt="${p.title}" style="width:100%;max-height:480px;object-fit:contain;border-radius:10px;" />
+      <div>
+        <button type="button" class="btn secondary" onclick="stepIdx=(stepIdx+3)%4;renderPanel();">Önceki Adım</button>
+        <button type="button" class="btn" onclick="stepIdx=(stepIdx+1)%4;renderPanel();">Sonraki Adım</button>
+      </div>
+      <h4 style="margin-top:16px;">Elle Çizim Adımları</h4>
+      <ol>${steps}</ol>
+      <h4 style="margin-top:16px;">Hazır AutoLISP Kodu</h4>
+      <pre><code>${p.lisp_code}</code></pre>
+      <a class="btn" href="/export/lsp/${p.key}">.LSP Dosyasını İndir</a>
+    `;
+  }
+
+  renderTabs();
+  renderPanel();
+</script>
+{% endblock %}
