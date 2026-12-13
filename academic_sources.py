@@ -52,14 +52,14 @@ ACADEMIC_SOURCES: list[AcademicSource] = [
         ),
         survey_and_lisp_note=(
             "DUVAR, AKS, KAPI_PENCERE, ROLOVE_NOT, OLCU ve TARAMA ayrımı hem rölöve okumasını hem de "
-            "LAYOUT / PLOT çıktısını düzenler. AutoLISP ile katman setini tek komutla kurmak "
+            "LAYOUT / PAGESETUP / PLOT çıktısını düzenler. AutoLISP ile katman setini tek komutla kurmak "
             "farklı paftalarda aynı standartta çalışmayı kolaylaştırır."
         ),
         visual_key="layer_scale",
     ),
     AcademicSource(
         id="rolove-belgeleme-detay-03",
-        title_tr="Mevcut Durum Belgelenmesi, Bozulma/Müdahale Notları ve Hizalama",
+        title_tr="Mevcut Durum Belgelenmesi, Revizyon/Müdahale Notları ve Hizalama",
         authors_and_context="Koruma ve Restorasyon Rölöve Literatürü",
         category="Rölöve ve Belgeleme",
         original_excerpt=(
@@ -91,8 +91,8 @@ ACADEMIC_SOURCES: list[AcademicSource] = [
         ),
         survey_and_lisp_note=(
             "(defun c:...), (polar), (getpoint), (getreal) ve sistem değişkenlerini güvenli yöneten "
-            "(getvar) / (setvar) kullanımı, parametrik akslar, çokgen/yıldız kurguları ve rölöve "
-            "yardımcıları için sade bir temel sunar."
+            "(getvar) / (setvar) kullanımı, parametrik akslar, çokgen/yıldız kurguları, oranlı "
+            "geometriler ve rölöve yardımcıları için sade bir temel sunar."
         ),
         visual_key="lisp_workflow",
     ),
@@ -110,10 +110,29 @@ ACADEMIC_SOURCES: list[AcademicSource] = [
             "çizimi düzenleme, alan ölçme ve çıktı alma aşamalarında sağlıklı tutar."
         ),
         survey_and_lisp_note=(
-            "OVERKILL, PURGE, REGEN ve ZOOM Extents sırasıyla çalışmak; yanlışlıkla açık kalan sınırları, "
+            "OVERKILL, PURGE, REGEN ve ZOOM / PAN sırasıyla çalışmak; yanlışlıkla açık kalan sınırları, "
             "çift çizgileri ve şişmiş dosya boyutlarını erken yakalamaya yardımcı olur."
         ),
         visual_key="cleanup_flow",
+    ),
+    AcademicSource(
+        id="rolove-koordinat-kot-06",
+        title_tr="Koordinat Referansları, Kot Sorgulama ve Alan Hesaplarında Güvenilirlik",
+        authors_and_context="Mimari Ölçüm ve Sayısal Temsil Literatürü",
+        category="Rölöve ve Ölçme",
+        original_excerpt=(
+            "Verifying point coordinates, closed boundaries, and entity properties before extracting "
+            "areas or elevations avoids systemic errors in survey documentation."
+        ),
+        translation_tr=(
+            "Alan veya kot bilgisi çıkarmadan önce nokta koordinatlarını, kapalı sınırları ve nesne "
+            "özelliklerini doğrulamak, rölöve belgelerindeki sistematik hataları önler."
+        ),
+        survey_and_lisp_note=(
+            "ID, DIST, AREA, LIST ve BOUNDARY komutları birlikte kullanıldığında hem rölöve "
+            "ölçüleri hem de mahal/alan dökümleri daha güvenli kontrol edilir."
+        ),
+        visual_key="triangulation",
     ),
 ]
 
