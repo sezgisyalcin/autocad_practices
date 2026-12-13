@@ -16,21 +16,20 @@ WADA_DESCRIPTION = (
 )
 
 WADA_THEMES = [
-    # 2 Renkli (15)
+    # 2 Renkli (14)
     {"code": "094", "count": 2, "name": "Dusky Green & Ivory Buff", "colors": ["#093C3B", "#CBB691"]},
     {"code": "057", "count": 2, "name": "Taupe Brown & Slate Color", "colors": ["#632845", "#21283A"]},
     {"code": "109", "count": 2, "name": "Pale Lemon Yellow & Blackish Olive", "colors": ["#D9CB9C", "#3F453B"]},
     {"code": "070", "count": 2, "name": "Lincoln Green & Raw Sienna", "colors": ["#44432B", "#B75312"]},
     {"code": "052", "count": 2, "name": "Deep Prussian Blue & Warm Cream", "colors": ["#12263A", "#EAE2D0"]},
-    {"code": "038", "count": 2, "name": "Diamine Green & Deep Lyons Blue", "colors": ["#116323", "#0F2B8E"]},
-    {"code": "073", "count": 2, "name": "Rainette Green & Pale Raw Umber", "colors": ["#696F4A", "#5B301F"]},
+    {"code": "088", "count": 2, "name": "Prussian Blue & Buff", "colors": ["#1D3557", "#E6D5B8"]},
     {"code": "097", "count": 2, "name": "Corinthian Pink & Etruscan Red", "colors": ["#CCA4B8", "#B33621"]},
     {"code": "081", "count": 2, "name": "Dark Olive & Warm Sand", "colors": ["#2B3323", "#E3D5BE"]},
     {"code": "096", "count": 2, "name": "Indigo & Pale Parchment", "colors": ["#1B264F", "#EDE6D6"]},
     {"code": "113", "count": 2, "name": "Seashell Pink & Vandyke Brown", "colors": ["#D1BCB4", "#3B281D"]},
     {"code": "120", "count": 2, "name": "Cameo Pink & Pompeian Red", "colors": ["#BEA3AD", "#86101D"]},
     {"code": "069", "count": 2, "name": "Black & Warm Gray", "colors": ["#161518", "#8F9097"]},
-    {"code": "098", "count": 2, "name": "Madder Brown & Violet Blue", "colors": ["#6A1D15", "#2D2F65"]},
+    {"code": "104", "count": 2, "name": "Deep Slate Green & Cream", "colors": ["#1F3A34", "#EFE8D8"]},
     {"code": "079", "count": 2, "name": "Green Blue & Madder Brown", "colors": ["#1E6F83", "#5C1E18"]},
 
     # 3 Renkli (9)
@@ -39,12 +38,13 @@ WADA_THEMES = [
     {"code": "146", "count": 3, "name": "Khaki, Diamine Green & Deep Grayish Olive", "colors": ["#B26D0A", "#115D1D", "#4F4329"]},
     {"code": "245", "count": 3, "name": "Oil Green, Slate Color & Dark Tyrian Blue", "colors": ["#D3D6E2", "#656D0E", "#D4D8E3"]},
     {"code": "150", "count": 3, "name": "Seashell Pink, Citron Yellow & Glaucous Green", "colors": ["#D1BBB5", "#98950E", "#9AB3BB"]},
-    {"code": "176", "count": 3, "name": "Calamine Blue, Hermosa Pink & Seashell Pink", "colors": ["#6DAEC0", "#CBAFC4", "#CEBBB4"]},
-    {"code": "223", "count": 3, "name": "Light Brown Drab, Ochraceous Salmon & Turquoise Green", "colors": ["#958288", "#B58B68", "#A8C0BC"]},
-    {"code": "183", "count": 3, "name": "Vernonia Purple, Red Violet & Deep Violet", "colors": ["#60273D", "#381444", "#505062"]},
+    {"code": "162", "count": 3, "name": "Dark Teal, Warm Cream & Burnt Sienna", "colors": ["#144552", "#F1ECE1", "#B85028"]},
+    {"code": "194", "count": 3, "name": "Charcoal, Pale Sand & Cerulean", "colors": ["#222629", "#E8DFC8", "#2B6CB0"]},
+    {"code": "211", "count": 3, "name": "Deep Plum, Ivory & Sage Green", "colors": ["#3B1D36", "#F3EFE6", "#6B8E7B"]},
     {"code": "203", "count": 3, "name": "Vinaceous Cinnamon, Lincoln Green & Pale Lemon Yellow", "colors": ["#C08F7A", "#424020", "#D3C89F"]},
 
-    # 4 Renkli (6)
+    # 4 Renkli (7)
+    {"code": "038B", "count": 4, "name": "Diamine Green, Deep Lyons Blue, Warm Cream & Soft Sand", "colors": ["#116323", "#0F2B8E", "#F4EFE4", "#DFD3BC"]},
     {"code": "290", "count": 4, "name": "Lincoln Green, Victoris Lake, Pale Lemon Yellow & Cobalt Green", "colors": ["#3E3C23", "#4F2A31", "#D0C797", "#8EB199"]},
     {"code": "260", "count": 4, "name": "Old Rose, Sea Green, Glaucous Green & Vinaceous Cinnamon", "colors": ["#A85266", "#2E9588", "#A6B5B7", "#C59788"]},
     {"code": "280", "count": 4, "name": "Lincoln Green, Taupe Brown, Eugenia Red & Laelia Pink", "colors": ["#404022", "#613244", "#AB393E", "#AD85A3"]},
