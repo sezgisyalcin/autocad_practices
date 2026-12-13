@@ -33,7 +33,7 @@ WADA_THEMES = [
     {"code": "079", "count": 2, "name": "Green Blue & Madder Brown", "colors": ["#1E6F83", "#5C1E18"]},
 
     # 3 Renkli (10)
-    {"code": "DARK", "count": 3, "name": "Koyu Tema — Black, Soft Ivory & Ice Cyan", "colors": ["#090A0C", "#F5F3EE", "#A8DADC"]},
+    {"code": "DARK", "count": 3, "name": "Black, Soft Ivory & Ice Cyan", "colors": ["#090A0C", "#F5F3EE", "#A8DADC"]},
     {"code": "216", "count": 3, "name": "Jasper Red, Black & Green", "colors": ["#C34018", "#1A181F", "#2C6B4B"]},
     {"code": "155", "count": 3, "name": "Benzol Green, Jasper Red & Deep Indigo", "colors": ["#036A6F", "#C43914", "#1E1A1C"]},
     {"code": "146", "count": 3, "name": "Khaki, Diamine Green & Deep Grayish Olive", "colors": ["#B26D0A", "#115D1D", "#4F4329"]},
@@ -423,6 +423,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       background: var(--accent);
       color: var(--accent-contrast);
     }
+    .font-controls {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
     .font-controls button {
       border: 1px solid var(--border);
       background: var(--bg);
@@ -431,6 +437,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       padding: 5px 10px;
       cursor: pointer;
       font-weight: 700;
+    }
+    .font-controls button.dark-theme-btn.is-active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
     }
     section.block {
       margin: 28px 0;
@@ -691,6 +702,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <button type="button" onclick="setFontSize(0.92)">A-</button>
         <button type="button" onclick="setFontSize(1.0)">A</button>
         <button type="button" onclick="setFontSize(1.15)">A+</button>
+        <button type="button" id="dark-theme-toggle" class="dark-theme-btn" onclick="toggleDarkTheme()">Dark Theme</button>
       </div>
     </div>
   </nav>
@@ -709,10 +721,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <button type="button" class="btn" onclick="applyRandomWadaTheme()">Rastgele Tema (R)</button>
       </div>
       <div class="wada-filter-bar" role="group" aria-label="Renk sayısına göre filtrele">
-        <button type="button" class="btn" data-wada-filter="all" onclick="setWadaFilter('all')">Tümü (30)</button>
-        <button type="button" class="btn secondary" data-wada-filter="2" onclick="setWadaFilter('2')">2 Renkli (15)</button>
-        <button type="button" class="btn secondary" data-wada-filter="3" onclick="setWadaFilter('3')">3 Renkli (9)</button>
-        <button type="button" class="btn secondary" data-wada-filter="4" onclick="setWadaFilter('4')">4 Renkli (6)</button>
+        <button type="button" class="btn" data-wada-filter="all" onclick="setWadaFilter('all')">Tümü (31)</button>
+        <button type="button" class="btn secondary" data-wada-filter="2" onclick="setWadaFilter('2')">2 Renkli (14)</button>
+        <button type="button" class="btn secondary" data-wada-filter="3" onclick="setWadaFilter('3')">3 Renkli (10)</button>
+        <button type="button" class="btn secondary" data-wada-filter="4" onclick="setWadaFilter('4')">4 Renkli (7)</button>
       </div>
       <div class="wada-grid" id="wada-theme-grid"></div>
     </section>
@@ -901,7 +913,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     </section>
   </main>
 
-<footer class="site-footer">
+  <footer class="site-footer">
     Website Belongs to Sezgi Yalçın · Created as a Learning Project
   </footer>
 
@@ -912,7 +924,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     const ACADEMIC_SOURCES_DATA = {{ academic_sources_json | safe }};
 
     const WADA_STORAGE_KEY = "wada_selected_theme_code";
+    const DARK_THEME_STORAGE_KEY = "standalone_dark_theme_enabled";
+
     let activeWadaCode = localStorage.getItem(WADA_STORAGE_KEY) || "094";
+    let isDarkThemeActive = localStorage.getItem(DARK_THEME_STORAGE_KEY) === "true";
     let activeWadaFilter = "all";
 
     let activeCmdKey = COMMANDS_DATA[0].key;
@@ -947,10 +962,58 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${bl.toString(16).padStart(2, "0")}`.toUpperCase();
     }
 
-    function applyWadaTheme(code) {
+    function syncDarkThemeButton() {
+      const btn = document.getElementById("dark-theme-toggle");
+      if (!btn) return;
+      btn.classList.toggle("is-active", isDarkThemeActive);
+      btn.textContent = isDarkThemeActive ? "Dark Theme: Açık" : "Dark Theme";
+      btn.setAttribute("aria-pressed", String(isDarkThemeActive));
+    }
+
+    function applyStandaloneDarkTheme() {
+      const root = document.documentElement;
+      root.style.setProperty("--bg", "#050505");
+      root.style.setProperty("--surface", "#0D0F12");
+      root.style.setProperty("--surface-alt", "#14171D");
+      root.style.setProperty("--ink", "#F5F3EE");
+      root.style.setProperty("--muted", "#C4C9D4");
+      root.style.setProperty("--accent", "#A8DADC");
+      root.style.setProperty("--accent-contrast", "#050505");
+      root.style.setProperty("--accent-soft", "rgba(168, 220, 222, 0.14)");
+      root.style.setProperty("--border", "rgba(245, 243, 238, 0.18)");
+      syncDarkThemeButton();
+    }
+
+    function toggleDarkTheme() {
+      isDarkThemeActive = !isDarkThemeActive;
+      localStorage.setItem(DARK_THEME_STORAGE_KEY, String(isDarkThemeActive));
+      if (isDarkThemeActive) {
+        applyStandaloneDarkTheme();
+      } else {
+        applyWadaTheme(activeWadaCode, { keepDarkTheme: false });
+      }
+    }
+
+    function applyWadaTheme(code, options = {}) {
       const theme = WADA_THEMES_DATA.find((t) => t.code === code) || WADA_THEMES_DATA[0];
       activeWadaCode = theme.code;
       localStorage.setItem(WADA_STORAGE_KEY, activeWadaCode);
+
+      if (!options.keepDarkTheme && isDarkThemeActive) {
+        isDarkThemeActive = false;
+        localStorage.setItem(DARK_THEME_STORAGE_KEY, "false");
+      }
+
+      document.getElementById("wada-active-label").textContent = `#${theme.code} — ${theme.name}`;
+      document.getElementById("wada-active-swatches").innerHTML = theme.colors
+        .map((hex) => `<span style="background-color:${hex}" title="${hex}"></span>`)
+        .join("");
+
+      if (isDarkThemeActive) {
+        applyStandaloneDarkTheme();
+        renderWadaGrid();
+        return;
+      }
 
       const byLumDesc = [...theme.colors].sort((a, b) => luminance(b) - luminance(a));
       const byLumAsc = [...theme.colors].sort((a, b) => luminance(a) - luminance(b));
@@ -978,11 +1041,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       root.style.setProperty("--accent-soft", accentSoft);
       root.style.setProperty("--border", border);
 
-      document.getElementById("wada-active-label").textContent = `#${theme.code} — ${theme.name}`;
-      document.getElementById("wada-active-swatches").innerHTML = theme.colors
-        .map((hex) => `<span style="background-color:${hex}" title="${hex}"></span>`)
-        .join("");
-
+      syncDarkThemeButton();
       renderWadaGrid();
     }
 
@@ -1006,7 +1065,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
       grid.innerHTML = items
         .map((theme) => {
-          const activeClass = theme.code === activeWadaCode ? "is-active" : "";
+          const activeClass = !isDarkThemeActive && theme.code === activeWadaCode ? "is-active" : "";
           const swatches = theme.colors
             .map((hex) => `<div style="background-color:${hex}"></div>`)
             .join("");
@@ -1207,7 +1266,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       renderAcademicSources();
     }
 
-    applyWadaTheme(activeWadaCode);
+    applyWadaTheme(activeWadaCode, { keepDarkTheme: isDarkThemeActive });
     renderCommandButtons();
     renderCommandDetail();
     renderPracticeButtons();
