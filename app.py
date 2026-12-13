@@ -33,7 +33,7 @@ WADA_THEMES = [
     {"code": "079", "count": 2, "name": "Green Blue & Madder Brown", "colors": ["#1E6F83", "#5C1E18"]},
 
     # 3 Renkli (10)
-    {"code": "DARK", "count": 3, "name": "Koyu Tema — Pitch Black, Charcoal & Soft Ivory", "colors": ["#0D0E11", "#1B1D22", "#F1EFEA"]},
+    {"code": "DARK", "count": 3, "name": "Koyu Tema — Black, Soft Ivory & Ice Cyan", "colors": ["#090A0C", "#F5F3EE", "#A8DADC"]},
     {"code": "216", "count": 3, "name": "Jasper Red, Black & Green", "colors": ["#C34018", "#1A181F", "#2C6B4B"]},
     {"code": "155", "count": 3, "name": "Benzol Green, Jasper Red & Deep Indigo", "colors": ["#036A6F", "#C43914", "#1E1A1C"]},
     {"code": "146", "count": 3, "name": "Khaki, Diamine Green & Deep Grayish Olive", "colors": ["#B26D0A", "#115D1D", "#4F4329"]},
