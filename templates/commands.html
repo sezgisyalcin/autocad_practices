@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Komutlar — AutoCAD &amp; AutoLISP</title>
+  <title>Komutlar — AutoCAD &amp; AutoLISP Öğrenme Günlerim</title>
   <style>
     :root {
       --font-scale: 1;
@@ -46,11 +46,6 @@
       padding: 0.85rem 1.25rem;
       background-color: var(--surface);
       border-bottom: 2px solid var(--accent);
-    }
-
-    .brand {
-      font-weight: 700;
-      font-size: 1.12em;
     }
 
     .site-nav, .controls, .filter-bar {
@@ -97,24 +92,41 @@
     .container {
       max-width: 1160px;
       margin: 0 auto;
-      padding: 1.5rem 1.25rem 3rem;
+      padding: 1.5rem 1.25rem 2.5rem;
     }
 
-    .hero {
+    .title-box {
       background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 5px solid var(--accent);
-      border-radius: 8px;
-      padding: 1.25rem 1.5rem;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.35rem 1.5rem;
       margin-bottom: 1.25rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
     }
 
-    .hero h1 {
-      margin: 0 0 0.4rem;
-      font-size: 1.55em;
+    .title-box-tag {
+      align-self: flex-start;
+      font-size: 0.78em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--bg);
+      border: 1px solid var(--accent);
+      color: var(--accent);
     }
 
-    .hero p {
+    .title-box h1 {
+      margin: 0;
+      font-size: 1.65em;
+      line-height: 1.25;
+    }
+
+    .title-box p {
       margin: 0;
       color: var(--muted);
     }
@@ -202,12 +214,20 @@
     .note {
       color: var(--muted);
     }
+
+    .site-footer {
+      max-width: 1160px;
+      margin: 2rem auto 0;
+      padding: 1.15rem 1.25rem 2rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.9em;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
   <header class="top-bar" role="banner">
-    <div class="brand">Mimarlık · AutoCAD &amp; AutoLISP</div>
-
     <nav class="site-nav" aria-label="Sayfa geçişleri">
       <a class="nav-link" href="/">Ana Sayfa</a>
       <a class="nav-link current" href="/commands">Komutlar</a>
@@ -225,8 +245,9 @@
   </header>
 
   <main class="container">
-    <section class="hero">
-      <h1>AutoCAD ve AutoLISP Komut Rehberi</h1>
+    <section class="title-box" aria-label="Komutlar sayfa başlığı">
+      <span class="title-box-tag">Komut Sözlüğü · Kısayol &amp; Parantez Rehberi</span>
+      <h1>AutoCAD &amp; AutoLISP Öğrenme Günlerim — Komutlar</h1>
       <p>
         Çizim, düzenleme, katman/koordinat yönetimi ve AutoLISP betik ifadelerinin söz dizimi ile mimari çizimdeki kullanım karşılıkları.
       </p>
@@ -259,8 +280,11 @@
     </section>
   </main>
 
+  <footer class="site-footer" role="contentinfo">
+    Website Belongs to Sezgi Yalçın | Created for Learning
+  </footer>
+
   <script>
-    // index.html ile aynı tema paletleri ve localStorage tercihleri
     const THEMES = [
       { id: 1, light: { bg: "#F4F6FA", surface: "#FFFFFF", text: "#1D2432", accent: "#4F6D7A" }, dark: { bg: "#12161F", surface: "#1B2130", text: "#E6ECF5", accent: "#7EA1B2" } },
       { id: 2, light: { bg: "#F6F5F4", surface: "#FFFFFF", text: "#1E2022", accent: "#9E2A2B" }, dark: { bg: "#141517", surface: "#1E2024", text: "#EFECE9", accent: "#D9534F" } },
