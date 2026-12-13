@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import math
 import re
 from flask import Flask, Response, render_template_string, request
@@ -171,7 +170,7 @@ LISP_FUNCTIONS = [
         "items": [
             ("(defun c:KOMUT () ...)", "Komut satırından doğrudan çalıştırılabilen yeni bir AutoCAD komutu tanımlar."),
             ("(setq ad deger)", "Değişkene sayı, nokta, metin veya seçim kümesi atar."),
-            ("(getvar \"SYSvar\") / (setvar ...)", "OSMODE, CLAYER veya FILLETRAD gibi sistem değişkenlerini okur ve günceller."),
+            ('(getvar "SYSvar") / (setvar ...)', "OSMODE, CLAYER veya FILLETRAD gibi sistem değişkenlerini okur ve günceller."),
             ("(getpoint) / (getreal) / (getstring)", "Kullanıcıdan nokta, ondalık ölçü veya metin girdisi alır; (princ) ile temiz çıkış verir."),
         ],
     },
@@ -301,7 +300,6 @@ LISP_TEMPLATES = [
 ]
 
 COMMANDS = [
-    # Çizim & Geometri
     {
         "name": "LINE",
         "alias": "L",
@@ -314,7 +312,7 @@ COMMANDS = [
             ("Köşelerin kapanmaması", "Göz kararı bitiş seçimi yapıldığında uçlar arasında mikro boşluk kalır.", "Endpoint yakalama (OSNAP) veya Close/bağlantı noktası kullanın."),
             ("Eğik çıkan yatay/düşey çizgiler", "Ortho kapalıyken veya yanlış koordinat girildiğinde açı sapar.", "F8 ile Ortho modunu açın ya da kutupsal/açılı değer girin."),
         ],
-        "next_steps": ["JOIN", "TRIM", "OFFSET", "DIMLINEAR"],
+        "next_steps": ["JOIN", "TRIM", "OFFSET", "DIM / DIMCONTINUE / DIMBASELINE"],
     },
     {
         "name": "CIRCLE",
@@ -419,7 +417,7 @@ COMMANDS = [
         "errors": [
             ("Sonsuz doğruların görünümde kalabalık yapması", "Çizim boyunca uzandıkları için pafta veya yakın planda dikkat dağıtabilir.", "İş bittiğinde silin veya YARDIMCI katmanında tutup gizleyin."),
         ],
-        "next_steps": ["OFFSET", "TRIM", "LAYISO", "PURGE"],
+        "next_steps": ["OFFSET", "TRIM", "LAYISO / LAYUNISO", "PURGE"],
     },
     {
         "name": "RAY",
@@ -432,7 +430,7 @@ COMMANDS = [
         "errors": [
             ("Yönün ters tarafa gitmesi", "İkinci nokta başlangıcın gerisinde seçildiğinde ışın ters yöne uzanır.", "İkinci noktayı hedef yönde net bir referansla seçin."),
         ],
-        "next_steps": ["TRIM", "EXTEND", "ERASE", "LAYISO"],
+        "next_steps": ["TRIM", "EXTEND", "ERASE", "LAYISO / LAYUNISO"],
     },
     {
         "name": "BOUNDARY",
@@ -447,7 +445,6 @@ COMMANDS = [
         ],
         "next_steps": ["OFFSET", "HATCH", "AREA", "LIST"],
     },
-    # Düzenleme & Dönüştürme
     {
         "name": "MOVE",
         "alias": "M",
@@ -459,7 +456,7 @@ COMMANDS = [
         "errors": [
             ("Rastgele noktadan tutmak", "Köşe veya orta nokta yerine boşluktan tutulduğunda hizalama şaşar.", "OSNAP ile Endpoint, Midpoint veya Intersection yakalayın."),
         ],
-        "next_steps": ["ALIGN", "DIST", "DIMLINEAR", "UNDO"],
+        "next_steps": ["ALIGN", "DIST", "DIM / DIMCONTINUE / DIMBASELINE", "UNDO"],
     },
     {
         "name": "COPY",
@@ -485,7 +482,7 @@ COMMANDS = [
         "errors": [
             ("Dönüş açısının ters yönde olması", "Pozitif açı saat yönünün tersine (CCW) döner.", "Saat yönü için eksi açı veya Reference (R) seçeneğini kullanın."),
         ],
-        "next_steps": ["ALIGN", "DIMANGULAR", "MOVE", "UNDO"],
+        "next_steps": ["ALIGN", "DIM / DIMCONTINUE / DIMBASELINE", "MOVE", "UNDO"],
     },
     {
         "name": "MIRROR",
@@ -511,7 +508,7 @@ COMMANDS = [
         "errors": [
             ("Birim farkını çarpan sanmak", "Örneğin cm çizilmiş bir nesneyi m'ye çevirirken 0.01 çarpanını doğru vermek gerekir.", "Bilinen bir kenarı Reference (R) ile hedef boya eşitlemek hatayı azaltır."),
         ],
-        "next_steps": ["DIST", "DIMLINEAR", "ALIGN", "UNDO"],
+        "next_steps": ["DIST", "DIM / DIMCONTINUE / DIMBASELINE", "ALIGN", "UNDO"],
     },
     {
         "name": "STRETCH",
@@ -524,12 +521,12 @@ COMMANDS = [
         "errors": [
             ("Nesnenin tamamını pencere içine almak", "Tamamı seçilen nesneler esnemez, olduğu gibi taşınır.", "Yalnızca hareket edecek uç/köşeleri sağdan sola (Crossing) seçin."),
         ],
-        "next_steps": ["DIST", "DIMLINEAR", "MOVE", "UNDO"],
+        "next_steps": ["DIST", "DIM / DIMCONTINUE / DIMBASELINE", "MOVE", "UNDO"],
     },
     {
         "name": "OFFSET",
         "alias": "O",
-        "category": "Düzenleme & Geometri",
+        "category": "Düzenleme & Dönüştürme",
         "summary": "Çizgi, yay, çember veya Polyline'a paralel/eşmerkezli kopya hatlar oluşturur.",
         "before_label": "Tek hat / sınır",
         "after_label": "Paralel / ofset hat",
@@ -589,7 +586,7 @@ COMMANDS = [
         "errors": [
             ("İlk ve ikinci pah mesafesinin karıştırılması", "Asimetrik pahda hangi çizgiye hangi mesafenin uygulandığı sıraya bağlıdır.", "Distance değerlerini sırayla kontrol ederek seçin."),
         ],
-        "next_steps": ["FILLET", "JOIN", "DIMLINEAR", "UNDO"],
+        "next_steps": ["FILLET", "JOIN", "DIM / DIMCONTINUE / DIMBASELINE", "UNDO"],
     },
     {
         "name": "JOIN",
@@ -693,7 +690,7 @@ COMMANDS = [
         "errors": [
             ("Yanlış özelliklerin de aktarılması", "Settings seçeneğiyle hangi özelliklerin kopyalanacağı sınırlandırılabilir.", "MA komutunda S (Settings) ile aktarılacak özellikleri kontrol edin."),
         ],
-        "next_steps": ["LAYER", "LAYISO", "PURGE", "UNDO"],
+        "next_steps": ["LAYER", "LAYISO / LAYUNISO", "PURGE", "UNDO"],
     },
     {
         "name": "ERASE",
@@ -706,9 +703,8 @@ COMMANDS = [
         "errors": [
             ("Yanlışlıkla önemli çizgiyi silmek", "Hızlı seçimde komşu çizgi veya altlık dahil edilebilir.", "OOPS yazarak son silinen nesneyi veya U/UNDO ile işlemi geri alın."),
         ],
-        "next_steps": ["UNDO", "OVERKILL", "PURGE", "ZOOM"],
+        "next_steps": ["UNDO", "OVERKILL", "PURGE", "ZOOM / PAN"],
     },
-    # Seçim, Ölçüm & Rölöve
     {
         "name": "SELECT",
         "alias": "—",
@@ -733,7 +729,7 @@ COMMANDS = [
         "errors": [
             ("Yakalama noktası açmadan ölçmek", "Serbest tıklamada ölçü birkaç birim sapabilir.", "Endpoint, Midpoint veya Intersection açıkken ölçüm alın."),
         ],
-        "next_steps": ["DIMLINEAR", "DIMALIGNED", "MOVE", "SCALE"],
+        "next_steps": ["DIM / DIMCONTINUE / DIMBASELINE", "MOVE", "SCALE"],
     },
     {
         "name": "ID",
@@ -746,7 +742,7 @@ COMMANDS = [
         "errors": [
             ("UCS (Kullanıcı Koordinat Sistemi) farkı", "Çizim farklı bir UCS altında açıldıysa koordinatlar beklenenden farklı okunabilir.", "Gerekirse WCS (World) koordinat sistemini kontrol edin."),
         ],
-        "next_steps": ["DIST", "MTEXT", "MLEADER", "LIST"],
+        "next_steps": ["DIST", "MTEXT / TEXT", "MLEADER", "LIST"],
     },
     {
         "name": "AREA",
@@ -759,7 +755,7 @@ COMMANDS = [
         "errors": [
             ("Açık konturda hatalı/eksik alan", "Noktalar sırayla verilmez veya son nokta kapanmazsa sonuç yanıltıcı olabilir.", "Kapalı Polyline için Object seçeneğini kullanın."),
         ],
-        "next_steps": ["BOUNDARY", "HATCH", "MTEXT", "LIST"],
+        "next_steps": ["BOUNDARY", "HATCH", "MTEXT / TEXT", "LIST"],
     },
     {
         "name": "LIST",
@@ -774,7 +770,6 @@ COMMANDS = [
         ],
         "next_steps": ["MATCHPROP", "LAYER", "DIST", "PURGE"],
     },
-    # Katman, Sunum, Pafta & Temizlik
     {
         "name": "LAYER",
         "alias": "LA",
@@ -786,7 +781,7 @@ COMMANDS = [
         "errors": [
             ("Her şeyi 0 katmanında çizmek", "Tüm çizim tek katmanda kalırsa kalınlık, renk ve rölöve ayrımı bozulur.", "DUVAR, AKS, OLCU gibi anlamlı katmanlar oluşturun."),
         ],
-        "next_steps": ["LAYISO", "MATCHPROP", "PURGE", "PLOT"],
+        "next_steps": ["LAYISO / LAYUNISO", "MATCHPROP", "PURGE", "LAYOUT / PAGESETUP / PLOT"],
     },
     {
         "name": "LAYISO / LAYUNISO",
@@ -851,7 +846,7 @@ COMMANDS = [
         "errors": [
             ("Dosya yolunun kırılması", "Referans dosya taşındığında veya adı değiştiğinde bağlantı kopar.", "Relative path kullanın ve dosya konumunu düzenli tutun."),
         ],
-        "next_steps": ["ALIGN", "LAYISO", "PLOT", "PURGE"],
+        "next_steps": ["ALIGN", "LAYISO / LAYUNISO", "LAYOUT / PAGESETUP / PLOT", "PURGE"],
     },
     {
         "name": "MTEXT / TEXT",
@@ -864,7 +859,7 @@ COMMANDS = [
         "errors": [
             ("Yazı yüksekliğinin ölçeğe uymaması", "Birim ve ölçek farkı nedeniyle yazı dev gibi veya okunamayacak kadar küçük çıkabilir.", "Çizim ölçeğine uygun metin yüksekliği ve stili belirleyin."),
         ],
-        "next_steps": ["MLEADER", "MOVE", "MATCHPROP", "PLOT"],
+        "next_steps": ["MLEADER", "MOVE", "MATCHPROP", "LAYOUT / PAGESETUP / PLOT"],
     },
     {
         "name": "MLEADER",
@@ -877,7 +872,7 @@ COMMANDS = [
         "errors": [
             ("Ok yönünün ters veya karışık olması", "Landing ve ok ucu sırası yanlış seçildiğinde çizgi kırılması bozulur.", "Önce ok ucunu, sonra metin tarafını belirleyin."),
         ],
-        "next_steps": ["MTEXT", "MATCHPROP", "PLOT", "LAYER"],
+        "next_steps": ["MTEXT / TEXT", "MATCHPROP", "LAYOUT / PAGESETUP / PLOT", "LAYER"],
     },
     {
         "name": "DIM / DIMCONTINUE / DIMBASELINE",
@@ -890,7 +885,7 @@ COMMANDS = [
         "errors": [
             ("Ölçü çizgilerinin çizimle üst üste binmesi", "Ölçü çizgisi yeterince dışa ötelenmezse duvar ve yazı karışır.", "Ölçüleri OLCU katmanında ve uygun mesafede hizalayın."),
         ],
-        "next_steps": ["DIST", "LAYER", "PLOT", "PURGE"],
+        "next_steps": ["DIST", "LAYER", "LAYOUT / PAGESETUP / PLOT", "PURGE"],
     },
     {
         "name": "REVCLOUD",
@@ -903,7 +898,7 @@ COMMANDS = [
         "errors": [
             ("Yay boyutunun ölçeğe göre çok büyük/küçük kalması", "Arc length ayarı çizim birimine uymazsa bulut çok kaba veya sık görünür.", "Komut içindeki Arc length seçeneğiyle yay boyunu ayarlayın."),
         ],
-        "next_steps": ["MLEADER", "MTEXT", "LAYER", "PLOT"],
+        "next_steps": ["MLEADER", "MTEXT / TEXT", "LAYER", "LAYOUT / PAGESETUP / PLOT"],
     },
     {
         "name": "PURGE",
@@ -916,7 +911,7 @@ COMMANDS = [
         "errors": [
             ("Aktif veya kullanılan öğelerin silinmeye çalışılması", "Kullanımda olan katman veya bloklar PURGE listesinde seçilemez.", "Önce silmek istediğiniz öğeyi çizimden kaldırın, sonra PURGE çalıştırın."),
         ],
-        "next_steps": ["OVERKILL", "REGEN", "ZOOM", "PLOT"],
+        "next_steps": ["OVERKILL", "REGEN", "ZOOM / PAN", "LAYOUT / PAGESETUP / PLOT"],
     },
     {
         "name": "OVERKILL",
@@ -942,7 +937,7 @@ COMMANDS = [
         "errors": [
             ("Aşırı büyük çizimlerde sık tekrarlamak", "Çok yoğun dosyalarda her adımda REGEN yapmak vakit alabilir.", "Yalnızca görünüm veya ölçek/çizgi tipi sonrası gerektiğinde kullanın."),
         ],
-        "next_steps": ["ZOOM", "PLOT", "PURGE", "LAYER"],
+        "next_steps": ["ZOOM / PAN", "LAYOUT / PAGESETUP / PLOT", "PURGE", "LAYER"],
     },
     {
         "name": "ZOOM / PAN",
@@ -955,7 +950,7 @@ COMMANDS = [
         "errors": [
             ("Çizimin çok uzakta kaybolması", "Uzakta kalmış tek bir nokta yüzünden Zoom Extents çok geniş açılabilir.", "Gereksiz uzak nesneleri silip Z → E ile tekrar kontrol edin."),
         ],
-        "next_steps": ["REGEN", "LAYOUT", "PLOT", "DIST"],
+        "next_steps": ["REGEN", "LAYOUT / PAGESETUP / PLOT", "DIST"],
     },
     {
         "name": "LAYOUT / PAGESETUP / PLOT",
@@ -968,7 +963,7 @@ COMMANDS = [
         "errors": [
             ("Fit to paper seçilip ölçeğin bozulması", "Mimari ölçekli paftada 'Fit to paper' işaretlenirse çizim ölçeği (örneğin 1:100) değişir.", "Ölçekli çıktı için sabit ölçek oranı ve kalem/CTB ayarını doğrulayın."),
         ],
-        "next_steps": ["LAYOUT", "MTEXT", "MLEADER", "DIM"],
+        "next_steps": ["MTEXT / TEXT", "MLEADER", "DIM / DIMCONTINUE / DIMBASELINE"],
     },
     {
         "name": "UNDO",
@@ -1008,6 +1003,11 @@ ACADEMIC_REFERENCES = [
         "diagram": "lisp",
     },
 ]
+
+
+def _slugify_anchor(label: str) -> str:
+    cleaned = re.sub(r"[^a-zA-Z0-9]+", "-", label.strip().lower()).strip("-")
+    return f"cmd-{cleaned or 'item'}"
 
 
 def build_svg(mode: str, accent: str, ink: str, muted: str, soft: str) -> str:
@@ -1136,7 +1136,7 @@ def render_lisp_code(slug: str, params: dict) -> str:
             '  (make-layer "ROLOVE_NOT" 5 "Continuous")\n'
             '  (make-layer "YARDIMCI" 252 "DASHED")'
             if include_rolove
-            else '  ; ROLOVE_NOT ve YARDIMCI secilmedi'
+            else "  ; ROLOVE_NOT ve YARDIMCI secilmedi"
         )
         code = code.replace("__ROLOVE_LAYERS__", rolove_block).replace("__ACTIVE_LAYER__", active)
 
@@ -1210,7 +1210,6 @@ HTML_TEMPLATE = """<!doctype html>
     .subtitle { color: var(--muted); margin: 0; }
     .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-start; }
 
-    /* Tema Seçici Kartları ("DARK" ibaresi olmadan) */
     .theme-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     .theme-card {
       border: 1px solid var(--border);
@@ -1357,7 +1356,6 @@ HTML_TEMPLATE = """<!doctype html>
   </header>
 
   <main class="container">
-    <!-- Ölçek / Birim ve Açı / Koordinat İpuçları -->
     <section>
       <h2>Ölçek / Birim Dönüştürme ve Koordinat İpuçları</h2>
       <div class="grid-2">
@@ -1380,7 +1378,6 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
     </section>
 
-    <!-- Katman Şablonu -->
     <section>
       <h2>Katman Şablonu</h2>
       <div class="card">
@@ -1407,7 +1404,6 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
     </section>
 
-    <!-- AutoCAD Komutları -->
     <section id="komutlar">
       <h2>AutoCAD Komutları</h2>
       <div class="filter-row">
@@ -1420,7 +1416,7 @@ HTML_TEMPLATE = """<!doctype html>
 
       <div class="grid-3" id="commandGrid">
         {% for cmd in commands %}
-          <article class="card cmd-card" id="cmd-{{ cmd.name|replace(' ', '')|replace('/', '')|replace('*', '') }}" data-cat="{{ cmd.category }}" data-search="{{ (cmd.name ~ ' ' ~ cmd.alias ~ ' ' ~ cmd.summary)|lower }}">
+          <article class="card cmd-card" id="{{ slugify_anchor(cmd.name) }}" data-cat="{{ cmd.category }}" data-search="{{ (cmd.name ~ ' ' ~ cmd.alias ~ ' ' ~ cmd.summary)|lower }}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
               <h3 style="margin:0;">{{ cmd.name }}</h3>
               <span class="badge">Kısayol: {{ cmd.alias }}</span>
@@ -1448,7 +1444,7 @@ HTML_TEMPLATE = """<!doctype html>
               <strong style="font-size:0.85rem;">Komuttan Sonra Ne Gelir?</strong>
               <div class="next-links">
                 {% for nxt in cmd.next_steps %}
-                  <a class="next-pill" href="#cmd-{{ nxt|replace(' ', '')|replace('/', '')|replace('*', '') }}">{{ nxt }}</a>
+                  <a class="next-pill" href="#{{ slugify_anchor(nxt) }}">{{ nxt }}</a>
                 {% endfor %}
               </div>
             </div>
@@ -1457,7 +1453,6 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
     </section>
 
-    <!-- Komut Kısayolları -->
     <section>
       <h2>Komut Kısayolları</h2>
       <div class="shortcut-grid">
@@ -1478,7 +1473,6 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
     </section>
 
-    <!-- Çizim Temizliği & Hata Ayıklama -->
     <section>
       <h2>Çizim Temizliği &amp; Hata Ayıklama</h2>
       <div class="card">
@@ -1491,7 +1485,6 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
     </section>
 
-    <!-- AutoLISP Alanı -->
     <section id="autolisp">
       <h2>AutoLISP Fonksiyonları, Parametre Deneme ve .lsp İndirme</h2>
 
@@ -1508,9 +1501,9 @@ HTML_TEMPLATE = """<!doctype html>
           <h3>Temel AutoLISP Fonksiyonları</h3>
           {% for grp in lisp_functions %}
             <div style="margin-bottom:8px;">
-              <strong style="font-size:0.88rem;color:var(--accent);">{{ grp.group }}</strong>
+              <strong style="font-size:0.88rem;color:var(--accent);">{{ grp["group"] }}</strong>
               <ul class="clean-list" style="margin-top:4px;">
-                {% for fn_name, fn_desc in grp.items %}
+                {% for fn_name, fn_desc in grp["items"] %}
                   <li style="font-size:0.86rem;"><code>{{ fn_name }}</code> — {{ fn_desc }}</li>
                 {% endfor %}
               </ul>
@@ -1532,24 +1525,24 @@ HTML_TEMPLATE = """<!doctype html>
         <form method="POST" action="/?theme={{ theme.id }}&template={{ active_template.slug }}#autolisp">
           <div class="filter-row">
             {% for p in active_template.params %}
-              {% if p.type == "select" %}
+              {% if p["type"] == "select" %}
                 <label>
-                  {{ p.label }}:
-                  <select name="{{ p.key }}">
-                    {% for opt in p.options %}
-                      <option value="{{ opt }}" {% if form_values.get(p.key, p.default) == opt %}selected{% endif %}>{{ opt }}</option>
+                  {{ p["label"] }}:
+                  <select name="{{ p['key'] }}">
+                    {% for opt in p["options"] %}
+                      <option value="{{ opt }}" {% if form_values.get(p["key"], p["default"]) == opt %}selected{% endif %}>{{ opt }}</option>
                     {% endfor %}
                   </select>
                 </label>
-              {% elif p.type == "checkbox" %}
+              {% elif p["type"] == "checkbox" %}
                 <label style="display:flex;align-items:center;gap:6px;">
-                  <input type="checkbox" name="{{ p.key }}" value="1" {% if form_values.get(p.key, p.default) %}checked{% endif %} />
-                  {{ p.label }}
+                  <input type="checkbox" name="{{ p['key'] }}" value="1" {% if form_values.get(p["key"], p["default"]) %}checked{% endif %} />
+                  {{ p["label"] }}
                 </label>
               {% else %}
                 <label>
-                  {{ p.label }}:
-                  <input type="number" step="{{ p.step }}" name="{{ p.key }}" value="{{ form_values.get(p.key, p.default) }}" style="width:120px;" />
+                  {{ p["label"] }}:
+                  <input type="number" step="{{ p['step'] }}" name="{{ p['key'] }}" value="{{ form_values.get(p['key'], p['default']) }}" style="width:120px;" />
                 </label>
               {% endif %}
             {% endfor %}
@@ -1571,7 +1564,6 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
     </section>
 
-    <!-- Akademik Kaynaklar -->
     <section>
       <h2>Akademik Kaynaklar (Rölöve ve Mimarlık Odaklı)</h2>
       <div class="grid-3">
@@ -1623,23 +1615,25 @@ HTML_TEMPLATE = """<!doctype html>
 """
 
 
-def _extract_params(slug: str, source_map: dict) -> dict:
+def _extract_params(slug: str, source_map) -> dict:
     tpl = next((t for t in LISP_TEMPLATES if t["slug"] == slug), LISP_TEMPLATES[0])
     values = {}
     for p in tpl["params"]:
+        key = p["key"]
+        default_val = p["default"]
         if p["type"] == "checkbox":
-            if isinstance(source_map, dict) and hasattr(source_map, "getlist"):
-                values[p["key"]] = p["key"] in source_map
+            if hasattr(source_map, "getlist"):
+                values[key] = key in source_map
             else:
-                raw = str(source_map.get(p["key"], "")).lower()
-                values[p["key"]] = raw in {"1", "true", "on", "yes"} if raw else bool(p["default"])
+                raw = str(source_map.get(key, "")).lower()
+                values[key] = raw in {"1", "true", "on", "yes"} if raw else bool(default_val)
         elif p["type"] == "number":
             try:
-                values[p["key"]] = float(source_map.get(p["key"], p["default"]))
+                values[key] = float(source_map.get(key, default_val))
             except (TypeError, ValueError):
-                values[p["key"]] = float(p["default"])
+                values[key] = float(default_val)
         else:
-            values[p["key"]] = str(source_map.get(p["key"], p["default"]))
+            values[key] = str(source_map.get(key, default_val))
     return values
 
 
@@ -1699,6 +1693,7 @@ def index():
         academic_refs=ACADEMIC_REFERENCES,
         build_svg=build_svg,
         build_academic_svg=build_academic_svg,
+        slugify_anchor=_slugify_anchor,
     )
 
 
