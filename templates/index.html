@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoCAD &amp; AutoLISP Komutları</title>
+  <title>AutoCAD &amp; AutoLISP Practices</title>
   <style>
     :root {
       --bg: {{ active_theme.bg }};
@@ -14,7 +14,7 @@
       --accent2: {{ active_theme.accent2 }};
       --border: {{ active_theme.border }};
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Calibri, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -225,9 +225,9 @@
 <body>
   <header>
     <div class="wrap nav-row">
-      <div class="brand">AutoCAD &amp; AutoLISP — 52 Komutlu Rehber</div>
+      <div class="brand">AutoCAD &amp; AutoLISP Practices</div>
       <nav>
-        <a href="#komutlar">52 Komut</a>
+        <a href="#komutlar">Komutlar</a>
         <a href="#autolisp">AutoLISP</a>
         <a href="#uygulamalar">Uygulamalar</a>
         <a href="#sozluk">Sözlük &amp; Alternatifler</a>
@@ -243,7 +243,7 @@
 
   <main class="wrap">
     <section id="komutlar">
-      <h2>52 AutoCAD Komutu</h2>
+      <h2>AutoCAD Komutları</h2>
       <p class="section-sub">Komut adı, kısayol (alias), adım adım kullanım, AutoLISP karşılığı, sık hatalar ve şematik çizim görselleri.</p>
       <div class="controls">
         <input id="searchInput" type="search" placeholder="Komut, kısayol veya açıklama ara (ör. TRIM, PLINE, Rölöve)..." />
@@ -405,7 +405,7 @@
 
   <footer>
     <div class="wrap">
-      Ortak Bilgi Havuzu · 52 AutoCAD Komutu, AutoLISP Rehberi, Uygulamalı Senaryolar ve Sanzo Wada Renk Temaları.
+      Website Belongs to Sezgi Yalçın | Created for Learning
     </div>
   </footer>
 
