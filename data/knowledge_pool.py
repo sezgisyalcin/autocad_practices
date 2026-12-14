@@ -1371,4 +1371,4 @@ WADA_THEMES = [{'id': 'wada-01',
 * **ICOMOS Charter (2003) – *Principles for the Analysis, Conservation and Structural Restoration of Architectural Heritage*:** Koruma ve restorasyon süreçlerinde önce belgeleme ve tanı, ardından minimum müdahale ve özgün biçime saygı yaklaşımını temel alır.
 * **Sanzo Wada (1933 / 2010) – *A Dictionary of Color Combinations (Haishoku Sōkan)*:** Çoklu renk uyumlarını sistematik biçimde sunan temel renk kuramı ve görsel tasarım kaynağıdır.
 
-Bunu repodaki `data/knowledge_pool.py` dosyasına yapıştırıp pushladığında Render'daki `SyntaxError` ortadan kalkacaktır. Başka bir dosyada veya logda takılırsan paylaşabilirsin.
+
