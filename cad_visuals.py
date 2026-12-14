@@ -1,375 +1,136 @@
-from __future__ import annotations
+# -*- coding: utf-8 -*-
+"""Temsili SVG Diyagramlar"""
 
-import math
-from typing import Any
-
-
-def _palette(theme: dict[str, Any] | None = None) -> tuple[str, str, str, str]:
-    """Tema sözlüğünden ana vurgu, mürekkep, ikincil ve yumuşak zemin renklerini alır."""
-    t = theme or {}
-    accent = t.get("accent", "#1D4E5F")
-    ink = t.get("ink", "#14181F")
-    muted = t.get("muted", "#525B68")
-    soft = t.get("accent_soft", "#E3F1F4")
-    return accent, ink, muted, soft
+import html
 
 
-def build_command_svg(mode: str, theme: dict[str, Any] | None = None) -> str:
-    """Her komut için ayırt edici Önce / Sonra SVG diyagramı üretir."""
-    accent, ink, muted, soft = _palette(theme)
-    m = (mode or "generic").strip().lower()
+def build_command_svg(cmd: dict, accent: str = "#2B5B6C", accent2: str = "#C86D51", ink: str = "#1C242B", surface: str = "#FFFFFF") -> str:
+    key = html.escape(cmd["key"])
+    alias = html.escape(cmd["alias"])
+    cat = html.escape(cmd["category"])
 
-    open_svg = (
-        f'<svg viewBox="0 0 360 112" width="100%" height="112" role="img" '
-        f'aria-label="{m} önce ve sonra görseli" '
-        f'style="display:block;border-radius:10px;background:{soft};border:1px solid {muted}33;">'
-    )
-    divider = (
-        f'<line x1="180" y1="14" x2="180" y2="98" '
-        f'stroke="{muted}" stroke-dasharray="4 4" stroke-width="1.2"/>'
-    )
-    lbl_b = f'<text x="14" y="20" font-size="10" font-weight="700" fill="{muted}">ÖNCE</text>'
-    lbl_a = f'<text x="194" y="20" font-size="10" font-weight="700" fill="{accent}">SONRA</text>'
-
-    if m == "line":
-        body = (
-            f'<circle cx="44" cy="76" r="3.5" fill="{accent}"/>'
-            f'<circle cx="136" cy="40" r="3.5" fill="{accent}"/>'
-            f'<line x1="44" y1="76" x2="136" y2="40" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.2"/>'
-            f'<line x1="214" y1="78" x2="324" y2="36" stroke="{accent}" stroke-width="2.6"/>'
-            f'<circle cx="214" cy="78" r="3.5" fill="{ink}"/><circle cx="324" cy="36" r="3.5" fill="{ink}"/>'
-        )
-    elif m == "xline":
-        body = (
-            f'<circle cx="90" cy="60" r="4" fill="{accent}"/>'
-            f'<line x1="192" y1="60" x2="348" y2="60" stroke="{accent}" stroke-width="2"/>'
-            f'<line x1="270" y1="24" x2="270" y2="96" stroke="{ink}" stroke-dasharray="5 3" stroke-width="1.8"/>'
-        )
-    elif m == "ray":
-        body = (
-            f'<circle cx="52" cy="72" r="4" fill="{accent}"/>'
-            f'<line x1="52" y1="72" x2="112" y2="50" stroke="{muted}" stroke-dasharray="2 2" stroke-width="1.5"/>'
-            f'<circle cx="208" cy="76" r="4" fill="{ink}"/>'
-            f'<line x1="208" y1="76" x2="344" y2="30" stroke="{accent}" stroke-width="2.5"/>'
-        )
-    elif m == "circle":
-        body = (
-            f'<circle cx="90" cy="60" r="3" fill="{accent}"/>'
-            f'<line x1="90" y1="60" x2="126" y2="60" stroke="{ink}" stroke-dasharray="3 2" stroke-width="1.6"/>'
-            f'<text x="104" y="54" font-size="10" fill="{ink}">R</text>'
-            f'<circle cx="270" cy="60" r="34" fill="none" stroke="{accent}" stroke-width="2.5"/>'
-            f'<circle cx="270" cy="60" r="3" fill="{ink}"/>'
-        )
-    elif m == "ellipse":
-        body = (
-            f'<line x1="46" y1="60" x2="134" y2="60" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.4"/>'
-            f'<line x1="90" y1="36" x2="90" y2="84" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.4"/>'
-            f'<ellipse cx="270" cy="60" rx="52" ry="22" fill="none" stroke="{accent}" stroke-width="2.5"/>'
-        )
-    elif m == "arc":
-        body = (
-            f'<line x1="42" y1="80" x2="90" y2="34" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.4"/>'
-            f'<line x1="90" y1="34" x2="138" y2="80" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.4"/>'
-            f'<path d="M 218,80 A 56,56 0 0,1 322,80" fill="none" stroke="{accent}" stroke-width="2.6"/>'
-        )
-    elif m == "spline":
-        body = (
-            f'<polyline points="34,82 68,36 106,80 144,38" fill="none" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.4"/>'
-            f'<path d="M 212,82 C 238,26 276,92 328,38" fill="none" stroke="{accent}" stroke-width="2.6"/>'
-        )
-    elif m == "rect":
-        body = (
-            f'<circle cx="52" cy="78" r="3.5" fill="{accent}"/><circle cx="128" cy="40" r="3.5" fill="{accent}"/>'
-            f'<rect x="224" y="38" width="92" height="46" fill="none" stroke="{accent}" stroke-width="2.4"/>'
-        )
-    elif m == "polygon":
-        body = (
-            f'<circle cx="90" cy="60" r="32" fill="none" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.4"/>'
-            f'<polygon points="270,28 298,44 298,76 270,92 242,76 242,44" fill="none" stroke="{accent}" stroke-width="2.4"/>'
-        )
-    elif m == "pline":
-        body = (
-            f'<polyline points="36,78 76,42 114,74 146,44" fill="none" stroke="{muted}" stroke-dasharray="3 2" stroke-width="1.6"/>'
-            f'<polyline points="212,78 250,42 288,74 326,44" fill="none" stroke="{accent}" stroke-width="3.2"/>'
-        )
-    elif m == "boundary":
-        body = (
-            f'<line x1="42" y1="36" x2="138" y2="36" stroke="{ink}" stroke-width="1.8"/>'
-            f'<line x1="42" y1="84" x2="138" y2="84" stroke="{ink}" stroke-width="1.8"/>'
-            f'<line x1="56" y1="28" x2="56" y2="92" stroke="{ink}" stroke-width="1.8"/>'
-            f'<line x1="124" y1="28" x2="124" y2="92" stroke="{ink}" stroke-width="1.8"/>'
-            f'<rect x="234" y="36" width="72" height="48" fill="{accent}26" stroke="{accent}" stroke-width="2.5"/>'
-        )
-    elif m == "hatch":
-        body = (
-            f'<rect x="46" y="36" width="88" height="48" fill="none" stroke="{ink}" stroke-width="2"/>'
-            f'<rect x="226" y="36" width="88" height="48" fill="{accent}1f" stroke="{accent}" stroke-width="2.2"/>'
-            f'<line x1="236" y1="84" x2="284" y2="36" stroke="{accent}" stroke-width="1.6"/>'
-            f'<line x1="256" y1="84" x2="304" y2="36" stroke="{accent}" stroke-width="1.6"/>'
-            f'<line x1="276" y1="84" x2="314" y2="46" stroke="{accent}" stroke-width="1.6"/>'
-        )
-    elif m == "move":
-        body = (
-            f'<rect x="34" y="44" width="44" height="34" fill="none" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.6"/>'
-            f'<line x1="82" y1="61" x2="254" y2="61" stroke="{accent}" stroke-width="1.8"/>'
-            f'<polygon points="254,56 264,61 254,66" fill="{accent}"/>'
-            f'<rect x="268" y="44" width="44" height="34" fill="{accent}24" stroke="{accent}" stroke-width="2.4"/>'
-        )
-    elif m == "copy":
-        body = (
-            f'<rect x="42" y="44" width="38" height="34" fill="{accent}20" stroke="{accent}" stroke-width="2"/>'
-            f'<rect x="206" y="44" width="32" height="34" fill="none" stroke="{ink}" stroke-width="1.8"/>'
-            f'<rect x="248" y="44" width="32" height="34" fill="{accent}1c" stroke="{accent}" stroke-width="2"/>'
-            f'<rect x="290" y="44" width="32" height="34" fill="{accent}30" stroke="{accent}" stroke-width="2.2"/>'
-        )
-    elif m == "stretch":
-        body = (
-            f'<rect x="44" y="38" width="68" height="46" fill="none" stroke="{ink}" stroke-width="1.8"/>'
-            f'<line x1="94" y1="30" x2="132" y2="92" stroke="{accent}" stroke-dasharray="3 2" stroke-width="1.6"/>'
-            f'<rect x="218" y="38" width="106" height="46" fill="{accent}1f" stroke="{accent}" stroke-width="2.4"/>'
-            f'<line x1="284" y1="61" x2="338" y2="61" stroke="{accent}" stroke-width="2"/>'
-        )
-    elif m == "align":
-        body = (
-            f'<polygon points="36,78 96,42 124,72 64,92" fill="none" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.6"/>'
-            f'<line x1="216" y1="82" x2="324" y2="82" stroke="{muted}" stroke-dasharray="3 2" stroke-width="1.2"/>'
-            f'<rect x="224" y="42" width="84" height="40" fill="{accent}20" stroke="{accent}" stroke-width="2.4"/>'
-        )
-    elif m == "rotate":
-        body = (
-            f'<line x1="42" y1="78" x2="134" y2="78" stroke="{ink}" stroke-width="2.2"/>'
-            f'<line x1="216" y1="82" x2="306" y2="34" stroke="{accent}" stroke-width="2.5"/>'
-            f'<path d="M 254,82 A 38,38 0 0,0 242,48" fill="none" stroke="{accent}" stroke-width="1.6"/>'
-        )
-    elif m == "mirror":
-        body = (
-            f'<polygon points="44,42 84,34 84,78 44,68" fill="none" stroke="{ink}" stroke-width="2"/>'
-            f'<line x1="270" y1="24" x2="270" y2="96" stroke="{muted}" stroke-dasharray="4 3" stroke-width="1.5"/>'
-            f'<polygon points="216,42 254,34 254,78 216,68" fill="none" stroke="{ink}" stroke-width="2"/>'
-            f'<polygon points="324,42 286,34 286,78 324,68" fill="{accent}22" stroke="{accent}" stroke-width="2.2"/>'
-        )
-    elif m == "scale":
-        body = (
-            f'<rect x="56" y="46" width="44" height="32" fill="none" stroke="{ink}" stroke-width="1.8"/>'
-            f'<rect x="224" y="30" width="92" height="62" fill="{accent}1d" stroke="{accent}" stroke-width="2.5"/>'
-        )
-    elif m == "lengthen":
-        body = (
-            f'<line x1="42" y1="60" x2="108" y2="60" stroke="{ink}" stroke-width="2.4"/>'
-            f'<line x1="212" y1="60" x2="278" y2="60" stroke="{ink}" stroke-width="2.4"/>'
-            f'<line x1="278" y1="60" x2="334" y2="60" stroke="{accent}" stroke-dasharray="4 2" stroke-width="2.6"/>'
-        )
-    elif m == "array":
-        body = (
-            f'<rect x="66" y="44" width="28" height="28" fill="{accent}24" stroke="{accent}" stroke-width="2"/>'
-            f'<rect x="214" y="34" width="24" height="20" fill="{accent}22" stroke="{accent}" stroke-width="1.8"/>'
-            f'<rect x="258" y="34" width="24" height="20" fill="{accent}22" stroke="{accent}" stroke-width="1.8"/>'
-            f'<rect x="302" y="34" width="24" height="20" fill="{accent}22" stroke="{accent}" stroke-width="1.8"/>'
-            f'<rect x="214" y="64" width="24" height="20" fill="{accent}22" stroke="{accent}" stroke-width="1.8"/>'
-            f'<rect x="258" y="64" width="24" height="20" fill="{accent}22" stroke="{accent}" stroke-width="1.8"/>'
-            f'<rect x="302" y="64" width="24" height="20" fill="{accent}22" stroke="{accent}" stroke-width="1.8"/>'
-        )
-    elif m == "offset":
-        body = (
-            f'<line x1="42" y1="74" x2="136" y2="42" stroke="{ink}" stroke-width="2.2"/>'
-            f'<line x1="216" y1="82" x2="310" y2="50" stroke="{ink}" stroke-width="2"/>'
-            f'<line x1="228" y1="60" x2="322" y2="28" stroke="{accent}" stroke-width="2.4"/>'
-        )
-    elif m == "trim":
-        body = (
-            f'<line x1="36" y1="64" x2="148" y2="64" stroke="{ink}" stroke-width="2"/>'
-            f'<line x1="106" y1="28" x2="106" y2="94" stroke="{accent}" stroke-width="2"/>'
-            f'<line x1="212" y1="64" x2="282" y2="64" stroke="{accent}" stroke-width="2.4"/>'
-            f'<line x1="282" y1="28" x2="282" y2="94" stroke="{ink}" stroke-width="2"/>'
-        )
-    elif m == "extend":
-        body = (
-            f'<line x1="36" y1="64" x2="86" y2="64" stroke="{ink}" stroke-width="2"/>'
-            f'<line x1="126" y1="28" x2="126" y2="94" stroke="{accent}" stroke-dasharray="3 2" stroke-width="1.8"/>'
-            f'<line x1="212" y1="64" x2="302" y2="64" stroke="{accent}" stroke-width="2.5"/>'
-            f'<line x1="302" y1="28" x2="302" y2="94" stroke="{ink}" stroke-width="2"/>'
-        )
-    elif m == "fillet":
-        body = (
-            f'<polyline points="42,84 96,84 96,32" fill="none" stroke="{ink}" stroke-width="2"/>'
-            f'<path d="M 216,84 L 266,84 Q 294,84 294,56 L 294,30" fill="none" stroke="{accent}" stroke-width="2.6"/>'
-        )
-    elif m == "chamfer":
-        body = (
-            f'<polyline points="42,84 96,84 96,32" fill="none" stroke="{ink}" stroke-width="2"/>'
-            f'<polyline points="216,84 268,84 294,58 294,30" fill="none" stroke="{accent}" stroke-width="2.6"/>'
-        )
-    elif m == "break":
-        body = (
-            f'<line x1="32" y1="62" x2="148" y2="62" stroke="{ink}" stroke-width="2.2"/>'
-            f'<line x1="208" y1="62" x2="256" y2="62" stroke="{accent}" stroke-width="2.4"/>'
-            f'<line x1="282" y1="62" x2="332" y2="62" stroke="{accent}" stroke-width="2.4"/>'
-        )
-    elif m == "join":
-        body = (
-            f'<line x1="32" y1="62" x2="68" y2="62" stroke="{ink}" stroke-width="2"/>'
-            f'<line x1="76" y1="62" x2="112" y2="62" stroke="{accent}" stroke-width="2"/>'
-            f'<line x1="120" y1="62" x2="152" y2="62" stroke="{ink}" stroke-width="2"/>'
-            f'<line x1="210" y1="62" x2="330" y2="62" stroke="{accent}" stroke-width="3.4"/>'
-        )
-    elif m == "pedit":
-        body = (
-            f'<polyline points="36,76 78,42 126,74" fill="none" stroke="{ink}" stroke-width="1.6"/>'
-            f'<polyline points="214,76 256,42 304,74" fill="none" stroke="{accent}" stroke-width="4.2" stroke-linejoin="round"/>'
-        )
-    elif m == "explode":
-        body = (
-            f'<rect x="52" y="38" width="76" height="46" fill="{accent}20" stroke="{accent}" stroke-width="2.2"/>'
-            f'<line x1="216" y1="38" x2="262" y2="38" stroke="{ink}" stroke-width="2"/>'
-            f'<line x1="278" y1="44" x2="278" y2="80" stroke="{accent}" stroke-width="2"/>'
-            f'<line x1="216" y1="84" x2="266" y2="84" stroke="{ink}" stroke-width="2"/>'
-            f'<line x1="216" y1="46" x2="216" y2="76" stroke="{accent}" stroke-width="2"/>'
-        )
-    elif m == "overkill":
-        body = (
-            f'<line x1="36" y1="58" x2="144" y2="58" stroke="{ink}" stroke-width="2.2"/>'
-            f'<line x1="48" y1="64" x2="132" y2="64" stroke="{accent}" stroke-dasharray="4 2" stroke-width="2"/>'
-            f'<line x1="212" y1="60" x2="328" y2="60" stroke="{accent}" stroke-width="2.6"/>'
-        )
-    elif m == "purge":
-        body = (
-            f'<circle cx="64" cy="54" r="14" fill="none" stroke="{muted}" stroke-dasharray="3 2" stroke-width="1.4"/>'
-            f'<rect x="94" y="42" width="38" height="28" fill="none" stroke="{muted}" stroke-dasharray="3 2" stroke-width="1.4"/>'
-            f'<rect x="232" y="38" width="76" height="46" rx="6" fill="{accent}1d" stroke="{accent}" stroke-width="2.2"/>'
-        )
+    # Geometry motif tailored by command family
+    if cmd["key"] in ("CIRCLE", "ARC", "ELLIPSE", "ARRAYPOLAR"):
+        geom = f"""
+        <circle cx="150" cy="82" r="42" fill="none" stroke="{accent}" stroke-width="2.4"/>
+        <circle cx="150" cy="82" r="20" fill="none" stroke="{accent2}" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <line x1="150" y1="82" x2="184" y2="62" stroke="{accent2}" stroke-width="2"/>
+        <circle cx="150" cy="82" r="3.5" fill="{ink}"/>
+        """
+    elif cmd["key"] in ("RECTANGLE", "POLYGON", "BOUNDARY", "REGION", "HATCH"):
+        geom = f"""
+        <rect x="96" y="42" width="108" height="78" fill="{accent}" fill-opacity="0.10" stroke="{accent}" stroke-width="2.2"/>
+        <line x1="104" y1="112" x2="196" y2="50" stroke="{accent2}" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <circle cx="96" cy="42" r="3.5" fill="{accent2}"/>
+        <circle cx="204" cy="120" r="3.5" fill="{accent}"/>
+        """
+    elif cmd["key"] in ("TRIM", "EXTEND", "FILLET", "CHAMFER", "OFFSET", "BREAK", "LENGTHEN"):
+        geom = f"""
+        <line x1="65" y1="108" x2="165" y2="108" stroke="{ink}" stroke-width="2.2"/>
+        <line x1="145" y1="36" x2="145" y2="124" stroke="{accent2}" stroke-width="2" stroke-dasharray="5 3"/>
+        <path d="M 122 108 Q 145 108 145 82" fill="none" stroke="{accent}" stroke-width="2.6"/>
+        <circle cx="145" cy="108" r="4" fill="{accent2}"/>
+        """
+    elif cmd["key"] in ("DIM", "DIMCONTINUE", "DIMBASELINE", "MTEXT", "TEXT", "LEADER"):
+        geom = f"""
+        <rect x="85" y="54" width="130" height="44" fill="none" stroke="{ink}" stroke-width="1.8"/>
+        <line x1="85" y1="114" x2="215" y2="114" stroke="{accent}" stroke-width="1.8"/>
+        <line x1="85" y1="108" x2="85" y2="120" stroke="{accent}" stroke-width="1.8"/>
+        <line x1="215" y1="108" x2="215" y2="120" stroke="{accent}" stroke-width="1.8"/>
+        <text x="150" y="110" text-anchor="middle" font-size="11" font-family="monospace" fill="{accent2}">DIM / NOT</text>
+        """
     else:
-        body = (
-            f'<rect x="38" y="38" width="104" height="46" rx="5" fill="none" stroke="{muted}" stroke-dasharray="3 3" stroke-width="1.6"/>'
-            f'<rect x="218" y="36" width="104" height="50" rx="5" fill="{accent}20" stroke="{accent}" stroke-width="2.3"/>'
-            f'<line x1="230" y1="52" x2="308" y2="52" stroke="{accent}" stroke-width="2"/>'
-            f'<line x1="230" y1="68" x2="288" y2="68" stroke="{ink}" stroke-width="1.6"/>'
-        )
+        geom = f"""
+        <line x1="68" y1="106" x2="232" y2="56" stroke="{accent}" stroke-width="2.4"/>
+        <line x1="150" y1="32" x2="150" y2="128" stroke="{accent2}" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <circle cx="68" cy="106" r="4" fill="{accent2}"/>
+        <circle cx="232" cy="56" r="4" fill="{accent}"/>
+        """
 
-    return f"{open_svg}{divider}{lbl_b}{lbl_a}{body}</svg>"
+    return f"""<svg viewBox="0 0 300 156" width="100%" height="156" role="img" aria-label="{key} şematik diyagramı" style="display:block;border-radius:10px;background:{surface};border:1px solid rgba(120,130,145,0.22);">
+  <rect x="8" y="8" width="284" height="140" rx="8" fill="none" stroke="rgba(120,130,145,0.16)" stroke-dasharray="3 3"/>
+  {geom}
+  <text x="16" y="24" font-size="11" font-weight="700" font-family="monospace" fill="{accent}">{key} ({alias})</text>
+  <text x="284" y="24" text-anchor="end" font-size="10" font-family="sans-serif" fill="{ink}" opacity="0.72">{cat}</text>
+  <text x="16" y="140" font-size="10" font-family="monospace" fill="{ink}" opacity="0.75">Komut Satırı &amp; Geometri Referansı</text>
+</svg>"""
 
 
-def build_academic_reference_svg(
-    diagram_key: str,
-    theme: dict[str, Any] | None = None,
-    accent: str | None = None,
-    ink: str | None = None,
-    muted: str | None = None,
-    soft: str | None = None,
-) -> str:
-    """Akademik kaynak kartları için rölöve, katman veya AutoLISP şeması üretir."""
-    t_acc, t_ink, t_mut, t_sof = _palette(theme)
-    acc = accent or t_acc
-    fg = ink or t_ink
-    sub = muted or t_mut
-    bg_soft = soft or t_sof
+def build_lisp_svg(accent: str = "#2B5B6C", accent2: str = "#C86D51", ink: str = "#1C242B", surface: str = "#FFFFFF") -> str:
+    return f"""<svg viewBox="0 0 320 150" width="100%" height="150" role="img" aria-label="AutoLISP ifade ve komut akışı" style="display:block;border-radius:10px;background:{surface};border:1px solid rgba(120,130,145,0.22);">
+  <rect x="14" y="18" width="90" height="44" rx="7" fill="{accent}" fill-opacity="0.14" stroke="{accent}" stroke-width="1.8"/>
+  <text x="59" y="37" text-anchor="middle" font-size="11" font-weight="700" font-family="monospace" fill="{accent}">(defun c:CMD)</text>
+  <text x="59" y="52" text-anchor="middle" font-size="9.5" font-family="sans-serif" fill="{ink}">Komut Tanımı</text>
 
-    open_svg = (
-        f'<svg viewBox="0 0 320 92" width="100%" height="92" role="img" '
-        f'style="display:block;border-radius:8px;background:{bg_soft};border:1px solid {sub}33;margin-top:8px;">'
-    )
+  <line x1="104" y1="40" x2="118" y2="40" stroke="{ink}" stroke-width="1.8"/>
+  <polygon points="118,36 125,40 118,44" fill="{ink}"/>
 
-    if diagram_key == "triangulation":
-        inner = (
-            f'<polygon points="44,74 166,74 120,24" fill="{acc}1a" stroke="{acc}" stroke-width="2"/>'
-            f'<line x1="44" y1="74" x2="120" y2="24" stroke="{fg}" stroke-dasharray="3 2" stroke-width="1.4"/>'
-            f'<line x1="166" y1="74" x2="120" y2="24" stroke="{fg}" stroke-dasharray="3 2" stroke-width="1.4"/>'
-            f'<text x="182" y="42" font-size="11" font-weight="700" fill="{fg}">Kenar + Köşegen</text>'
-            f'<text x="182" y="60" font-size="10" fill="{sub}">Kesişimle açı doğrulama</text>'
-        )
-    elif diagram_key == "layer_scale":
-        inner = (
-            f'<line x1="24" y1="28" x2="146" y2="28" stroke="{acc}" stroke-dasharray="5 3" stroke-width="1.6"/>'
-            f'<line x1="24" y1="48" x2="146" y2="48" stroke="{fg}" stroke-width="3.2"/>'
-            f'<line x1="24" y1="68" x2="146" y2="68" stroke="{sub}" stroke-width="1.2"/>'
-            f'<text x="162" y="32" font-size="10.5" fill="{acc}">AKS</text>'
-            f'<text x="162" y="52" font-size="10.5" font-weight="700" fill="{fg}">DUVAR</text>'
-            f'<text x="162" y="72" font-size="10.5" fill="{sub}">OLCU / TARAMA</text>'
-        )
-    elif diagram_key == "alignment_notes":
-        inner = (
-            f'<rect x="24" y="24" width="110" height="44" rx="4" fill="none" stroke="{fg}" stroke-width="1.8"/>'
-            f'<circle cx="134" cy="34" r="12" fill="none" stroke="{acc}" stroke-dasharray="3 2" stroke-width="1.6"/>'
-            f'<line x1="146" y1="34" x2="188" y2="34" stroke="{acc}" stroke-width="1.5"/>'
-            f'<text x="192" y="38" font-size="10.5" font-weight="700" fill="{fg}">Rölöve Notu</text>'
-            f'<text x="192" y="56" font-size="10" fill="{sub}">ALIGN + REVCLOUD</text>'
-        )
-    elif diagram_key == "cleanup_flow":
-        inner = (
-            f'<rect x="20" y="28" width="84" height="36" rx="6" fill="#ffffff" stroke="{fg}" stroke-width="1.4"/>'
-            f'<text x="31" y="50" font-size="10.5" font-weight="700" fill="{fg}">OVERKILL</text>'
-            f'<rect x="118" y="28" width="82" height="36" rx="6" fill="#ffffff" stroke="{acc}" stroke-width="1.4"/>'
-            f'<text x="135" y="50" font-size="10.5" font-weight="700" fill="{acc}">PURGE</text>'
-            f'<rect x="214" y="28" width="86" height="36" rx="6" fill="{acc}22" stroke="{acc}" stroke-width="1.4"/>'
-            f'<text x="225" y="50" font-size="10.5" font-weight="700" fill="{fg}">REGEN / Z</text>'
-        )
+  <rect x="125" y="18" width="84" height="44" rx="7" fill="{accent2}" fill-opacity="0.14" stroke="{accent2}" stroke-width="1.8"/>
+  <text x="167" y="37" text-anchor="middle" font-size="11" font-weight="700" font-family="monospace" fill="{accent2}">getpoint / setq</text>
+  <text x="167" y="52" text-anchor="middle" font-size="9.5" font-family="sans-serif" fill="{ink}">Girdi &amp; Değişken</text>
+
+  <line x1="209" y1="40" x2="223" y2="40" stroke="{ink}" stroke-width="1.8"/>
+  <polygon points="223,36 230,40 223,44" fill="{ink}"/>
+
+  <rect x="230" y="18" width="76" height="44" rx="7" fill="{accent}" fill-opacity="0.14" stroke="{accent}" stroke-width="1.8"/>
+  <text x="268" y="37" text-anchor="middle" font-size="10.5" font-weight="700" font-family="monospace" fill="{accent}">(command ...)</text>
+  <text x="268" y="52" text-anchor="middle" font-size="9.5" font-family="sans-serif" fill="{ink}">Çizim Üretimi</text>
+
+  <rect x="14" y="84" width="292" height="48" rx="8" fill="rgba(120,130,145,0.08)" stroke="rgba(120,130,145,0.25)"/>
+  <text x="24" y="103" font-size="10.5" font-family="monospace" fill="{ink}">(command "_.line" '(0.0 0.0) '(150.0 0.0) "")</text>
+  <text x="24" y="121" font-size="10" font-family="sans-serif" fill="{ink}" opacity="0.78">Parantez içi ifadeler içten dışa değerlendirilir; "" Enter ile komutu sonlandırır.</text>
+</svg>"""
+
+
+def build_practice_step_svg(scenario_id: str, accent: str = "#2B5B6C", accent2: str = "#C86D51", ink: str = "#1C242B", surface: str = "#FFFFFF") -> str:
+    sid = html.escape(scenario_id)
+    if scenario_id == "turk-bayragi":
+        inner = f"""
+        <rect x="46" y="26" width="168" height="108" fill="none" stroke="{ink}" stroke-width="2"/>
+        <line x1="102" y1="26" x2="102" y2="134" stroke="{accent2}" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <line x1="46" y1="80" x2="214" y2="80" stroke="{accent2}" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <circle cx="96" cy="80" r="28" fill="none" stroke="{accent}" stroke-width="2"/>
+        <circle cx="103" cy="80" r="22" fill="{surface}" stroke="{accent2}" stroke-width="1.6"/>
+        <polygon points="154,66 158,76 169,76 160,82 163,93 154,87 145,93 148,82 139,76 150,76" fill="{accent}"/>
+        <text x="130" y="148" text-anchor="middle" font-size="10" font-family="monospace" fill="{ink}">G = 150 | L = 225 Oran Şeması</text>
+        """
+    elif scenario_id in ("sekizgen-yildiz", "ongen-yildiz"):
+        pts = 8 if scenario_id == "sekizgen-yildiz" else 10
+        label = "R_ic=35, R_dis=91 (8 Kol)" if pts == 8 else "R_ic=34, R_dis=89 (10 Kol)"
+        inner = f"""
+        <circle cx="130" cy="76" r="46" fill="none" stroke="{accent}" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="130" cy="76" r="20" fill="none" stroke="{accent2}" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="130" cy="76" r="3" fill="{ink}"/>
+        <line x1="130" y1="30" x2="130" y2="122" stroke="{ink}" stroke-width="1" opacity="0.4"/>
+        <line x1="84" y1="76" x2="176" y2="76" stroke="{ink}" stroke-width="1" opacity="0.4"/>
+        <text x="130" y="148" text-anchor="middle" font-size="10" font-family="monospace" fill="{ink}">{label}</text>
+        """
     else:
-        inner = (
-            f'<rect x="20" y="24" width="86" height="44" rx="6" fill="#ffffff" stroke="{fg}" stroke-width="1.4"/>'
-            f'<text x="32" y="50" font-size="10.5" font-weight="700" fill="{fg}">Parametre</text>'
-            f'<line x1="106" y1="46" x2="128" y2="46" stroke="{acc}" stroke-width="2"/>'
-            f'<rect x="128" y="24" width="88" height="44" rx="6" fill="#ffffff" stroke="{acc}" stroke-width="1.6"/>'
-            f'<text x="142" y="50" font-size="10.5" font-weight="700" fill="{acc}">AutoLISP</text>'
-            f'<line x1="216" y1="46" x2="238" y2="46" stroke="{acc}" stroke-width="2"/>'
-            f'<rect x="238" y="24" width="62" height="44" rx="6" fill="{acc}22" stroke="{acc}" stroke-width="1.4"/>'
-            f'<text x="252" y="50" font-size="10.5" font-weight="700" fill="{fg}">.LSP</text>'
-        )
-
-    return f"{open_svg}{inner}</svg>"
+        inner = f"""
+        <line x1="56" y1="112" x2="204" y2="112" stroke="{ink}" stroke-width="2.4"/>
+        <rect x="74" y="54" width="14" height="58" fill="{accent}" fill-opacity="0.2" stroke="{accent}" stroke-width="1.8"/>
+        <path d="M 88 112 A 58 58 0 0 1 146 54" fill="none" stroke="{accent2}" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="130" y="148" text-anchor="middle" font-size="10" font-family="monospace" fill="{ink}">Kapı / Blok / Ölçü Uygulaması</text>
+        """
+    return f"""<svg viewBox="0 0 260 156" width="100%" height="156" role="img" aria-label="{sid} uygulama şeması" style="display:block;border-radius:10px;background:{surface};border:1px solid rgba(120,130,145,0.22);">
+  {inner}
+</svg>"""
 
 
-def build_triangulation_preview_svg(
-    d: float,
-    ra: float,
-    rb: float,
-    theme: dict[str, Any] | None = None,
-) -> str:
-    """Rölöve üçgenleme parametreleri için iki çember kesişimi SVG önizlemesi üretir."""
-    accent, ink, muted, soft = _palette(theme)
-    d = max(10.0, float(d))
-    ra = max(5.0, float(ra))
-    rb = max(5.0, float(rb))
+def build_academic_svg(accent: str = "#2B5B6C", accent2: str = "#C86D51", ink: str = "#1C242B", surface: str = "#FFFFFF") -> str:
+    return f"""<svg viewBox="0 0 300 120" width="100%" height="120" role="img" aria-label="Kaynak ve belgeleme zinciri" style="display:block;border-radius:10px;background:{surface};border:1px solid rgba(120,130,145,0.22);">
+  <rect x="16" y="24" width="80" height="72" rx="7" fill="{accent}" fill-opacity="0.12" stroke="{accent}" stroke-width="1.6"/>
+  <text x="56" y="52" text-anchor="middle" font-size="10.5" font-weight="700" font-family="sans-serif" fill="{accent}">Resmi CAD &amp;</text>
+  <text x="56" y="66" text-anchor="middle" font-size="10.5" font-weight="700" font-family="sans-serif" fill="{accent}">AutoLISP</text>
+  <text x="56" y="82" text-anchor="middle" font-size="9" font-family="sans-serif" fill="{ink}">Autodesk Docs</text>
 
-    max_span = max(d + ra + rb, 100.0)
-    scale = 180.0 / max_span
+  <rect x="110" y="24" width="80" height="72" rx="7" fill="{accent2}" fill-opacity="0.12" stroke="{accent2}" stroke-width="1.6"/>
+  <text x="150" y="52" text-anchor="middle" font-size="10.5" font-weight="700" font-family="sans-serif" fill="{accent2}">ICOMOS</text>
+  <text x="150" y="66" text-anchor="middle" font-size="10" font-family="sans-serif" fill="{ink}">Belgeleme &amp;</text>
+  <text x="150" y="80" text-anchor="middle" font-size="10" font-family="sans-serif" fill="{ink}">Koruma</text>
 
-    ax, ay = 75.0, 125.0
-    bx, by = ax + d * scale, ay
-    r_a_px = max(12.0, ra * scale)
-    r_b_px = max(12.0, rb * scale)
-
-    valid = (ra + rb > d + 1e-6) and (abs(ra - rb) < d - 1e-6)
-    cx_svg, cy_svg = None, None
-    if valid:
-        x_val = (d * d + ra * ra - rb * rb) / (2.0 * d)
-        y_val = math.sqrt(max(0.0, ra * ra - x_val * x_val))
-        cx_svg = ax + x_val * scale
-        cy_svg = ay - y_val * scale
-
-    svg_parts = [
-        f'<svg viewBox="0 0 360 150" width="100%" height="150" role="img" '
-        f'style="display:block;border-radius:10px;background:{soft};border:1px solid {muted}33;">',
-        f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{bx:.1f}" y2="{by:.1f}" stroke="{ink}" stroke-width="2"/>',
-        f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="{r_a_px:.1f}" fill="none" stroke="{accent}" stroke-dasharray="4 3" stroke-width="1.4"/>',
-        f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{r_b_px:.1f}" fill="none" stroke="{muted}" stroke-dasharray="4 3" stroke-width="1.4"/>',
-        f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="3.5" fill="{ink}"/>',
-        f'<text x="{ax - 6:.1f}" y="{ay + 15:.1f}" font-size="10.5" font-weight="700" fill="{ink}">A</text>',
-        f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="3.5" fill="{ink}"/>',
-        f'<text x="{bx - 4:.1f}" y="{by + 15:.1f}" font-size="10.5" font-weight="700" fill="{ink}">B</text>',
-    ]
-
-    if cx_svg is not None and cy_svg is not None:
-        svg_parts.extend(
-            [
-                f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{cx_svg:.1f}" y2="{cy_svg:.1f}" stroke="{accent}" stroke-width="1.8"/>',
-                f'<line x1="{bx:.1f}" y1="{by:.1f}" x2="{cx_svg:.1f}" y2="{cy_svg:.1f}" stroke="{accent}" stroke-width="1.8"/>',
-                f'<circle cx="{cx_svg:.1f}" cy="{cy_svg:.1f}" r="4" fill="{accent}"/>',
-                f'<text x="{cx_svg + 7:.1f}" y="{cy_svg - 4:.1f}" font-size="10.5" font-weight="700" fill="{accent}">C (Kesişim)</text>',
-            ]
-        )
-    else:
-        svg_parts.append(
-            f'<text x="196" y="42" font-size="10.5" font-weight="700" fill="{accent}">Üçgen kapanmıyor</text>'
-        )
-
-    svg_parts.append("</svg>")
-    return "".join(svg_parts)
+  <rect x="204" y="24" width="80" height="72" rx="7" fill="{accent}" fill-opacity="0.12" stroke="{accent}" stroke-width="1.6"/>
+  <text x="244" y="52" text-anchor="middle" font-size="10.5" font-weight="700" font-family="sans-serif" fill="{accent}">Sanzo Wada</text>
+  <text x="244" y="66" text-anchor="middle" font-size="10" font-family="sans-serif" fill="{ink}">Renk Kuramı</text>
+  <text x="244" y="80" text-anchor="middle" font-size="9" font-family="sans-serif" fill="{ink}">(1933 / 2010)</text>
+</svg>"""
