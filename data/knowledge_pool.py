@@ -1035,7 +1035,7 @@ ACADEMIC_SOURCES = [{'id': 'AUTODESK-CAD-REF',
 
 WADA_THEMES = [{'id': 'wada-01',
   'code': 'W-01',
-  'name': 'Amasya Sabah Sisi',
+  'name': 'Sabah Sisi',
   'bg': '#F6F4EF',
   'surface': '#FFFFFF',
   'ink': '#1C242B',
