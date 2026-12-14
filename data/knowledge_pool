@@ -889,16 +889,17 @@ WADA_THEMES = [
     "border": "#E5D7D9"
   },
   {
-    "id": "wada-11",
-    "code": "W-11",
-    "name": "Kobalt & Sıcak Kum",
-    "bg": "#F3F5F8",
-    "surface": "#FFFFFF",
-    "ink": "#18202C",
-    "muted": "#515E70",
-    "accent": "#2E5EAA",
-    "accent2": "#C98A4B",
-    "border": "#D5DCE6"
+  'id': 'wada-11',
+  'code': 'W-11',
+  'name': 'Kobalt & Sıcak Kum',
+  'bg': '#F3F5F8',
+  'surface': '#FFFFFF',
+  'ink': '#18202C',
+  'muted': '#515E70',
+  'accent': '#2E5EAA',
+  'accent2': '#C98A4B',
+  'border': '#D5DCE6',
+  'colors': ['#F3F5F8', '#FFFFFF', '#2E5EAA', '#C98A4B', '#18202C']},
   },
   {
     "id": "wada-12",
