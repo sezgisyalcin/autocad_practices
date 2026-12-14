@@ -71,29 +71,10 @@
       border-bottom: 1px solid var(--border);
     }
     .hero h1 {
-      margin: 0 0 10px;
+      margin: 0;
       font-size: 1.9rem;
       line-height: 1.25;
     }
-    .hero p {
-      margin: 0 0 14px;
-      color: var(--muted);
-      max-width: 860px;
-    }
-    .stats-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-    }
-    .pill strong { color: var(--accent); }
     section {
       padding: 28px 0;
       border-bottom: 1px solid var(--border);
@@ -251,23 +232,13 @@
         <a href="#uygulamalar">Uygulamalar</a>
         <a href="#sozluk">Sözlük &amp; Alternatifler</a>
         <a href="#kaynaklar">Akademik Kaynaklar</a>
-        <a href="#temalar">Sanzo Wada Temaları</a>
+        <a href="#temalar">Temalar</a>
       </nav>
     </div>
   </header>
 
   <div class="wrap hero">
-    <h1>Açıklayıcı AutoCAD &amp; AutoLISP Öğrenme ve Referans Platformu</h1>
-    <p>
-      Başlangıç seviyesinden itibaren anlaşılır adımlarla ilerleyen, her komut ve uygulama için temsili vektör görseller (SVG) sunan,
-      AutoLISP otomasyonunu öğreten ve gerçek teknik/akademik kaynaklara dayanan ortak bilgi havuzu.
-    </p>
-    <div class="stats-bar">
-      <div class="pill"><strong id="cmdCountPill">{{ commands|length }}</strong> AutoCAD Komutu</div>
-      <div class="pill"><strong>{{ scenarios|length }}</strong> Uygulamalı Senaryo</div>
-      <div class="pill"><strong>{{ academic_sources|length }}</strong> Temel Kaynak</div>
-      <div class="pill"><strong>{{ wada_themes|length }}</strong> Sanzo Wada Teması</div>
-    </div>
+    <h1>AutoCAD &amp; AutoLISP Practices</h1>
   </div>
 
   <main class="wrap">
@@ -412,8 +383,7 @@
     </section>
 
     <section id="temalar">
-      <h2>Sanzo Wada İlhamlı Renk Temaları ({{ wada_themes|length }} Tema)</h2>
-      <p class="section-sub">Arayüz renk paletini tek tıkla değiştirin; seçtiğiniz tema URL parametresiyle de korunur.</p>
+      <h2>Temalar</h2>
       <div id="wadaGrid" class="wada-grid">
         {% for t in wada_themes %}
         <button type="button" class="wada-btn {% if t.id == active_theme.id %}active{% endif %}" data-theme-id="{{ t.id }}">
@@ -423,6 +393,9 @@
             <span class="swatch" style="background:{{ t.accent }};"></span>
             <span class="swatch" style="background:{{ t.accent2 }};"></span>
             <span class="swatch" style="background:{{ t.ink }};"></span>
+          </div>
+          <div style="margin-top:8px; font-family:Consolas, Monaco, monospace; font-size:0.78rem; color:var(--muted); line-height:1.45;">
+            {{ t.bg }} · {{ t.surface }} · {{ t.accent }} · {{ t.accent2 }} · {{ t.ink }}
           </div>
         </button>
         {% endfor %}
@@ -440,20 +413,15 @@
     const searchInput = document.getElementById("searchInput");
     const categoryFilter = document.getElementById("categoryFilter");
     const cards = Array.from(document.querySelectorAll(".cmd-card"));
-    const countPill = document.getElementById("cmdCountPill");
 
     function filterCommands() {
       const q = (searchInput.value || "").trim().toLowerCase();
       const cat = categoryFilter.value;
-      let visible = 0;
       cards.forEach(card => {
         const matchCat = cat === "ALL" || card.dataset.category === cat;
         const matchText = !q || card.dataset.search.includes(q);
-        const show = matchCat && matchText;
-        card.style.display = show ? "" : "none";
-        if (show) visible += 1;
+        card.style.display = matchCat && matchText ? "" : "none";
       });
-      countPill.textContent = visible;
     }
 
     searchInput.addEventListener("input", filterCommands);
