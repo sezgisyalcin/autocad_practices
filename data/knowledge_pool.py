@@ -1363,12 +1363,3 @@ WADA_THEMES = [{'id': 'wada-01',
   'accent2': '#B85D43',
   'border': '#E2DFD7',
   'colors': ['#FAF9F6', '#FFFFFF', '#243B6B', '#B85D43', '#161B26']}]
-```[cite: 26]
-
-**Akademik / Teknik Kaynaklar (Türkçe Özet):**
-* **Autodesk Official Documentation (2024–2026) – *AutoCAD Command Reference & Developer Documentation* ve *AutoLISP Developer's Guide & Functions Reference*:** Komut sözdizimi, sistem değişkenleri, veri tipleri ve `(defun c:...)` / `(command ...)` otomasyon yapısının temel referansıdır.
-* **ICOMOS (1996) – *Principles for the Recording of Monuments, Groups of Buildings and Sites*:** Mimari belgeleme ve rölövede ölçü doğruluğu, yöntemin açıklığı ve düzenli kayıt ilkelerini ortaya koyar.
-* **ICOMOS Charter (2003) – *Principles for the Analysis, Conservation and Structural Restoration of Architectural Heritage*:** Koruma ve restorasyon süreçlerinde önce belgeleme ve tanı, ardından minimum müdahale ve özgün biçime saygı yaklaşımını temel alır.
-* **Sanzo Wada (1933 / 2010) – *A Dictionary of Color Combinations (Haishoku Sōkan)*:** Çoklu renk uyumlarını sistematik biçimde sunan temel renk kuramı ve görsel tasarım kaynağıdır.
-
-
