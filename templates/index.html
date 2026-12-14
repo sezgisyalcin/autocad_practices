@@ -354,18 +354,11 @@
       </div>
     </section>
 
-    <section id="kaynaklar">
+   <section id="kaynaklar">
       <h2>Akademik ve Teknik Kaynaklar</h2>
       <p class="section-sub">Resmi dokümantasyon, mimari belgeleme/koruma ilkeleri ve renk kuramı kaynakları.</p>
-      <div class="two-col" style="margin-bottom:16px;">
-        <div>{{ academic_svg|safe }}</div>
-        <div class="card">
-          <strong>Kaynak Kullanım İlkesi</strong>
-          <p style="margin:0; font-size:0.93rem; color:var(--muted);">
-            Bu platformdaki komut adımları, AutoLISP kuralları, belgeleme yaklaşımı ve renk düzenleri Autodesk resmi dokümantasyonu,
-            ICOMOS belgeleme/koruma ilkeleri ve Sanzo Wada'nın renk kombinasyonları çalışmasına dayandırılmıştır.
-          </p>
-        </div>
+      <div style="margin-bottom:16px;">
+        {{ academic_svg|safe }}
       </div>
       <div class="grid">
         {% for src in academic_sources %}
@@ -381,7 +374,6 @@
         {% endfor %}
       </div>
     </section>
-
     <section id="temalar">
       <h2>Temalar</h2>
       <div id="wadaGrid" class="wada-grid">
