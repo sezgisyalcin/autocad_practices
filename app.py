@@ -1,8 +1,15 @@
 # -*- coding: utf-8 -*-
-"""AutoCAD & AutoLISP Komutları"""
+"""AutoCAD & AutoLISP Practices"""
 
 import os
+import sys
+from pathlib import Path
 from flask import Flask, render_template, request, jsonify
+
+BASE_DIR = Path(__file__).resolve().parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
 from data.knowledge_pool import (
     COMMANDS,
     LISP_GUIDE,
