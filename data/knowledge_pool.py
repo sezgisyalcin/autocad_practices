@@ -547,3 +547,611 @@ COMMANDS = [{'index': 1,
              'yapması.\n'
              'Çözüm: Nesnenin açık olduğundan emin ol ve uç noktasının hangi tarafında kalacağını '
              'kontrol et.'},
+
+{'index': 36,
+  'key': 'XLINE',
+  'alias': 'XL',
+  'category': 'Mimari ve Rölöve Yardımcıları',
+  'title': 'Sonsuz Yardımcı Doğru Çizme',
+  'summary': 'Aks, düşey/yatay hizalama, açı veya offset referansı olarak iki yönde sonsuz uzanan '
+             'inşaat/yardımcı çizgisi çizer.',
+  'how_it_works': "1. XL yazıp Enter'a bas.\n"
+                  '2. H (Hor), V (Ver), A (Ang), B (Bisect) veya O (Offset) seçeneğini gir.\n'
+                  '3. Referans nokta ya da mesafe vererek yardımcı doğruyu yerleştir.',
+  'lisp_note': '(command "_.xline" "_v" pt) düşey sonsuz eksen çizgisi üretir.',
+  'pitfall': 'Sık Hata: Zoom Extents yapıldığında çizimin çok uzaklara taşması veya eksenlerin '
+             'karışması.\n'
+             'Neden: XLINE nesnelerinin yardımcı katmana alınmaması.\n'
+             'Çözüm: Sonsuz çizgileri özel bir YARDIMCI/EKSEN katmanında tut ve işin bitince '
+             'temizle veya kapat.'},
+ {'index': 37,
+  'key': 'RAY',
+  'alias': 'RAY',
+  'category': 'Mimari ve Rölöve Yardımcıları',
+  'title': 'Tek Yönlü Işın / Yardımcı Doğru',
+  'summary': 'Başlangıç noktasından seçilen ikinci noktaya doğru tek yönde sonsuza uzanan referans '
+             'ışını oluşturur.',
+  'how_it_works': "1. RAY yazıp Enter'a bas.\n"
+                  '2. Başlangıç noktasını tıkla.\n'
+                  "3. Geçiş yönünü belirleyen ikinci noktayı seç; çıkmak için Enter'a bas.",
+  'lisp_note': '(command "_.ray" p1 p2) tek yönlü sonsuz ışın çizer.',
+  'pitfall': 'Sık Hata: Işının ters yönde uzaması.\n'
+             'Neden: İkinci noktanın başlangıç noktasına göre ters doğrultuda seçilmesi.\n'
+             'Çözüm: Başlangıç ve yön noktasını doğru hizada seç, gerekiyorsa ROTATE ile çevir.'},
+ {'index': 38,
+  'key': 'DIVIDE',
+  'alias': 'DIV',
+  'category': 'Mimari ve Rölöve Yardımcıları',
+  'title': 'Nesneyi Eşit Parçalara Bölme (Nokta / Blok)',
+  'summary': 'Seçili çizgi, yay, daire, polyline veya spline boyunca eşit aralıklı nokta (Point) '
+             'ya da blok işaretleri yerleştirir.',
+  'how_it_works': "1. DIV yazıp Enter'a bas.\n"
+                  '2. Bölünecek nesneyi seç.\n'
+                  '3. Parça sayısını (2–32767) yaz veya B (Block) ile belirtilen bloğu eşit '
+                  'aralıklarla yerleştir.',
+  'lisp_note': '(command "_.divide" ent n) nesne boyunca n eşit bölme noktası koyar.',
+  'pitfall': 'Sık Hata: Yerleştirilen noktaların ekranda görünmemesi.\n'
+             'Neden: PDMODE sistem değişkeninin nokta görünümünü çok küçük/noktasal bırakması.\n'
+             'Çözüm: PTYPE yazarak nokta stilini seç ve PDSIZE ile ekrandaki boyutunu ayarla.'},
+ {'index': 39,
+  'key': 'MEASURE',
+  'alias': 'ME',
+  'category': 'Mimari ve Rölöve Yardımcıları',
+  'title': 'Belirli Aralıklarla Nokta veya Blok Yerleştirme',
+  'summary': 'Nesne boyunca verilen sabit uzunluk (ör. her 50 cm veya 100 birim) aralıklarıyla '
+             'nokta veya blok işaretleri koyar.',
+  'how_it_works': "1. ME yazıp Enter'a bas.\n"
+                  '2. Nesneyi seç.\n'
+                  '3. Aralık uzunluğunu yaz veya B (Block) seçeneğini kullan.',
+  'lisp_note': '(command "_.measure" ent dist) sabit aralıkla işaret koyar.',
+  'pitfall': 'Sık Hata: Son parçanın tam aralıkta bitmemesi.\n'
+             'Neden: Toplam uzunluğun aralık uzunluğuna tam bölünmemesi.\n'
+             'Çözüm: Kalan parçayı rölöve/uygulama kuralına göre ölç veya DIVIDE ile eşit '
+             'parçalara böl.'},
+ {'index': 40,
+  'key': 'BOUNDARY',
+  'alias': 'BO',
+  'category': 'Mimari ve Rölöve Yardımcıları',
+  'title': 'Kapalı Bölgeden Polyline veya Region Üretme',
+  'summary': 'Kesişen çizgilerle çevrili kapalı bir alandan yeni Polyline veya Region nesnesi '
+             'oluşturur.',
+  'how_it_works': "1. BO yazıp Enter'a bas.\n"
+                  '2. Object type olarak Polyline veya Region seç.\n'
+                  "3. Pick points ile kapalı bölgenin içine tıkla ve Enter'a bas.",
+  'lisp_note': '(command "_.bpoly" pt) kapalı alandan polyline sınır üretir.',
+  'pitfall': 'Sık Hata: Sınırın oluşturulmaması veya tüm çizime taşması.\n'
+             'Neden: Bölgeyi çevreleyen çizgilerde küçük açıklık bulunması.\n'
+             'Çözüm: Açık köşeleri FILLET/TRIM ile kapat ve noktayı kapalı alanın ortasına tıkla.'},
+ {'index': 41,
+  'key': 'REGION',
+  'alias': 'REG',
+  'category': 'Mimari ve Rölöve Yardımcıları',
+  'title': 'Kapalı Konturlardan 2B Bölge (Region) Oluşturma',
+  'summary': 'Kapalı ve düzlemsel çizgi, yay, daire veya polyline çevrimlerini alan/atalet hesabı '
+             'yapılabilen Region nesnesine dönüştürür.',
+  'how_it_works': "1. REG yazıp Enter'a bas.\n"
+                  '2. Kapalı çevrimi oluşturan nesneleri seç.\n'
+                  "3. Enter'a basarak Region nesnesini oluştur.",
+  'lisp_note': '(command "_.region" ss "") kapalı çevrimden bölge oluşturur.',
+  'pitfall': "Sık Hata: '0 loops extracted' mesajının çıkması.\n"
+             'Neden: Seçilen çizgilerin uçlarının tam birleşmemesi veya aynı düzlemde olmaması.\n'
+             'Çözüm: Köşeleri birleştir (JOIN/FILLET) ve tüm nesnelerin Z=0 düzleminde olduğundan '
+             'emin ol.'},
+ {'index': 42,
+  'key': 'WBLOCK',
+  'alias': 'W',
+  'category': 'Dosya, Dış Kaynak ve Temizlik',
+  'title': 'Seçili Nesneleri Dış .DWG Dosyasına Yazma',
+  'summary': 'Seçili nesneleri veya tanımlı bir bloğu ayrı bir .dwg dosyası olarak diske kaydeder.',
+  'how_it_works': "1. W yazıp Enter'a bas.\n"
+                  '2. Source bölümünde Objects veya Block seç, baz noktayı ve nesneleri belirle.\n'
+                  "3. Hedef dosya yolu ve adını seçip OK'a bas.",
+  'lisp_note': '(command "_.wblock" filepath blockname) dış DWG dosyası yazar.',
+  'pitfall': 'Sık Hata: Dışarı aktarılan dosyada beklenmeyen katman veya fazlalık nesne '
+             'taşınması.\n'
+             'Neden: Seçim setine yardımcı nesnelerin dahil olması veya baz noktanın kayık '
+             'seçilmesi.\n'
+             'Çözüm: Yalnızca gerekli nesneleri seç, net bir baz nokta ver ve gereksizleri PURGE '
+             'ile temizle.'},
+ {'index': 43,
+  'key': 'XREF',
+  'alias': 'XR',
+  'category': 'Dosya, Dış Kaynak ve Temizlik',
+  'title': 'Dış Referans (External Reference) Bağlama',
+  'summary': 'Başka bir .dwg, .dxf, PDF veya görsel dosyasını çizime dinamik dış referans olarak '
+             'bağlar.',
+  'how_it_works': "1. XR yazıp Enter'a basarak External References paletini aç.\n"
+                  '2. Attach DWG (veya PDF/Image) seçeneğine tıkla.\n'
+                  '3. Dosyayı seç; Attach / Overlay, insertion point ve scale ayarlarını ver.',
+  'lisp_note': '(command "_.xref" "_a" filepath pt 1 1 0) dış referans bağlar.',
+  'pitfall': "Sık Hata: Dosya başka bilgisayarda açıldığında Xref'in kayıp (Unresolved) "
+             'görünmesi.\n'
+             'Neden: Mutlak (Full Path) dosya yolu verilmesi veya bağlı dosyanın taşınması.\n'
+             'Çözüm: Relative Path kullan ve dosyaları düzenli klasör yapısında birlikte taşı.'},
+ {'index': 44,
+  'key': 'PURGE',
+  'alias': 'PU',
+  'category': 'Dosya, Dış Kaynak ve Temizlik',
+  'title': 'Kullanılmayan Tanımları Temizleme',
+  'summary': 'Çizimde kullanılmayan blok, katman, çizgi tipi, stil ve kayıtları temizleyerek '
+             'dosyayı hafifletir.',
+  'how_it_works': "1. PU yazıp Enter'a bas.\n"
+                  '2. Temizlenecek kategorileri (Blocks, Layers, Linetypes, Styles vb.) incele.\n'
+                  '3. Seçili veya tüm kullanılmayan öğeleri temizleyip pencereyi kapat.',
+  'lisp_note': '(command "_.purge" "_a" "*" "_n") kullanılmayan öğeleri temizler.',
+  'pitfall': 'Sık Hata: Gerekli görünen bir katman veya stilin listede görünmemesi.\n'
+             'Neden: Nesne görünmese bile bir blok tanımı, tarama veya ölçü stili içinde referans '
+             'veriliyor olması.\n'
+             "Çözüm: Önce kullanılmayan blokları temizle, ardından PURGE'i tekrar çalıştır."},
+ {'index': 45,
+  'key': 'MATCHPROP',
+  'alias': 'MA',
+  'category': 'Tarama, Katman ve Yakalama',
+  'title': 'Özellik Kopyalama (Match Properties)',
+  'summary': 'Bir kaynak nesnenin katman, renk, çizgi tipi, kalınlık ve stil gibi özelliklerini '
+             'diğer nesnelere aktarır.',
+  'how_it_works': "1. MA yazıp Enter'a bas.\n"
+                  '2. Özelliklerini kopyalamak istediğin kaynak nesneye tıkla.\n'
+                  "3. Hedef nesnelere tek tek veya pencereyle tıkla; bitince Enter'a bas.",
+  'lisp_note': '(command "_.matchprop" src_ent dest_ss) özellik aktarımı yapar.',
+  'pitfall': 'Sık Hata: Bazı özelliklerin (ör. kalınlık veya ölçülendirme) hedef nesneye '
+             'geçmemesi.\n'
+             'Neden: MATCHPROP Settings içinde ilgili özelliğin kapalı olması.\n'
+             'Çözüm: Komut aktifken S (Settings) yazıp aktarılmak istenen özellikleri işaretle.'},
+ {'index': 46,
+  'key': 'MTEXT',
+  'alias': 'MT',
+  'category': 'Yazı, Ölçü ve Görünüm',
+  'title': 'Çok Satırlı Metin Oluşturma',
+  'summary': 'Belirlenen bir metin kutusu içinde paragraf, satır kaydırma, sütun ve biçimlendirme '
+             'destekli çok satırlı yazı oluşturur.',
+  'how_it_works': "1. MT yazıp Enter'a bas.\n"
+                  '2. Metin kutusunun iki köşesini seç.\n'
+                  '3. Yazıyı yaz, yazı yüksekliğini/stilini düzenle ve kutu dışına tıklayarak çık.',
+  'lisp_note': '(command "_.mtext" p1 "h" h "w" w p2 text "") çok satırlı metin yazar.',
+  'pitfall': 'Sık Hata: Yazının paftada çok küçük veya devasa görünmesi.\n'
+             'Neden: Metin yüksekliğinin çizim ölçeği/birimine göre ayarlanmaması.\n'
+             'Çözüm: Pafta ölçeğine (ör. 1:50 veya 1:100) uygun metin yüksekliği ver ve Text Style '
+             'tanımla.'},
+ {'index': 47,
+  'key': 'TEXT',
+  'alias': 'DTEXT',
+  'category': 'Yazı, Ölçü ve Görünüm',
+  'title': 'Tek Satırlı Metin Oluşturma',
+  'summary': 'Belirlenen nokta ve açıda doğrudan çizim alanına tek satırlı metin yerleştirir.',
+  'how_it_works': "1. DT (veya TEXT) yazıp Enter'a bas.\n"
+                  '2. Başlangıç noktasını seç, yazı yüksekliğini ve açısını gir.\n'
+                  "3. Metin satırını yazıp Enter'a bas; yeni satır veya boş Enter ile çık.",
+  'lisp_note': '(command "_.text" pt h ang str) tek satırlı metin oluşturur.',
+  'pitfall': 'Sık Hata: Yazının yanlış açıda veya kayık hizada çıkması.\n'
+             'Neden: Önceki kullanımda rotation angle değerinin 0 dışında kalması.\n'
+             'Çözüm: Komut sırasında açı isteminde 0 yaz veya istenen açıyı açıkça gir.'},
+ {'index': 48,
+  'key': 'DIMCONTINUE',
+  'alias': 'DCO',
+  'category': 'Blok ve Ölçülendirme',
+  'title': 'Sürekli Ölçülendirme (Continue Dimension)',
+  'summary': 'Mevcut doğrusal, hizalı veya açısal ölçünün uzantı çizgisinden art arda zincir '
+             'ölçüler ekler.',
+  'how_it_works': "1. DCO yazıp Enter'a bas.\n"
+                  '2. Gerekirse temel ölçü çizgisini seç.\n'
+                  '3. Ardışık noktaları seçerek zincir ölçüleri yerleştir; bitince Esc/Enter ile '
+                  'çık.',
+  'lisp_note': '(command "_.dimcontinue" pt "") zincir ölçü ekler.',
+  'pitfall': 'Sık Hata: Zincir ölçünün yanlış ölçü çizgisinden devam etmesi.\n'
+             'Neden: Çizimde birden fazla ölçü bulunması ve baz ölçünün seçilmemesi.\n'
+             "Çözüm: DCO'dan sonra Select komutuyla devam edilecek ölçü çizgisini açıkça seç."},
+ {'index': 49,
+  'key': 'DIMBASELINE',
+  'alias': 'DBA',
+  'category': 'Blok ve Ölçülendirme',
+  'title': 'Taban Çizgisinden Ölçülendirme (Baseline Dimension)',
+  'summary': 'Mevcut bir ölçünün ilk uzantı çizgisini sabit baz alarak kümülatif (artan mesafeli) '
+             'ölçüler oluşturur.',
+  'how_it_works': "1. DBA yazıp Enter'a bas.\n"
+                  '2. Gerekirse baz ölçüyü seç.\n'
+                  '3. Ardışık noktaları seçerek kümülatif ölçüleri yerleştir; bitince Esc/Enter '
+                  'ile çık.',
+  'lisp_note': '(command "_.dimbaseline" pt "") kümülatif ölçü ekler.',
+  'pitfall': 'Sık Hata: Kümülatif ölçü çizgilerinin üst üste binmesi.\n'
+             'Neden: DIMDLI (baseline spacing) mesafesinin küçük olması.\n'
+             'Çözüm: Ölçü stilinde baseline aralığını uygun değere ayarla.'},
+ {'index': 50,
+  'key': 'LEADER',
+  'alias': 'MLEADER',
+  'category': 'Yazı, Ölçü ve Görünüm',
+  'title': 'İşaret / Açıklama Oku (Multileader)',
+  'summary': 'Bir detaya, malzeme notuna veya kot/mahal etiketine ok ucu, kırık çizgi ve '
+             'metin/blok bağlayarak not ekler.',
+  'how_it_works': "1. MLEADER yazıp Enter'a bas.\n"
+                  '2. Ok ucunun değeceği noktayı seç.\n'
+                  '3. İniş/kırık noktasını seç ve açıklama metnini yazıp dışarı tıkla.',
+  'lisp_note': '(command "_.qleader" p1 p2 "" "" note) açıklama oku oluşturur.',
+  'pitfall': 'Sık Hata: Ok ucunun ve yazının ölçekte dengesiz görünmesi.\n'
+             'Neden: Multileader Style ölçeğinin çizim ölçeğiyle uyuşmaması.\n'
+             'Çözüm: Multileader Style yöneticisinden arrowhead ve text ölçeğini ayarla.'},
+ {'index': 51,
+  'key': 'REGEN',
+  'alias': 'RE',
+  'category': 'Yazı, Ölçü ve Görünüm',
+  'title': 'Çizimi Yeniden Oluşturma (Regenerate)',
+  'summary': 'Ekran koordinatlarını ve eğri/yay/daire segmentasyonunu yeniden hesaplayarak görüntü '
+             'bozukluklarını giderir.',
+  'how_it_works': "1. RE yazıp Enter'a bas.\n"
+                  '2. AutoCAD tüm görüntülenebilir nesneleri yeniden hesaplar ve çizim alanını '
+                  'tazeler.',
+  'lisp_note': '(command "_.regen") çizim ekranını yeniden oluşturur.',
+  'pitfall': 'Sık Hata: Daire veya yayların köşeli (çokgen gibi) görünmesi.\n'
+             'Neden: Görüntü çözünürlüğünün veya ekran önbelleğinin güncel olmaması.\n'
+             'Çözüm: RE yap ve gerekirse VIEWRES değerini artır.'},
+ {'index': 52,
+  'key': 'ZOOM',
+  'alias': 'Z',
+  'category': 'Yazı, Ölçü ve Görünüm',
+  'title': 'Görünüm Yakınlaştırma ve Kapsam',
+  'summary': 'Çizim alanının görünüm büyütme/küçültme oranını değiştirir; tüm çizimi kapsama '
+             '(Extents), pencereye sığdırma veya önceki görünüme dönme sağlar.',
+  'how_it_works': "1. Z yazıp Enter'a bas.\n"
+                  '2. W (Window), E (Extents), A (All), P (Previous) veya çarpan (ör. 0.5x, 2x) '
+                  'seç.\n'
+                  '3. İstenen pencereyi veya seçeneği onaylayarak görünümü güncelle.',
+  'lisp_note': '(command "_.zoom" "_e") tüm çizimi ekrana sığdırır.',
+  'pitfall': 'Sık Hata: Zoom Extents yapıldığında çizimin minicik görünmesi.\n'
+             'Neden: Çizim alanında çok uzakta (ör. orijinden kilometrelerce uzakta) tek bir çizgi '
+             'veya nokta bulunması.\n'
+             'Çözüm: Uzaktaki artık nesneyi bulup sil veya çizimi (0,0) yakınında topla.'}]
+
+LISP_GUIDE = {'intro': 'AutoLISP, AutoCAD içinde tekrarlayan çizim adımlarını otomatikleştirmenizi sağlayan '
+          'parantezli (prefix) bir programlama dilidir. Her ifade (fonksiyon argüman1 argüman2 '
+          '...) biçimindedir ve iç içe parantezler en içten dışa doğru değerlendirilir.',
+ 'concepts': [{'title': '1. Parantezli Sözdizimi ve Veri Tipleri',
+               'detail': 'Tam sayılar (10), reel/ondalık sayılar (35.0), metinler ("DUVAR") ve '
+                         "2B/3B noktalar '(100.0 50.0 0.0) listesi olarak yazılır. Kesme işareti "
+                         "(') veya (list ...) fonksiyonu liste oluşturur."},
+              {'title': '2. Değişken Atama (setq) ve Kullanıcı Girdisi (getpoint / getreal)',
+               'detail': '(setq r 35.0) ile değişkene değer atanır. (getpoint "\\nMerkez seçin: ") '
+                         'kullanıcıdan nokta, (getreal "\\nYarıçap: ") ondalıklı sayı alır.'},
+              {'title': '3. Komut Çağırma (command) ve Yeni Komut Tanımlama (defun c:...)',
+               'detail': '(defun c:KARE (/ p1 p2) ...) ile komut satırına KARE yazarak '
+                         'çalıştırılabilen özel bir komut tanımlanır. (command "_.line" p1 p2 "") '
+                         'içinde "" Enter tuşu anlamına gelir.'},
+              {'title': '4. Yükleme ve Güvenlik (.lsp Dosyası)',
+               'detail': 'Kodları .lsp uzantılı UTF-8/ASCII düz metin dosyasına kaydedip '
+                         "AutoCAD'de APPLOAD komutuyla yükleyebilir veya doğrudan komut satırına "
+                         'yapıştırarak test edebilirsiniz.'}],
+ 'sample_routines': [{'name': 'c:KARE (Parametrik Kare Çizici)',
+                      'desc': 'Başlangıç noktası ve kenar uzunluğu alarak kapalı kare çizer.',
+                      'code': '(defun c:KARE (/ p0 kenar p1 p2 p3)\n'
+                              '  (setq p0 (getpoint "\\nBaslangic noktasi: "))\n'
+                              '  (setq kenar (getreal "\\nKenar uzunlugu: "))\n'
+                              '  (if (and p0 kenar (> kenar 0.0))\n'
+                              '    (progn\n'
+                              '      (setq p1 (list (+ (car p0) kenar) (cadr p0) 0.0)\n'
+                              '            p2 (list (+ (car p0) kenar) (+ (cadr p0) kenar) 0.0)\n'
+                              '            p3 (list (car p0) (+ (cadr p0) kenar) 0.0))\n'
+                              '      (command "_.pline" p0 p1 p2 p3 "_c")\n'
+                              '    )\n'
+                              '  )\n'
+                              '  (princ)\n'
+                              ')'},
+                     {'name': 'c:EKSENARTI (Eksen / Merkez Artısı)',
+                      'desc': 'Seçilen merkez etrafında belirli kol boyunda yatay ve düşey eksen '
+                              'çizgisi çizer.',
+                      'code': '(defun c:EKSENARTI (/ c len)\n'
+                              '  (setq c (getpoint "\\nMerkez noktasi: "))\n'
+                              '  (setq len (getreal "\\nKol yarim boyu: "))\n'
+                              '  (if (and c len (> len 0.0))\n'
+                              '    (progn\n'
+                              '      (command "_.line" (list (- (car c) len) (cadr c) 0.0) (list '
+                              '(+ (car c) len) (cadr c) 0.0) "")\n'
+                              '      (command "_.line" (list (car c) (- (cadr c) len) 0.0) (list '
+                              '(car c) (+ (cadr c) len) 0.0) "")\n'
+                              '    )\n'
+                              '  )\n'
+                              '  (princ)\n'
+                              ')'}]}
+
+PRACTICE_SCENARIOS = [{'id': 'turk-bayragi',
+  'title': 'Türk Bayrağı Oransal Geometrisi (G = 150, L = 225)',
+  'level': 'Başlangıç — Oran & Eksen Disiplini',
+  'summary': 'G (Genişlik) = 150 ve L (Boy) = 225 birim oranlarıyla eksen çizgileri (XLINE/LINE), '
+             'dış/iç hilal daireleri (CIRCLE) ve beş köşeli yıldızın (POLYGON/LINE/TRIM) adım adım '
+             'inşası.',
+  'steps': ['G = 150 ve L = 225 boyutlarında dikdörtgeni RECTANGLE ile oluştur; yatay ve düşey '
+            'referans eksenlerini XLINE/LINE ile çiz.',
+            'Dış hilal merkezini sol kenardan 0.5G (75) içeride olacak şekilde belirle ve çapı '
+            '0.5G (75) olan daireyi (CIRCLE, R=37.5) çiz.',
+            'İç hilal merkezini dış merkezden 0.0625G (9.375) sağa kaydır ve çapı 0.4G (60) olan '
+            'daireyi (CIRCLE, R=30) çiz; kesişimi TRIM ile düzenle.',
+            'Yıldız merkezini iç hilalin en doğu noktasından 1/3G (50) sağa taşı ve çapı 0.25G '
+            '(37.5) olan referans çemberi etrafında beş köşeli yıldızı oluştur.'],
+  'lisp_snippet': '(defun c:BAYRAK150 (/ g l p0)\n'
+                  "  (setq g 150.0 l 225.0 p0 '(0.0 0.0 0.0))\n"
+                  '  (command "_.rectang" p0 (list l g 0.0))\n'
+                  '  (command "_.circle" (list (* 0.5 g) (* 0.5 g) 0.0) (* 0.25 g))\n'
+                  '  (princ "\\nBayrak temel geometrisi olusturuldu.")\n'
+                  '  (princ)\n'
+                  ')'},
+ {'id': 'sekizgen-yildiz',
+  'title': 'Sekizgen Yıldız Geometrisi (İç Yarıçap R = 35, Dış Yarıçap R = 91)',
+  'level': 'Başlangıç / Orta — Dairesel Dizi & Kesişim',
+  'summary': 'R1 = 35 ve R2 = 91 yarıçaplı eşmerkezli çemberler üzerinde 45° aralıklarla sekiz '
+             'kollu yıldız formu oluşturma ve fazla çizgileri temizleme uygulaması.',
+  'steps': ['Merkezi (0,0) olan R = 35 ve R = 91 yarıçaplı iki daireyi CIRCLE komutuyla çiz; 0°, '
+            '45°, 90°... yardımcı ışınlarını (XLINE/LINE) ekle.',
+            'Dış çember üzerindeki 0° noktası ile iç çemberdeki 22.5° ve -22.5° noktalarını '
+            'birleştirerek tek bir yıldız kolu (PLINE) tanımla.',
+            'ARRAYPOLAR ile oluşturulan kolu merkez etrafında 8 adet (360°) çoğalt.',
+            'İç/dış yardımcı çemberleri sil veya yardımcı katmana taşıyıp birleşimi JOIN ile '
+            'kontrol et.'],
+  'lisp_snippet': '(defun c:YILDIZ8 (/ c r_in r_out i ang1 ang2 p_out p_in1 p_in2)\n'
+                  "  (setq c '(0.0 0.0 0.0) r_in 35.0 r_out 91.0 i 0)\n"
+                  '  (repeat 8\n'
+                  '    (setq ang1 (* i (/ pi 4.0))\n'
+                  '          ang2 (+ ang1 (/ pi 8.0))\n'
+                  '          p_out (polar c ang1 r_out)\n'
+                  '          p_in1 (polar c (- ang2 (/ pi 4.0)) r_in)\n'
+                  '          p_in2 (polar c ang2 r_in))\n'
+                  '    (command "_.line" p_in1 p_out "")\n'
+                  '    (command "_.line" p_out p_in2 "")\n'
+                  '    (setq i (1+ i))\n'
+                  '  )\n'
+                  '  (princ)\n'
+                  ')'},
+ {'id': 'ongen-yildiz',
+  'title': 'Ongen Yıldız Geometrisi (İç Yarıçap R = 34, Dış Yarıçap R = 89)',
+  'level': 'Orta — 36° Açılı Dairesel Çoğaltma',
+  'summary': 'R1 = 34 ve R2 = 89 yarıçaplı iki çember üzerinde 36° açı adımlarıyla on kollu yıldız '
+             'motifi üretme ve kapalı sınır (BOUNDARY/PLINE) elde etme alıştırması.',
+  'steps': ['(0,0) merkezli R = 34 ve R = 89 yarıçaplı çemberleri çiz; 36° aralıklarla 10 açısal '
+            'eksen belirle.',
+            'Dış çemberdeki tepe noktası ile iki yandaki iç çember noktalarını birleştirerek tek '
+            'modülü oluştur.',
+            'ARRAYPOLAR veya döngüyle 10 koldan oluşan yıldızı tamamla.',
+            'Köşe birleşimlerini JOIN ile kontrol ederek kapalı bir kontur elde et.'],
+  'lisp_snippet': '(defun c:YILDIZ10 (/ c r_in r_out i ang_tip ang_l ang_r)\n'
+                  "  (setq c '(0.0 0.0 0.0) r_in 34.0 r_out 89.0 i 0)\n"
+                  '  (repeat 10\n'
+                  '    (setq ang_tip (* i (/ (* 2.0 pi) 10.0))\n'
+                  '          ang_l (- ang_tip (/ pi 10.0))\n'
+                  '          ang_r (+ ang_tip (/ pi 10.0)))\n'
+                  '    (command "_.line" (polar c ang_l r_in) (polar c ang_tip r_out) "")\n'
+                  '    (command "_.line" (polar c ang_tip r_out) (polar c ang_r r_in) "")\n'
+                  '    (setq i (1+ i))\n'
+                  '  )\n'
+                  '  (princ)\n'
+                  ')'},
+ {'id': 'kapi-mekanik-uygulama',
+  'title': 'Kapı Kanadı & Mekanik Parça Uygulamaları',
+  'level': 'Uygulamalı — Katman, Blok & Ölçülendirme',
+  'summary': 'Mimari kapı kanadı/süpürgelik/kasa detayı ve mekanik flanş/burç çizimlerinde OFFSET, '
+             'TRIM, FILLET, CHAMFER, BLOCK ve DIM komutlarının birlikte kullanımı.',
+  'steps': ['DUVAR, KAPI, EKSEN ve OLCU katmanlarını LAYER ile aç; kapı açıklığı ve kasa/kanat '
+            'kalınlıklarını OFFSET ve RECTANGLE ile çiz.',
+            'Kapı dönüş yayını ARC ile tanımla; köşelerde keskinlik veya yumuşatma için FILLET ve '
+            'TRIM kullan.',
+            'Tekrarlanan elemanı BLOCK komutuyla tanımlayıp uygun baz noktayla yerleştir.',
+            'Genişlik, yükseklik ve eksen ölçülerini DIM, DIMCONTINUE ve MTEXT notlarıyla '
+            'tamamla.'],
+  'lisp_snippet': '(defun c:KAPI90 (/ p0 w t_door)\n'
+                  '  (setq p0 (getpoint "\\nKapi menteşe noktasi: ")\n'
+                  '        w (getreal "\\nKapi genisligi: ")\n'
+                  '        t_door (getreal "\\nKanat kalinligi: "))\n'
+                  '  (if (and p0 w t_door)\n'
+                  '    (progn\n'
+                  '      (command "_.rectang" p0 (list (+ (car p0) t_door) (+ (cadr p0) w) 0.0))\n'
+                  '      (command "_.arc" "_c" p0 (list (+ (car p0) w) (cadr p0) 0.0) (list (car '
+                  'p0) (+ (cadr p0) w) 0.0))\n'
+                  '    )\n'
+                  '  )\n'
+                  '  (princ)\n'
+                  ')'}]
+
+DICTIONARY_ENTRIES = [{'term': 'Alias (Komut Kısaltması)',
+  'meaning': 'Komutun hızlı çağrılan kısa adı (ör. L = LINE, C = CIRCLE, TR = TRIM, PL = PLINE).'},
+ {'term': 'Ortho Mode (F8)',
+  'meaning': 'İmleç hareketini 0°, 90°, 180° ve 270° eksenleriyle sınırlandıran dik açı modu.'},
+ {'term': 'OSNAP (Object Snap / F3)',
+  'meaning': 'Endpoint, Midpoint, Center, Intersection gibi kesin geometrik noktalara kilitleme '
+             'özelliği.'},
+ {'term': 'Polyline (PLINE)',
+  'meaning': 'Düz parça ve yayları tek bir nesnede tutan; alan, çevre ve kalınlık bilgisi '
+             'verebilen bileşik çizgi.'},
+ {'term': 'Crossing vs. Window',
+  'meaning': 'Sağdan sola pencere (Crossing) değen her nesneyi, soldan sağa pencere (Window) '
+             'yalnızca tamamen içine girenleri seçer.'},
+ {'term': 'defun c:...',
+  'meaning': "AutoLISP'te doğrudan AutoCAD komut satırından çalıştırılabilen yeni bir komut "
+             'tanımlama kalıbı.'}]
+
+ALTERNATIVE_PATHS = [{'goal': 'İki nokta arasına düz çizgi çizmek',
+  'path_a': 'LINE -> p1 -> p2 -> Enter',
+  'path_b': 'PLINE -> p1 -> p2 -> Enter',
+  'lisp': '(command "_.line" p1 p2 "")'},
+ {'goal': 'Keskin köşeyi temizlemek veya birleştirmek',
+  'path_a': 'FILLET (Radius = 0) -> 1. çizgi -> 2. çizgi',
+  'path_b': 'TRIM ile taşan uçları kesmek',
+  'lisp': '(command "_.fillet" e1 e2)'},
+ {'goal': 'Eşit aralıklı kopya dizisi oluşturmak',
+  'path_a': 'ARRAYPOLAR (dairesel) veya ARRAYRECT (ızgara)',
+  'path_b': 'COPY ile ardışık hedef noktalar seçmek',
+  'lisp': '(command "_.arraypolar" ss "" c "i" n "a" 360)'},
+ {'goal': 'Rölövede çizimi gerçek boyuta getirmek',
+  'path_a': 'SCALE -> Reference (R) -> mevcut boy -> gerçek boy',
+  'path_b': 'ALIGN ile iki referans noktadan hizalayıp ölçeklemek',
+  'lisp': '(command "_.scale" ss "" base "_r" cur_len real_len)'}]
+
+ACADEMIC_SOURCES = [{'id': 'AUTODESK-CAD-REF',
+  'title': 'AutoCAD Command Reference & Developer Documentation',
+  'authors_or_body': 'Autodesk Official Documentation',
+  'year': '2024–2026',
+  'domain': 'CAD Komutları & Sistem Değişkenleri',
+  'summary_tr': 'AutoCAD komut satırı sözdizimi, nesne yakalama (OSNAP), katman/ölçek yönetimi ve '
+                'sistem değişkenlerinin resmi teknik referansıdır. Başlangıç seviyesinde komut '
+                'adımlarını ve seçenekleri standartlara uygun biçimde öğrenmek için temel '
+                'kaynaktır.',
+  'application_tr': '52 komutun adım adım kullanımı, kısayollar (alias) ve sık karşılaşılan '
+                    'hata/çözüm notlarının doğrulanmasında kullanılmıştır.'},
+ {'id': 'AUTODESK-AUTOLISP',
+  'title': "AutoLISP Developer's Guide & Functions Reference",
+  'authors_or_body': 'Autodesk Official Documentation',
+  'year': '2024–2026',
+  'domain': 'AutoLISP Programlama & Otomasyon',
+  'summary_tr': 'AutoLISP ifadelerinin parantezli yapısını, veri tiplerini (tam sayı, reel sayı, '
+                'metin, nokta listesi), (defun c:...) komut tanımlamalarını ve (command "_....") '
+                'ile AutoCAD komutlarının otomasyonunu açıklar.',
+  'application_tr': 'Sitedeki AutoLISP temel rehberi, seçki kutusu/örnek rutinler ve her komutun '
+                    'LISP notları bu resmi dokümantasyon yapısına dayanır.'},
+ {'id': 'ICOMOS-RECORDING-1996',
+  'title': 'Principles for the Recording of Monuments, Groups of Buildings and Sites',
+  'authors_or_body': 'ICOMOS (11th General Assembly, Sofia)',
+  'year': '1996',
+  'domain': 'Mimari Belgeleme & Rölöve',
+  'summary_tr': 'Anıtların, yapı gruplarının ve sit alanlarının ölçülmesi, belgelenmesi ve '
+                'arşivlenmesi için uluslararası temel ilkeleri belirler. Ölçü doğruluğu, yöntemin '
+                'açıklığı, müdahalesiz kayıt ve kalıcı arşivleme vurgulanır.',
+  'application_tr': 'Rölöve, ölçek (SCALE/ALIGN), yardımcı eksenler (XLINE/RAY) ve katmanlı '
+                    '(LAYER) çizim düzeni anlatımlarında belgeleme disiplini olarak temel '
+                    'alınmıştır.'},
+ {'id': 'ICOMOS-STRUCTURES-2003',
+  'title': 'Principles for the Analysis, Conservation and Structural Restoration of Architectural '
+           'Heritage',
+  'authors_or_body': 'ICOMOS Charter',
+  'year': '2003',
+  'domain': 'Koruma & Restorasyon Metodolojisi',
+  'summary_tr': 'Mimari mirasın analiz, koruma ve strüktürel restorasyon süreçlerinde önce '
+                'belgeleme ve tanı (diagnosis), ardından minimum müdahale ve özgün malzeme/biçime '
+                'saygı ilkelerini ortaya koyar.',
+  'application_tr': 'Çizim düzeninde özgün geometrinin bozulmadan korunması, katman ayrımı ve '
+                    'kontrollü düzenleme (OFFSET, TRIM, PURGE, XREF) yaklaşımlarıyla '
+                    'ilişkilendirilmiştir.'},
+ {'id': 'WADA-HAISHOKU-1933',
+  'title': 'A Dictionary of Color Combinations (Haishoku Sōkan)',
+  'authors_or_body': 'Sanzo Wada (1933–1934 Orijinal Baskı; Seigensha 2010 Seçkisi)',
+  'year': '1933 / 2010',
+  'domain': 'Renk Kuramı & Görsel Tasarım',
+  'summary_tr': "Sanzo Wada'nın iki, üç ve dört renkli uyumları sistematik biçimde bir araya "
+                'getirdiği renk kombinasyonları çalışmasıdır.',
+  'application_tr': 'Arayüzdeki temaların renk seçimi ve kontrast düzeninde referans alınmıştır.'}]
+
+WADA_THEMES = [{'id': 'wada-01',
+  'code': 'W-01',
+  'name': 'Amasya Sabah Sisi',
+  'bg': '#F6F4EF',
+  'surface': '#FFFFFF',
+  'ink': '#1C242B',
+  'muted': '#556270',
+  'accent': '#2B5B6C',
+  'accent2': '#C86D51',
+  'border': '#DCE2E6',
+  'colors': ['#F6F4EF', '#FFFFFF', '#2B5B6C', '#C86D51', '#1C242B']},
+ {'id': 'wada-02',
+  'code': 'W-02',
+  'name': 'Gece Laciverti & Bakır',
+  'bg': '#121923',
+  'surface': '#1A2432',
+  'ink': '#EEF2F6',
+  'muted': '#9AA8B8',
+  'accent': '#5B9AA9',
+  'accent2': '#D9825B',
+  'border': '#2B394B',
+  'colors': ['#121923', '#1A2432', '#5B9AA9', '#D9825B', '#EEF2F6']},
+ {'id': 'wada-03',
+  'code': 'W-03',
+  'name': 'Taş Sıvası & Kiremit',
+  'bg': '#F7F3EE',
+  'surface': '#FFFDF9',
+  'ink': '#26211D',
+  'muted': '#665C54',
+  'accent': '#B4533C',
+  'accent2': '#3E6B5C',
+  'border': '#E3D9CE',
+  'colors': ['#F7F3EE', '#FFFDF9', '#B4533C', '#3E6B5C', '#26211D']},
+ {'id': 'wada-04',
+  'code': 'W-04',
+  'name': 'İndigo & Keten',
+  'bg': '#F4F6F8',
+  'surface': '#FFFFFF',
+  'ink': '#192231',
+  'muted': '#526071',
+  'accent': '#274C77',
+  'accent2': '#A37B56',
+  'border': '#D6DEE8',
+  'colors': ['#F4F6F8', '#FFFFFF', '#274C77', '#A37B56', '#192231']},
+ {'id': 'wada-05',
+  'code': 'W-05',
+  'name': 'Yosun Yeşili & Fildişi',
+  'bg': '#F3F5F2',
+  'surface': '#FCFDFB',
+  'ink': '#1D2620',
+  'muted': '#55635A',
+  'accent': '#3B6E52',
+  'accent2': '#C47D4E',
+  'border': '#D8E0DA',
+  'colors': ['#F3F5F2', '#FCFDFB', '#3B6E52', '#C47D4E', '#1D2620']},
+ {'id': 'wada-06',
+  'code': 'W-06',
+  'name': 'Kömür & Bebek Mavisi',
+  'bg': '#14171C',
+  'surface': '#1E232B',
+  'ink': '#F1F5F9',
+  'muted': '#94A3B8',
+  'accent': '#7CC6FE',
+  'accent2': '#F4A261',
+  'border': '#2D3542',
+  'colors': ['#14171C', '#1E232B', '#7CC6FE', '#F4A261', '#F1F5F9']},
+ {'id': 'wada-07',
+  'code': 'W-07',
+  'name': 'Pudra Gül & Grafit',
+  'bg': '#F8F4F5',
+  'surface': '#FFFFFF',
+  'ink': '#231F20',
+  'muted': '#635B5E',
+  'accent': '#B56576',
+  'accent2': '#355070',
+  'border': '#E5DADF',
+  'colors': ['#F8F4F5', '#FFFFFF', '#B56576', '#355070', '#231F20']},
+ {'id': 'wada-08',
+  'code': 'W-08',
+  'name': 'Hardal & Derin Çivit',
+  'bg': '#F7F5EE',
+  'surface': '#FFFEFA',
+  'ink': '#1E2229',
+  'muted': '#5A5F69',
+  'accent': '#C2882B',
+  'accent2': '#284B63',
+  'border': '#E2DEC9',
+  'colors': ['#F7F5EE', '#FFFEFA', '#C2882B', '#284B63', '#1E2229']},
+ {'id': 'wada-09',
+  'code': 'W-09',
+  'name': 'Kumtaşı & Seladon',
+  'bg': '#F5F2EC',
+  'surface': '#FDFBF7',
+  'ink': '#24221E',
+  'muted': '#615D54',
+  'accent': '#5E8B7E',
+  'accent2': '#A65A48',
+  'border': '#DFD9CE',
+  'colors': ['#F5F2EC', '#FDFBF7', '#5E8B7E', '#A65A48', '#24221E']},
+ {'id': 'wada-10',
+  'code': 'W-10',
+  'name': 'Bordo & Kireç Taşı',
+  'bg': '#F8F3F3',
+  'surface': '#FFFFFF',
+  'ink': '#24191B',
+  'muted': '#665256',
+  'accent': '#8C2F39',
+  'accent2': '#4A6B5D',
+  'border': '#E5D7D9',
+  'colors': ['#F8F3F3', '#FFFFFF', '#8C2F39', '#4A6B5D', '#24191B']},
+ {'id': 'wada-11',
+  'code': 'W-11',
+  'name': 'Kobalt & Sıcak Kum',
+  'bg': '#F3F5F8',
+  'surface': '#FFFFFF',
+  'ink': '#18202C',
+  'muted': '#515E70',
+  'accent': '#2E5EAA',
+  'accent2': '#C98A4B',
+  'border': '#D5DCE6',
+  'colors': ['#F3F5F8', '#FFFFFF', '#2E5EAA', '#C98A4B', '#1            
