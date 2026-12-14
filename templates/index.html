@@ -1,66 +1,472 @@
-{% extends "base.html" %}
-{% block content %}
-<section class="block">
-  <h2>Çalışma Bölümleri</h2>
-  <div class="card">
-    <h3>Komutlar ve AutoLISP</h3>
-    <p>Temel çizim, düzenleme, katman ve kenetlenme komutlarının adım adım kullanımı ve AutoLISP karşılıkları.</p>
-    <a class="btn" href="/commands">Komutlara Git</a>
-  </div>
-  <div class="card">
-    <h3>Uygulamalı Çizimler (Türk Bayrağı vb.)</h3>
-    <p>2893 sayılı kanun oranlarıyla Türk Bayrağı çizimi, çokgen yıldızlar ve kapı/mekanik çizimler (elle çizim + .lsp).</p>
-    <a class="btn" href="/applications">Uygulamalara Git</a>
-  </div>
-  <div class="card">
-    <h3>Akademik Kaynaklar</h3>
-    <p>Rölöve, koruma ve CAD literatüründen seçilmiş metinler (orijinal dil + Türkçe çeviri + açıklayıcı şemalar).</p>
-    <a class="btn" href="/academic">Kaynaklara Git</a>
-  </div>
-</section>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoCAD &amp; AutoLISP Komutları</title>
+  <style>
+    :root {
+      --bg: {{ active_theme.bg }};
+      --surface: {{ active_theme.surface }};
+      --ink: {{ active_theme.ink }};
+      --muted: {{ active_theme.muted }};
+      --accent: {{ active_theme.accent }};
+      --accent2: {{ active_theme.accent2 }};
+      --border: {{ active_theme.border }};
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Calibri, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--accent);
+      letter-spacing: 0.2px;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.92rem;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+    nav a:hover {
+      border-color: var(--border);
+      background: var(--bg);
+    }
+    .hero {
+      padding: 30px 0 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.9rem;
+      line-height: 1.25;
+    }
+    .hero p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      max-width: 860px;
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+    .pill strong { color: var(--accent); }
+    section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      color: var(--accent);
+    }
+    .section-sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    input[type="search"], select {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      min-width: 220px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cmd-title {
+      font-weight: 700;
+      font-size: 1.06rem;
+    }
+    .cmd-alias {
+      font-family: monospace;
+      font-size: 0.85rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--accent2);
+      font-weight: 700;
+    }
+    .meta-tag {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    pre {
+      margin: 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .pitfall {
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent2);
+      background: var(--bg);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      white-space: pre-line;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .wada-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .wada-btn {
+      text-align: left;
+      cursor: pointer;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .wada-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(43, 91, 108, 0.2);
+    }
+    .swatches {
+      display: flex;
+      gap: 5px;
+      margin-top: 7px;
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(0,0,0,0.18);
+    }
+    footer {
+      padding: 24px 0 36px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-row">
+      <div class="brand">AutoCAD &amp; AutoLISP — 52 Komutlu Rehber</div>
+      <nav>
+        <a href="#komutlar">52 Komut</a>
+        <a href="#autolisp">AutoLISP</a>
+        <a href="#uygulamalar">Uygulamalar</a>
+        <a href="#sozluk">Sözlük &amp; Alternatifler</a>
+        <a href="#kaynaklar">Akademik Kaynaklar</a>
+        <a href="#temalar">Sanzo Wada Temaları</a>
+      </nav>
+    </div>
+  </header>
 
-<section class="block">
-  <h2>Sanzo Wada Temaları</h2>
-  <p>{{ wada_description }}</p>
-  <p><strong>Aktif Tema:</strong> <span id="active-theme-label"></span></p>
-  <div>
-    <button type="button" class="btn" onclick="applyRandomWada()">Rastgele Tema</button>
-    <button type="button" class="btn secondary" onclick="setWadaFilter('all')">Tümü (31)</button>
-    <button type="button" class="btn secondary" onclick="setWadaFilter('2')">2 Renkli</button>
-    <button type="button" class="btn secondary" onclick="setWadaFilter('3')">3 Renkli</button>
-    <button type="button" class="btn secondary" onclick="setWadaFilter('4')">4 Renkli</button>
+  <div class="wrap hero">
+    <h1>Açıklayıcı AutoCAD &amp; AutoLISP Öğrenme ve Referans Platformu</h1>
+    <p>
+      Başlangıç seviyesinden itibaren anlaşılır adımlarla ilerleyen, her komut ve uygulama için temsili vektör görseller (SVG) sunan,
+      AutoLISP otomasyonunu öğreten ve gerçek teknik/akademik kaynaklara dayanan ortak bilgi havuzu.
+    </p>
+    <div class="stats-bar">
+      <div class="pill"><strong id="cmdCountPill">{{ commands|length }}</strong> AutoCAD Komutu</div>
+      <div class="pill"><strong>{{ scenarios|length }}</strong> Uygulamalı Senaryo</div>
+      <div class="pill"><strong>{{ academic_sources|length }}</strong> Temel Kaynak</div>
+      <div class="pill"><strong>{{ wada_themes|length }}</strong> Sanzo Wada Teması</div>
+    </div>
   </div>
-  <div id="wada-grid" class="wada-grid"></div>
-</section>
-{% endblock %}
 
-{% block scripts %}
-<script>
-  let wadaFilter = "all";
-  function setWadaFilter(val) {
-    wadaFilter = val;
-    renderWadaGrid();
-  }
-  function applyRandomWada() {
-    const pool = WADA_THEMES.filter((t) => t.code !== currentWadaCode);
-    const next = pool[Math.floor(Math.random() * pool.length)] || WADA_THEMES[0];
-    applyWada(next.code, false);
-  }
-  function renderWadaGrid() {
-    const box = document.getElementById("wada-grid");
-    if (!box) return;
-    const list = wadaFilter === "all" ? WADA_THEMES : WADA_THEMES.filter((t) => t.count === Number(wadaFilter));
-    box.innerHTML = list.map((t) => {
-      const active = !isDarkTheme && t.code === currentWadaCode ? "is-active" : "";
-      const sw = t.colors.map((c) => `<div style="background:${c}"></div>`).join("");
-      return `
-        <button type="button" class="wada-card ${active}" onclick="applyWada('${t.code}', false)">
-          <div class="wada-swatches">${sw}</div>
-          <div><strong>#${t.code}</strong> · ${t.name}</div>
+  <main class="wrap">
+    <section id="komutlar">
+      <h2>52 AutoCAD Komutu</h2>
+      <p class="section-sub">Komut adı, kısayol (alias), adım adım kullanım, AutoLISP karşılığı, sık hatalar ve şematik çizim görselleri.</p>
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Komut, kısayol veya açıklama ara (ör. TRIM, PLINE, Rölöve)..." />
+        <select id="categoryFilter">
+          <option value="ALL">Tüm Kategoriler</option>
+          {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div id="commandGrid" class="grid">
+        {% for cmd in commands %}
+        <article class="card cmd-card" data-category="{{ cmd.category }}" data-search="{{ (cmd.key ~ ' ' ~ cmd.alias ~ ' ' ~ cmd.category ~ ' ' ~ cmd.title ~ ' ' ~ cmd.summary ~ ' ' ~ cmd.how_it_works ~ ' ' ~ cmd.pitfall)|lower }}">
+          <div class="card-head">
+            <span class="cmd-title">{{ cmd.index }}. {{ cmd.title }}</span>
+            <span class="cmd-alias">{{ cmd.alias }}</span>
+          </div>
+          <div class="meta-tag">Komut: <strong>{{ cmd.key }}</strong> · Kategori: {{ cmd.category }}</div>
+          {{ cmd.svg|safe }}
+          <p style="margin:0;">{{ cmd.summary }}</p>
+          <pre>{{ cmd.how_it_works }}</pre>
+          <pre>AutoLISP: {{ cmd.lisp_note }}</pre>
+          <div class="pitfall">{{ cmd.pitfall }}</div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="autolisp">
+      <h2>AutoLISP Temelleri ve Otomasyon</h2>
+      <p class="section-sub">{{ lisp_guide.intro }}</p>
+      <div class="two-col" style="margin-bottom:18px;">
+        <div>{{ lisp_svg|safe }}</div>
+        <div class="card">
+          {% for c in lisp_guide.concepts %}
+          <div>
+            <strong>{{ c.title }}</strong>
+            <p style="margin:4px 0 0; color:var(--muted); font-size:0.93rem;">{{ c.detail }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="two-col">
+        {% for r in lisp_guide.sample_routines %}
+        <div class="card">
+          <strong>{{ r.name }}</strong>
+          <p style="margin:0; color:var(--muted); font-size:0.92rem;">{{ r.desc }}</p>
+          <pre>{{ r.code }}</pre>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="uygulamalar">
+      <h2>Uygulamalı Çizim Senaryoları</h2>
+      <p class="section-sub">Türk Bayrağı oranı (G=150, L=225), Sekizgen Yıldız (R=35/R=91), Ongen Yıldız (R=34/R=89) ve Kapı/Mekanik uygulamaları.</p>
+      <div class="grid">
+        {% for sc in scenarios %}
+        <article class="card">
+          <div class="card-head">
+            <span class="cmd-title">{{ sc.title }}</span>
+          </div>
+          <div class="meta-tag">{{ sc.level }}</div>
+          {{ sc.svg|safe }}
+          <p style="margin:0; font-size:0.93rem;">{{ sc.summary }}</p>
+          <ol style="margin:0; padding-left:18px; font-size:0.9rem;">
+            {% for step in sc.steps %}
+            <li style="margin-bottom:4px;">{{ step }}</li>
+            {% endfor %}
+          </ol>
+          <pre>{{ sc.lisp_snippet }}</pre>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="sozluk">
+      <h2>Komut Satırı Sözlüğü &amp; Alternatif Yollar</h2>
+      <p class="section-sub">Temel CAD terimleri ve aynı geometrik hedefe ulaşmanın farklı komut/AutoLISP yolları.</p>
+      <div class="two-col">
+        <table>
+          <thead>
+            <tr><th>Terim</th><th>Açıklama</th></tr>
+          </thead>
+          <tbody>
+            {% for d in dictionary %}
+            <tr>
+              <td><strong>{{ d.term }}</strong></td>
+              <td>{{ d.meaning }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <table>
+          <thead>
+            <tr><th>Hedef</th><th>Yol A</th><th>Yol B / LISP</th></tr>
+          </thead>
+          <tbody>
+            {% for alt in alternatives %}
+            <tr>
+              <td><strong>{{ alt.goal }}</strong></td>
+              <td>{{ alt.path_a }}</td>
+              <td>{{ alt.path_b }}<br/><code>{{ alt.lisp }}</code></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="kaynaklar">
+      <h2>Akademik ve Teknik Kaynaklar</h2>
+      <p class="section-sub">Resmi dokümantasyon, mimari belgeleme/koruma ilkeleri ve renk kuramı kaynakları.</p>
+      <div class="two-col" style="margin-bottom:16px;">
+        <div>{{ academic_svg|safe }}</div>
+        <div class="card">
+          <strong>Kaynak Kullanım İlkesi</strong>
+          <p style="margin:0; font-size:0.93rem; color:var(--muted);">
+            Bu platformdaki komut adımları, AutoLISP kuralları, belgeleme yaklaşımı ve renk düzenleri Autodesk resmi dokümantasyonu,
+            ICOMOS belgeleme/koruma ilkeleri ve Sanzo Wada'nın renk kombinasyonları çalışmasına dayandırılmıştır.
+          </p>
+        </div>
+      </div>
+      <div class="grid">
+        {% for src in academic_sources %}
+        <article class="card">
+          <div class="card-head">
+            <span class="cmd-title">{{ src.title }}</span>
+            <span class="cmd-alias">{{ src.year }}</span>
+          </div>
+          <div class="meta-tag">{{ src.authors_or_body }} · <strong>{{ src.domain }}</strong></div>
+          <p style="margin:0; font-size:0.92rem;">{{ src.summary_tr }}</p>
+          <p style="margin:0; font-size:0.88rem; color:var(--muted);"><strong>Uygulama:</strong> {{ src.application_tr }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="temalar">
+      <h2>Sanzo Wada İlhamlı Renk Temaları ({{ wada_themes|length }} Tema)</h2>
+      <p class="section-sub">Arayüz renk paletini tek tıkla değiştirin; seçtiğiniz tema URL parametresiyle de korunur.</p>
+      <div id="wadaGrid" class="wada-grid">
+        {% for t in wada_themes %}
+        <button type="button" class="wada-btn {% if t.id == active_theme.id %}active{% endif %}" data-theme-id="{{ t.id }}">
+          <div style="font-weight:700; font-size:0.9rem;">{{ t.code }} · {{ t.name }}</div>
+          <div class="swatches">
+            <span class="swatch" style="background:{{ t.bg }};"></span>
+            <span class="swatch" style="background:{{ t.accent }};"></span>
+            <span class="swatch" style="background:{{ t.accent2 }};"></span>
+            <span class="swatch" style="background:{{ t.ink }};"></span>
+          </div>
         </button>
-      `;
-    }).join("");
-  }
-  renderWadaGrid();
-</script>
-{% endblock %}
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Ortak Bilgi Havuzu · 52 AutoCAD Komutu, AutoLISP Rehberi, Uygulamalı Senaryolar ve Sanzo Wada Renk Temaları.
+    </div>
+  </footer>
+
+  <script>
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const cards = Array.from(document.querySelectorAll(".cmd-card"));
+    const countPill = document.getElementById("cmdCountPill");
+
+    function filterCommands() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const cat = categoryFilter.value;
+      let visible = 0;
+      cards.forEach(card => {
+        const matchCat = cat === "ALL" || card.dataset.category === cat;
+        const matchText = !q || card.dataset.search.includes(q);
+        const show = matchCat && matchText;
+        card.style.display = show ? "" : "none";
+        if (show) visible += 1;
+      });
+      countPill.textContent = visible;
+    }
+
+    searchInput.addEventListener("input", filterCommands);
+    categoryFilter.addEventListener("change", filterCommands);
+
+    document.querySelectorAll(".wada-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tid = btn.dataset.themeId;
+        const url = new URL(window.location.href);
+        url.searchParams.set("theme", tid);
+        window.location.href = url.toString();
+      });
+    });
+  </script>
+</body>
+</html>
