@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Flask Web Uygulaması — 52 Komutlu AutoCAD & AutoLISP Rehberi."""
+"""AutoCAD & AutoLISP Komutları"""
 
 import os
 from flask import Flask, render_template, request, jsonify
