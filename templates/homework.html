@@ -54,7 +54,7 @@
       font-weight: 700;
     }
     .hero { padding: 28px 0 20px; border-bottom: 1px solid var(--border); }
-    .hero h1 { margin: 0 0 6px; font-size: 1.85rem; }
+    .hero h1 { margin: 0; font-size: 1.85rem; }
     .hw-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     .hw-tab {
       text-decoration: none;
@@ -151,6 +151,10 @@
       color: var(--accent);
       font-size: 0.96rem;
     }
+    .substep-svg {
+      min-height: 250px;
+      height: auto;
+    }
     .substep-detail {
       margin: 10px 0 0;
       font-size: 0.94rem;
@@ -202,6 +206,18 @@
       border-radius: 0 8px 8px 0;
       font-size: 0.9rem;
     }
+    .completed-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 8px;
+    }
+    .completed-svg {
+      min-height: 440px;
+      height: auto;
+      margin-top: 12px;
+    }
     footer { padding: 24px 0 36px; color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
@@ -223,7 +239,6 @@
 
   <div class="wrap hero">
     <h1>Okul İçin Uygulamalar</h1>
-    <p style="margin:0; color:var(--muted);">Okul projelerini başlangıç seviyesinde adım adım AutoCAD ile çizmeyi öğren, her komut sonrası oluşan şekli gör ve AutoLISP ile hızlandır.</p>
     <div class="hw-tabs">
       {% for hw in homeworks %}
       <a href="/okul-icin-uygulamalar?hw={{ hw.id }}&theme={{ active_theme.id }}"
@@ -308,6 +323,16 @@
       </article>
       {% endfor %}
     </section>
+
+    {% if active_hw.completed_svg %}
+    <section>
+      <div class="completed-card">
+        <h2>Uygulamanın AutoCAD'de Tamamlanmış Görseli</h2>
+        <p style="margin:0; color:var(--muted);">Tüm adımları sırayla tamamladığında ortaya çıkan genel çizim düzeninin temsili görünümüdür.</p>
+        {{ active_hw.completed_svg|safe }}
+      </div>
+    </section>
+    {% endif %}
   </main>
 
   <footer>
