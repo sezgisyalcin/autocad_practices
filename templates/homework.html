@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Okul İçin Uygulamalar — AutoCAD &amp; AutoLISP Practices</title>
+  <style>
+    :root {
+      --bg: {{ active_theme.bg }};
+      --surface: {{ active_theme.surface }};
+      --ink: {{ active_theme.ink }};
+      --muted: {{ active_theme.muted }};
+      --accent: {{ active_theme.accent }};
+      --accent2: {{ active_theme.accent2 }};
+      --border: {{ active_theme.border }};
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Calibri, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; color: var(--accent); text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    nav a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.92rem;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+    nav a:hover, nav a.active {
+      border-color: var(--border);
+      background: var(--bg);
+      font-weight: 700;
+    }
+    .hero { padding: 28px 0 20px; border-bottom: 1px solid var(--border); }
+    .hero h1 { margin: 0 0 6px; font-size: 1.85rem; }
+    .hw-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .hw-tab {
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .hw-tab.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    section { padding: 26px 0; border-bottom: 1px solid var(--border); }
+    h2 { margin: 0 0 8px; font-size: 1.4rem; color: var(--accent); }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .meta-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .meta-label { font-size: 0.8rem; color: var(--muted); }
+    .meta-val { font-weight: 700; font-size: 0.98rem; margin-top: 2px; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-badge {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+    .step-title { font-size: 1.18rem; font-weight: 700; margin: 0; }
+    .cmd-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cmd-pill {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--accent2);
+      font-weight: 700;
+    }
+    .step-body {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .step-body { grid-template-columns: 1fr; } }
+    ol.acad-list { margin: 12px 0; padding-left: 20px; }
+    ol.acad-list li { margin-bottom: 7px; }
+    .lisp-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .lisp-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .copy-btn {
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    pre {
+      margin: 0;
+      padding: 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .tip-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--accent2);
+      background: var(--bg);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+    }
+    footer { padding: 24px 0 36px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-row">
+      <a href="/?theme={{ active_theme.id }}" class="brand">AutoCAD &amp; AutoLISP Practices</a>
+      <nav>
+        <a href="/?theme={{ active_theme.id }}#komutlar">Komutlar</a>
+        <a href="/?theme={{ active_theme.id }}#autolisp">AutoLISP</a>
+        <a href="/?theme={{ active_theme.id }}#uygulamalar">Uygulamalar</a>
+        <a href="/okul-icin-uygulamalar?theme={{ active_theme.id }}" class="active">Okul İçin Uygulamalar</a>
+        <a href="/?theme={{ active_theme.id }}#sozluk">Sözlük &amp; Alternatifler</a>
+        <a href="/?theme={{ active_theme.id }}#kaynaklar">Akademik Kaynaklar</a>
+        <a href="/?theme={{ active_theme.id }}#temalar">Temalar</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap hero">
+    <h1>Okul İçin Uygulamalar</h1>
+    <p style="margin:0; color:var(--muted);">Okul projelerini başlangıç seviyesinde adım adım AutoCAD ile çizmeyi öğren ve AutoLISP ile hızlandır.</p>
+    <div class="hw-tabs">
+      {% for hw in homeworks %}
+      <a href="/okul-icin-uygulamalar?hw={{ hw.id }}&theme={{ active_theme.id }}"
+         class="hw-tab {% if hw.id == active_hw.id %}active{% endif %}">
+        {{ hw.code }} · {{ hw.title }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section>
+      <h2>{{ active_hw.title }}</h2>
+      <p style="margin:0 0 14px;">{{ active_hw.summary }}</p>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">Kaynak Dosya</div>
+          <div class="meta-val">{{ active_hw.source_pdf }}</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Ölçek / Birim</div>
+          <div class="meta-val">{{ active_hw.scale }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Adım Adım Çizim ve AutoLISP Rehberi</h2>
+      {% for st in active_hw.steps %}
+      <article class="step-card">
+        <div class="step-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="step-badge">ADIM {{ st.step_no }}</span>
+            <h3 class="step-title">{{ st.title }}</h3>
+          </div>
+          <div class="cmd-pills">
+            {% for c in st.commands_used %}
+            <span class="cmd-pill">{{ c }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="step-body">
+          <div>
+            {{ st.svg|safe }}
+            <ol class="acad-list">
+              {% for line in st.autocad_steps %}
+              <li>{{ line }}</li>
+              {% endfor %}
+            </ol>
+            <div class="tip-box">
+              <strong>İpucu:</strong> {{ st.tip }}
+            </div>
+          </div>
+
+          <div class="lisp-panel">
+            <div class="lisp-panel-head">
+              <strong style="color:var(--accent); font-size:0.98rem;">{{ st.lisp_title }}</strong>
+              <button type="button" class="copy-btn" onclick="copyLisp(this)">Kodu Kopyala</button>
+            </div>
+            <p style="margin:0 0 10px; font-size:0.9rem; color:var(--muted);">{{ st.lisp_explanation }}</p>
+            <pre>{{ st.lisp_code }}</pre>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Website Belongs to Sezgi Yalçın | Created for Learning
+    </div>
+  </footer>
+
+  <script>
+    function copyLisp(btn) {
+      const pre = btn.closest(".lisp-panel").querySelector("pre");
+      navigator.clipboard.writeText(pre.innerText).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Kopyalandı";
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+  </script>
+</body>
+</html>
