@@ -92,7 +92,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .step-header {
       display: flex;
@@ -100,8 +100,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
     .step-badge {
@@ -126,11 +126,36 @@
     }
     .step-body {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.2fr 0.8fr;
       gap: 18px;
       align-items: start;
     }
-    @media (max-width: 860px) { .step-body { grid-template-columns: 1fr; } }
+    @media (max-width: 880px) { .step-body { grid-template-columns: 1fr; } }
+    .substep-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .substep-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .substep-code {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.96rem;
+    }
+    .substep-detail {
+      margin: 10px 0 0;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
     ol.acad-list { margin: 12px 0; padding-left: 20px; }
     ol.acad-list li { margin-bottom: 7px; }
     .lisp-panel {
@@ -138,6 +163,8 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
+      position: sticky;
+      top: 76px;
     }
     .lisp-panel-head {
       display: flex;
@@ -169,11 +196,11 @@
     }
     .tip-box {
       margin-top: 10px;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-left: 3px solid var(--accent2);
       background: var(--bg);
       border-radius: 0 8px 8px 0;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
     footer { padding: 24px 0 36px; color: var(--muted); font-size: 0.9rem; }
   </style>
@@ -196,7 +223,7 @@
 
   <div class="wrap hero">
     <h1>Okul İçin Uygulamalar</h1>
-    <p style="margin:0; color:var(--muted);">Okul projelerini başlangıç seviyesinde adım adım AutoCAD ile çizmeyi öğren ve AutoLISP ile hızlandır.</p>
+    <p style="margin:0; color:var(--muted);">Okul projelerini başlangıç seviyesinde adım adım AutoCAD ile çizmeyi öğren, her komut sonrası oluşan şekli gör ve AutoLISP ile hızlandır.</p>
     <div class="hw-tabs">
       {% for hw in homeworks %}
       <a href="/okul-icin-uygulamalar?hw={{ hw.id }}&theme={{ active_theme.id }}"
@@ -225,7 +252,7 @@
     </section>
 
     <section>
-      <h2>Adım Adım Çizim ve AutoLISP Rehberi</h2>
+      <h2>Adım Adım Çizim Oluşumu ve AutoLISP Rehberi</h2>
       {% for st in active_hw.steps %}
       <article class="step-card">
         <div class="step-header">
@@ -242,12 +269,28 @@
 
         <div class="step-body">
           <div>
-            {{ st.svg|safe }}
-            <ol class="acad-list">
-              {% for line in st.autocad_steps %}
-              <li>{{ line }}</li>
+            {% if st.substeps %}
+              {% for sub in st.substeps %}
+              <div class="substep-item">
+                <div class="substep-head">
+                  <span class="substep-code">{{ sub.code }} · {{ sub.caption }}</span>
+                  <span class="cmd-pill">{{ sub.command_label }}</span>
+                </div>
+                {{ sub.svg|safe }}
+                <p class="substep-detail">{{ sub.detail }}</p>
+              </div>
               {% endfor %}
-            </ol>
+            {% else %}
+              {% if st.svg %}{{ st.svg|safe }}{% endif %}
+              {% if st.autocad_steps %}
+              <ol class="acad-list">
+                {% for line in st.autocad_steps %}
+                <li>{{ line }}</li>
+                {% endfor %}
+              </ol>
+              {% endif %}
+            {% endif %}
+
             <div class="tip-box">
               <strong>İpucu:</strong> {{ st.tip }}
             </div>
