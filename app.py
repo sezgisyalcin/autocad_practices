@@ -105,6 +105,136 @@ def build_command_svg(cmd: dict, accent="#2B5B6C", accent2="#C86D51", ink="#1C24
     """.strip()
 
 
+def build_substep_svg(sub_type: str, accent="#2B5B6C", accent2="#C86D51", ink="#1C242B", surface="#FFFFFF") -> str:
+    """Her alt adımda, ilgili komut uygulandığında ortaya çıkan çizim aşamasını gösterir."""
+    scenes = {
+        "units_cm": f"""
+            <rect x="28" y="24" width="244" height="72" rx="6" fill="none" stroke="{accent}" stroke-width="1.8"/>
+            <line x1="54" y1="78" x2="246" y2="78" stroke="{ink}" stroke-width="1.8"/>
+            <line x1="54" y1="72" x2="54" y2="84" stroke="{accent2}" stroke-width="1.8"/>
+            <line x1="150" y1="72" x2="150" y2="84" stroke="{accent2}" stroke-width="1.8"/>
+            <line x1="246" y1="72" x2="246" y2="84" stroke="{accent2}" stroke-width="1.8"/>
+            <text x="150" y="46" text-anchor="middle" fill="{accent}" font-size="10" font-weight="700">UNITS → Decimal (0.00 cm)</text>
+            <text x="150" y="64" text-anchor="middle" fill="{ink}" font-size="9">1 Birim = 1 cm · Ölçek 1/50</text>
+        """,
+        "rotate_pdf": f"""
+            <rect x="34" y="34" width="76" height="54" rx="4" fill="none" stroke="{ink}" stroke-width="1.5" stroke-dasharray="4 2"/>
+            <text x="72" y="65" text-anchor="middle" fill="{ink}" font-size="9">Yatık PDF</text>
+            <path d="M 122 66 Q 150 34 178 66" fill="none" stroke="{accent2}" stroke-width="2.2"/>
+            <polygon points="181,69 172,66 178,60" fill="{accent2}"/>
+            <text x="150" y="38" text-anchor="middle" fill="{accent2}" font-size="9.5" font-weight="700">ROTATE -90°</text>
+            <rect x="192" y="26" width="74" height="68" rx="4" fill="{accent}" fill-opacity="0.1" stroke="{accent}" stroke-width="2"/>
+            <text x="229" y="64" text-anchor="middle" fill="{ink}" font-size="9" font-weight="700">Düz Pafta</text>
+        """,
+        "layers_setup": f"""
+            <rect x="32" y="20" width="236" height="80" rx="6" fill="none" stroke="{accent}" stroke-width="1.5"/>
+            <line x1="48" y1="36" x2="252" y2="36" stroke="{accent2}" stroke-width="1.5" stroke-dasharray="6 2"/>
+            <text x="52" y="32" fill="{ink}" font-size="8.5">01_AKS (CENTER2)</text>
+            <line x1="48" y1="54" x2="252" y2="54" stroke="{accent}" stroke-width="3.5"/>
+            <text x="52" y="50" fill="{ink}" font-size="8.5">02_DUVAR / 03_KOLON (0.30-0.35 mm)</text>
+            <line x1="48" y1="72" x2="252" y2="72" stroke="{ink}" stroke-width="1.5"/>
+            <text x="52" y="68" fill="{ink}" font-size="8.5">04_DOGRAMA · 05_MERDIVEN · 06_OLCU</text>
+            <text x="150" y="91" text-anchor="middle" fill="{accent2}" font-size="8.5" font-weight="700">LTSCALE Ayarlı</text>
+        """,
+        "xline_axes": f"""
+            <line x1="68" y1="14" x2="68" y2="106" stroke="{accent2}" stroke-width="1.2" stroke-dasharray="6 2"/>
+            <line x1="128" y1="14" x2="128" y2="106" stroke="{accent2}" stroke-width="1.2" stroke-dasharray="6 2"/>
+            <line x1="188" y1="14" x2="188" y2="106" stroke="{accent2}" stroke-width="1.2" stroke-dasharray="6 2"/>
+            <line x1="232" y1="14" x2="232" y2="106" stroke="{accent2}" stroke-width="1.2" stroke-dasharray="6 2"/>
+            <line x1="28" y1="34" x2="272" y2="34" stroke="{accent}" stroke-width="1.2" stroke-dasharray="6 2"/>
+            <line x1="28" y1="82" x2="272" y2="82" stroke="{accent}" stroke-width="1.2" stroke-dasharray="6 2"/>
+            <text x="150" y="116" text-anchor="middle" fill="{accent}" font-size="9" font-weight="700">XLINE + OFFSET ile Aks Örgüsü</text>
+        """,
+        "trim_bubbles": f"""
+            <line x1="82" y1="26" x2="82" y2="88" stroke="{accent}" stroke-width="1.4" stroke-dasharray="5 2"/>
+            <line x1="218" y1="26" x2="218" y2="88" stroke="{accent}" stroke-width="1.4" stroke-dasharray="5 2"/>
+            <circle cx="82" cy="18" r="9" fill="{surface}" stroke="{accent2}" stroke-width="1.8"/>
+            <text x="82" y="21" text-anchor="middle" fill="{ink}" font-size="8.5" font-weight="700">A</text>
+            <circle cx="218" cy="18" r="9" fill="{surface}" stroke="{accent2}" stroke-width="1.8"/>
+            <text x="218" y="21" text-anchor="middle" fill="{ink}" font-size="8.5" font-weight="700">G</text>
+            <text x="150" y="112" text-anchor="middle" fill="{ink}" font-size="9">TRIM ile Budama + Aks Balonları</text>
+        """,
+        "columns_place": f"""
+            <line x1="74" y1="22" x2="74" y2="96" stroke="{accent}" stroke-width="1" stroke-dasharray="4 2"/>
+            <line x1="226" y1="22" x2="226" y2="96" stroke="{accent}" stroke-width="1" stroke-dasharray="4 2"/>
+            <rect x="66" y="34" width="16" height="14" fill="{accent2}" fill-opacity="0.35" stroke="{accent2}" stroke-width="2"/>
+            <rect x="218" y="34" width="16" height="14" fill="{accent2}" fill-opacity="0.35" stroke="{accent2}" stroke-width="2"/>
+            <rect x="66" y="70" width="16" height="14" fill="{accent2}" fill-opacity="0.35" stroke="{accent2}" stroke-width="2"/>
+            <rect x="218" y="70" width="16" height="14" fill="{accent2}" fill-opacity="0.35" stroke="{accent2}" stroke-width="2"/>
+            <text x="150" y="112" text-anchor="middle" fill="{ink}" font-size="9" font-weight="700">RECTANGLE + HATCH ile Kolonlar</text>
+        """,
+        "walls_offset": f"""
+            <rect x="54" y="24" width="192" height="72" fill="none" stroke="{accent}" stroke-width="4.5"/>
+            <line x1="150" y1="24" x2="150" y2="96" stroke="{accent}" stroke-width="2.2"/>
+            <line x1="54" y1="60" x2="246" y2="60" stroke="{ink}" stroke-width="1.6"/>
+            <text x="150" y="114" text-anchor="middle" fill="{ink}" font-size="9">OFFSET (20 cm / 10 cm) + TRIM Köşeler</text>
+        """,
+        "doors_windows": f"""
+            <rect x="44" y="38" width="96" height="12" fill="none" stroke="{accent}" stroke-width="2"/>
+            <rect x="74" y="38" width="36" height="12" fill="{surface}" stroke="{accent2}" stroke-width="1.8"/>
+            <line x1="74" y1="44" x2="110" y2="44" stroke="{accent2}" stroke-width="1.3"/>
+            <line x1="172" y1="84" x2="196" y2="84" stroke="{accent}" stroke-width="3.5"/>
+            <line x1="234" y1="84" x2="262" y2="84" stroke="{accent}" stroke-width="3.5"/>
+            <line x1="196" y1="84" x2="196" y2="46" stroke="{accent2}" stroke-width="2"/>
+            <path d="M 196 46 A 38 38 0 0 1 234 84" fill="none" stroke="{accent2}" stroke-width="1.4" stroke-dasharray="3 2"/>
+            <text x="150" y="112" text-anchor="middle" fill="{ink}" font-size="9">TRIM Boşluk + ARC Kapı + BLOCK</text>
+        """,
+        "stairs_steps": f"""
+            <rect x="48" y="22" width="104" height="76" fill="none" stroke="{accent}" stroke-width="2"/>
+            <line x1="100" y1="22" x2="100" y2="74" stroke="{accent}" stroke-width="1.8"/>
+            <line x1="48" y1="36" x2="100" y2="36" stroke="{ink}" stroke-width="1.2"/>
+            <line x1="48" y1="50" x2="100" y2="50" stroke="{ink}" stroke-width="1.2"/>
+            <line x1="48" y1="64" x2="100" y2="64" stroke="{ink}" stroke-width="1.2"/>
+            <path d="M 126 28 L 126 88 L 74 88 L 74 32" fill="none" stroke="{accent2}" stroke-width="2"/>
+            <polygon points="74,27 70,34 78,34" fill="{accent2}"/>
+            <rect x="184" y="28" width="76" height="64" fill="{accent}" fill-opacity="0.1" stroke="{accent2}" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <text x="222" y="63" text-anchor="middle" fill="{ink}" font-size="9" font-weight="700">BALKON</text>
+            <text x="150" y="114" text-anchor="middle" fill="{ink}" font-size="9">Rıht Çizgileri + Çıkış Oku + Kotlar</text>
+        """,
+        "dims_labels": f"""
+            <rect x="64" y="34" width="172" height="54" fill="none" stroke="{accent}" stroke-width="2"/>
+            <line x1="64" y1="18" x2="236" y2="18" stroke="{ink}" stroke-width="1.3"/>
+            <line x1="64" y1="26" x2="236" y2="26" stroke="{accent}" stroke-width="1.3"/>
+            <text x="150" y="14" text-anchor="middle" fill="{ink}" font-size="8.5" font-weight="700">1340 cm</text>
+            <line x1="36" y1="62" x2="264" y2="62" stroke="{accent2}" stroke-width="2" stroke-dasharray="7 2 2 2"/>
+            <polygon points="40,62 47,57 47,67" fill="{accent2}"/>
+            <polygon points="260,62 253,57 253,67" fill="{accent2}"/>
+            <text x="150" y="106" text-anchor="middle" fill="{accent}" font-size="9">DIMLINEAR + DIMCONTINUE + Kesit Oku</text>
+        """,
+        "section_levels": f"""
+            <line x1="34" y1="30" x2="266" y2="30" stroke="{accent}" stroke-width="1.8"/>
+            <text x="264" y="26" text-anchor="end" fill="{ink}" font-size="8.5">+3.70 (1. Kat)</text>
+            <line x1="34" y1="58" x2="266" y2="58" stroke="{accent}" stroke-width="1.8"/>
+            <text x="264" y="54" text-anchor="end" fill="{ink}" font-size="8.5">+0.90 (Zemin)</text>
+            <line x1="34" y1="92" x2="266" y2="92" stroke="{accent2}" stroke-width="1.8"/>
+            <text x="264" y="88" text-anchor="end" fill="{accent2}" font-size="8.5">-1.30 (Temel)</text>
+            <text x="150" y="114" text-anchor="middle" fill="{ink}" font-size="9">XLINE Düşey Taşıma + Yatay Kotlar</text>
+        """,
+        "section_foundation": f"""
+            <rect x="98" y="24" width="104" height="9" fill="{accent}" fill-opacity="0.25" stroke="{accent}" stroke-width="1.8"/>
+            <rect x="128" y="33" width="44" height="32" fill="none" stroke="{ink}" stroke-width="1.8"/>
+            <rect x="112" y="65" width="76" height="14" fill="{accent2}" fill-opacity="0.22" stroke="{accent2}" stroke-width="1.8"/>
+            <line x1="78" y1="84" x2="222" y2="84" stroke="{ink}" stroke-width="1.4" stroke-dasharray="4 2"/>
+            <line x1="78" y1="91" x2="222" y2="91" stroke="{accent}" stroke-width="1.4" stroke-dasharray="2 2"/>
+            <text x="150" y="112" text-anchor="middle" fill="{ink}" font-size="8.5">75×30 Sömel · 50 Duvar · 10 Döşeme · 50 Kiriş</text>
+        """,
+        "roof_and_facade": f"""
+            <polygon points="56,68 150,24 244,68" fill="{accent}" fill-opacity="0.14" stroke="{accent}" stroke-width="2.2"/>
+            <rect x="72" y="68" width="156" height="30" fill="none" stroke="{ink}" stroke-width="1.8"/>
+            <rect x="96" y="75" width="22" height="14" fill="none" stroke="{accent2}" stroke-width="1.6"/>
+            <rect x="182" y="75" width="22" height="14" fill="none" stroke="{accent2}" stroke-width="1.6"/>
+            <text x="150" y="114" text-anchor="middle" fill="{accent2}" font-size="9" font-weight="700">%33 Kırma Çatı Eğimi + Cephe Açıklıkları</text>
+        """,
+    }
+    body = scenes.get(sub_type, scenes["units_cm"])
+    return f"""
+    <svg viewBox="0 0 300 124" width="100%" height="124" class="no-theme"
+         style="display:block; background:{surface}; border:1px solid rgba(128,128,128,0.22); border-radius:8px;">
+      {body}
+    </svg>
+    """.strip()
+
+
 def build_homework_step_svg(svg_type: str, accent="#2B5B6C", accent2="#C86D51", ink="#1C242B", surface="#FFFFFF") -> str:
     """Okul ödevi adımlarına özel şematik SVG üretir."""
     scenes = {
@@ -285,13 +415,26 @@ def okul_icin_uygulamalar():
     enriched_steps = []
     for st in active_hw["steps"]:
         st_copy = dict(st)
-        st_copy["svg"] = build_homework_step_svg(
-            st["svg_type"],
-            accent=active_theme["accent"],
-            accent2=active_theme["accent2"],
-            ink=active_theme["ink"],
-            surface=active_theme["surface"],
-        )
+        if "svg_type" in st_copy:
+            st_copy["svg"] = build_homework_step_svg(
+                st_copy["svg_type"],
+                accent=active_theme["accent"],
+                accent2=active_theme["accent2"],
+                ink=active_theme["ink"],
+                surface=active_theme["surface"],
+            )
+        enriched_substeps = []
+        for sub in st.get("substeps", []):
+            sub_copy = dict(sub)
+            sub_copy["svg"] = build_substep_svg(
+                sub["svg_type"],
+                accent=active_theme["accent"],
+                accent2=active_theme["accent2"],
+                ink=active_theme["ink"],
+                surface=active_theme["surface"],
+            )
+            enriched_substeps.append(sub_copy)
+        st_copy["substeps"] = enriched_substeps
         enriched_steps.append(st_copy)
 
     hw_view = dict(active_hw)
