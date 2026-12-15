@@ -515,7 +515,7 @@ HOMEWORK_PROJECTS = [
         "id": "hw-turk-bayragi",
         "code": "ÖDEV 05",
         "title": "Türk Bayrağı Çizimi (2893 Sayılı Kanun Oranları: G=150, L=225)",
-        "source_pdf": "türk bayrağı çizimi.pdf & RECTANGLE-polygon UYGULAMALARI.pdf",
+        "source_pdf": "türk bayrağı çizimi.pdf & RECTANGLE-polygon UYGULAMALARI.pdf",
         "scale": "G = 150, L = 225",
         "summary": (
             "Genişlik G = 150 ve boy L = 225 ölçülerinde M = 5 uçkurluk, A = 75 dış ay merkezi mesafesi, "
@@ -541,7 +541,7 @@ HOMEWORK_PROJECTS = [
                 "substeps": [
                     {
                         "code": "1.1",
-                        "svg_type": "units_cm",
+                        "svg_type": "flag_rect_hoist",
                         "command_label": "RECTANGLE + LINE",
                         "caption": "225×150 bayrak dikdörtgeni ve M = 5 uçkurluk şeridi",
                         "detail": (
@@ -551,7 +551,7 @@ HOMEWORK_PROJECTS = [
                     },
                     {
                         "code": "1.2",
-                        "svg_type": "doors_windows",
+                        "svg_type": "flag_crescent_star",
                         "command_label": "CIRCLE + POLYGON + HATCH",
                         "caption": "Ø75/Ø60 ay daireleri, Ø37,5 yıldız dairesi ve tarama",
                         "detail": (
@@ -567,7 +567,7 @@ HOMEWORK_PROJECTS = [
         "id": "hw-yildiz-geometrileri",
         "code": "ÖDEV 06",
         "title": "Sekizgen Yıldız, Ongen Yıldız ve Geometrik Yıldız Çizimleri",
-        "source_pdf": "sekizgen yıldız çizimi-Model.pdf, yıldız.pdf & RECTANGLE-polygon UYGULAMALARI.pdf",
+        "source_pdf": "sekizgen yıldız çizimi-Model.pdf, yıldız.pdf & RECTANGLE-polygon UYGULAMALARI.pdf",
         "scale": "R35/R91, R34/R89 ve 154/50",
         "summary": (
             "Eş merkezli iki daire ve içlerine çizilen POLYGON çokgenlerin köşelerinin birer veya ikişer "
@@ -593,7 +593,7 @@ HOMEWORK_PROJECTS = [
                 "substeps": [
                     {
                         "code": "1.1",
-                        "svg_type": "xline_axes",
+                        "svg_type": "star_circles_poly",
                         "command_label": "CIRCLE + POLYGON",
                         "caption": "Eş merkezli daireler ve içlerine 8/10 gen çizimi",
                         "detail": (
@@ -603,12 +603,12 @@ HOMEWORK_PROJECTS = [
                     },
                     {
                         "code": "1.2",
-                        "svg_type": "trim_bubbles",
+                        "svg_type": "star_connect_trim",
                         "command_label": "LINE + EXTEND + TRIM",
                         "caption": "Köşeleri atlayarak birleştirme, uzatma ve budama",
                         "detail": (
-                            "İç çokgenin köşelerini 1 atlayarak (sekizgen) veya 2 atlayarak (ongen) LINE ile "
-                            "birleştir; kenarları dış çokgene kadar EXTEND ile uzatıp fazla çizgileri TRIM ile buda."
+                            "İç çokgenin köşelerini 1 atlayarak (sekizgen) veya 2 atlayarak (ongen) LINE ile birleştir; "
+                            "kenarları dış çembere EXTEND ile uzat ve fazla çizgileri TRIM ile temizle."
                         ),
                     },
                 ],
@@ -630,7 +630,7 @@ HOMEWORK_PROJECTS = [
                 "substeps": [
                     {
                         "code": "2.1",
-                        "svg_type": "walls_offset",
+                        "svg_type": "star_boundary_offset",
                         "command_label": "BOUNDARY + OFFSET",
                         "caption": "Kapalı sınır oluşturma ve 5 mm öteleme",
                         "detail": (
@@ -650,7 +650,8 @@ HOMEWORK_PROJECTS = [
         "scale": "Çeşitli Ölçekler",
         "summary": (
             "SPLINE + MIRROR/ARRAY ile desen çizimi, döner/yarım döner merdivenlerde DIVIDE uygulaması, "
-            "Kuzey Yıldızı ve Temel Kesiti'nde HATCH taramaları ile HATCH-RAY uygulamasını adım adım açıklar."
+            "Kuzey Yıldızı ve Temel Kesiti'nde HATCH taramaları ile HATCH-RAY uygulamasını adım "
+            "adım açıklar."
         ),
         "steps": [
             {
@@ -665,11 +666,11 @@ HOMEWORK_PROJECTS = [
   (command "_.divide" ent n)
   (princ)
 )""",
-                "tip": "DIVIDE sonrası bölme noktalarını net görmek için DDPTYPE/PDMODE ile nokta görünümünü belirgin yap.",
+                "tip": "DIVIDE noktaları görünmüyorsa PTYPE değerini değiştirerek noktaları belirgin hale getir.",
                 "substeps": [
                     {
                         "code": "1.1",
-                        "svg_type": "doors_windows",
+                        "svg_type": "spline_motif_mirror",
                         "command_label": "SPLINE + MIRROR + ARRAY",
                         "caption": "Yumuşak eğrilerle desen oluşturma ve simetri/dizi",
                         "detail": (
@@ -679,12 +680,12 @@ HOMEWORK_PROJECTS = [
                     },
                     {
                         "code": "1.2",
-                        "svg_type": "stairs_steps",
+                        "svg_type": "divide_spiral_stair",
                         "command_label": "DIVIDE + LINE",
                         "caption": "Döner/yarım döner merdivende eşit rıht noktaları",
                         "detail": (
-                            "Merdiven yayını (örneğin R25–R120 döner merdiven veya yarım döner merdiven) DIVIDE ile "
-                            "eşit parçalara böl ve merkezden rıht çizgilerini çek."
+                            "Merdiven yayını (örneğin R35, R120 döner merdiven veya yarım döner merdiven) DIVIDE ile "
+                            "eşit parçalara böl ve oluşan noktalardan merkez veya kenar doğrultusunda rıht çizgileri çiz."
                         ),
                     },
                 ],
@@ -696,33 +697,32 @@ HOMEWORK_PROJECTS = [
                 "lisp_title": "AutoLISP ile Kapalı Alana Hızlı Tarama Uygulama",
                 "lisp_explanation": "Desen adı, ölçek ve iç nokta vererek tarama ekler.",
                 "lisp_code": """(defun c:TARAMA (/ desen olcek pt)
-  (setq desen (getstring "\\nDesen (orn. ANSI31 veya SOLID): "))
+  (setq desen (getstring "\\nDesen adi (orn. ANSI31 veya SOLID): "))
   (setq olcek (getreal "\\nOlcek (orn. 1.0): "))
   (setq pt (getpoint "\\nKapali alan icini tikla: "))
-  (command "_.-bhatch" "_P" desen olcek 0 pt "")
+  (command "_.-hatch" "_P" desen olcek 0 pt "")
   (princ)
 )""",
                 "tip": "Temel kesitinde +0.00, +0.50, +0.35, +0.25, -0.90, -1.15 ve -1.40 kotlarını ve malzeme katmanlarını (parke, yalıtım, grobeton, blokaj, toprak dolgu) doğru sırayla çiz.",
                 "substeps": [
                     {
                         "code": "2.1",
-                        "svg_type": "section_foundation",
+                        "svg_type": "foundation_section_detail",
                         "command_label": "LINE + OFFSET + TRIM",
                         "caption": "Temel kesiti ve Kuzey Yıldızı geometrisi",
                         "detail": (
-                            "Temel kesitinde 50 cm duvar, 70 cm orta kesim, 20 cm kademeler, parke (3 cm), yalıtım "
-                            "(2 cm), grobeton (15 cm), blokaj (10 cm) ve toprak dolgu sınırlarını kapalı çiz."
+                            "Temel kesitinde 50 cm duvar, 70 cm orta kesim, 20 cm kademeler, parke (3 cm), yalıtım (2 cm), "
+                            "grobeton (15 cm), blokaj (10 cm) ve toprak dolgu sınırlarını kapalı çiz."
                         ),
                     },
                     {
                         "code": "2.2",
-                        "svg_type": "layers_setup",
+                        "svg_type": "hatch_ray_patterns",
                         "command_label": "HATCH + RAY",
                         "caption": "Malzeme taramaları ve HATCH-RAY uygulaması",
                         "detail": (
                             "Toprak, blokaj, su izolasyonu, betonarme, grobeton, ahşap, tuğla ve taş desenlerini "
-                            "ilgili kapalı alanlara HATCH ile uygula; RAY ile ışın çizgileri ve tarama desenini "
-                            "çalıştır."
+                            "ilgili kapalı alanlara HATCH ile uygula; RAY ile ışın çizgileri ve tarama desenini çalıştır."
                         ),
                     },
                 ],
